@@ -5,6 +5,16 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 **Ouvrir l'app :** https://arnold138.github.io/duo-fit/
 **Sur iPhone :** ouvrir le lien dans Safari → Partager → **Sur l'écran d'accueil**.
 
+## Nouveautés de la version 1.3 — Journal façon Apple Santé
+
+- **Barre de dates en haut** : on la fait glisser (ou on glisse sur la page) pour voir n'importe quel jour. Point vert = muscu, point bleu = course.
+- **Barre de recherche « Qu'as-tu fait aujourd'hui ? »** : on tape « tract », « bench », « course »… Les exercices récents arrivent en premier, et on peut créer un exercice qui manque.
+- **Saisie rapide** : poids, séries, reps, pré-remplis avec la dernière fois. **RPE et temps de repos facultatifs**, ajoutés ou retirés d'un geste (le choix est retenu).
+- **Résumé de séance** : tonnage, séries, reps, **1RM estimé** par exercice, niveau, badge **Record**, et le poids visé pour le niveau suivant.
+- Carte **Cette semaine** : nombre de séances comparé à la semaine d'avant, kg soulevés, séries, km.
+- La séance proposée par le coach passe dans l'onglet **Programme** (à la place du bouton +). Les séries validées s'ajoutent au Journal.
+- Mêmes données et même synchro qu'avant : les saisies du Journal sont des entrées `free` du journal existant.
+
 ## Nouveautés de la version 1.2 — coach intelligent, récap du jour, stats de progression
 
 - **La séance du jour s'efface dès que tu as fait quelque chose aujourd'hui** (séance proposée, séance libre ou course) et laisse place au **récap**. La séance proposée revient le lendemain. Un bouton permet de la réafficher.
