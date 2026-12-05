@@ -159,6 +159,51 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .sheet-body{flex:1}
 .jhead-r{display:flex;align-items:center;gap:8px}
 
+
+/* v1.4 : jour vide = haltère, jour rempli = liste groupée */
+.jempty{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:clamp(40px,14vh,130px)}
+.dbtn{position:relative;width:176px;height:176px;border:0;border-radius:50%;background:#1C1C1E;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(198,255,61,.07);-webkit-tap-highlight-color:transparent}
+.dbtn:active{transform:scale(.97)}
+.dring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dr-bg{fill:none;stroke:#2C2C2E;stroke-width:4}
+.dr-fg{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:528;stroke-dashoffset:528}
+.dicon{color:var(--accent);transition:opacity .2s,transform .2s}
+.dplates{position:absolute;opacity:0}
+.dbtn.loading .dicon{opacity:0;transform:scale(.8)}
+.dbtn.loading .dplates{opacity:1}
+.dbtn.loading .dr-fg{animation:dfill 1.3s cubic-bezier(.4,0,.2,1) forwards}
+.dplates .pl{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
+.dbtn.loading .pl{animation:plateIn .35s cubic-bezier(.2,.9,.25,1.3) forwards}
+.dbtn.loading .p2{animation-delay:.4s}.dbtn.loading .p3{animation-delay:.75s}
+@keyframes dfill{to{stroke-dashoffset:0}}
+@keyframes plateIn{to{transform:scaleY(1)}}
+.dlabel{font-size:13px;font-weight:600;color:var(--fg2);letter-spacing:2px;transition:opacity .2s}
+.jempty.busy .dlabel{opacity:0}
+.jhero{display:flex;flex-direction:column;align-items:center;margin:10px 0 16px}
+.jtotal{font-size:40px;font-weight:800;letter-spacing:-1.2px;margin-top:6px}
+.jtotal .unit{font-size:18px;letter-spacing:0}
+.jsub{font-size:14px;color:var(--fg2);margin-top:2px;text-align:center}
+.glist{background:var(--surface);border-radius:18px;padding:0 16px}
+.grow2{border-bottom:.5px solid var(--sep)}
+.grow2-h{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:12px 0;cursor:pointer;color:var(--fg);text-align:left}
+.grow2-h .nm{flex:1;min-width:0}
+.grow2-h .nm b{display:block;font-size:17px;font-weight:600}
+.grow2-h .nm span{display:block;font-size:13.5px;color:var(--fg2);margin-top:2px}
+.grow2-h .rm{text-align:right;flex:none}
+.grow2-h .rm b{display:block;font-size:17px;font-weight:700;color:var(--accent)}
+.grow2-h .rm span{display:block;font-size:11.5px;color:var(--fg2)}
+.grow2-d{padding:0 0 14px;display:flex;flex-direction:column;gap:6px;animation:slL .25s ease-out}
+.grow2-d .gl b{min-width:52px}
+.grow2-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--fg2)}
+.grow2-f button{background:none;border:0;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;padding:6px 0}
+.gadd{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:13px 0;cursor:pointer;color:var(--accent);font-size:17px}
+.jlink{display:block;margin:4px auto 0;background:none;border:0;color:var(--fg2);font-size:15px;padding:12px;cursor:pointer}
+@media (max-width:520px){
+  .stage{position:fixed;inset:0;height:auto}
+  .device{position:fixed;inset:0;width:auto;height:auto}
+  .tabbar{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 6px))}
+  .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+}
 /* Écrans */
 .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:62px 16px 120px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .screen::-webkit-scrollbar{display:none}
@@ -384,14 +429,23 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
       </div>
       <div class="strip" id="strip" role="group" aria-label="Choisir un jour"></div>
       <div class="jday" id="j-day">
-        <button class="ask" id="j-ask" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-          <span id="j-ask-t">Qu'as-tu fait aujourd'hui ?</span>
-        </button>
-        <div class="grid3" id="j-tot" hidden></div>
-        <div class="stack" id="j-list"></div>
-        <button class="btn-primary" id="j-sum" type="button" hidden>Résumé de la séance</button>
-        <div class="card" id="j-week"></div>
+        <div class="jempty" id="j-empty" hidden>
+          <button class="dbtn" id="j-start" type="button" aria-label="Démarrer la séance">
+            <svg class="dring" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="84" class="dr-bg"/><circle cx="88" cy="88" r="84" class="dr-fg"/></svg>
+            <svg class="dicon" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>
+            <svg class="dplates" width="132" height="104" viewBox="0 0 132 104" aria-hidden="true"><rect x="10" y="49" width="112" height="6" rx="3" fill="#98989F"/><rect class="pl p1" x="22" y="22" width="12" height="60" rx="4" fill="#C6FF3D"/><rect class="pl p1" x="98" y="22" width="12" height="60" rx="4" fill="#C6FF3D"/><rect class="pl p2" x="36" y="32" width="9" height="40" rx="3" fill="#5AC8FA"/><rect class="pl p2" x="87" y="32" width="9" height="40" rx="3" fill="#5AC8FA"/><rect class="pl p3" x="47" y="40" width="6" height="24" rx="2" fill="#fff"/><rect class="pl p3" x="79" y="40" width="6" height="24" rx="2" fill="#fff"/></svg>
+          </button>
+          <div class="dlabel">TOUCHE</div>
+        </div>
+        <div id="j-full" hidden>
+          <div class="jhero">
+            <svg width="110" height="46" viewBox="0 0 132 104" aria-hidden="true"><rect x="10" y="49" width="112" height="6" rx="3" fill="#98989F"/><rect x="22" y="22" width="12" height="60" rx="4" fill="#C6FF3D"/><rect x="98" y="22" width="12" height="60" rx="4" fill="#C6FF3D"/><rect x="36" y="32" width="9" height="40" rx="3" fill="#5AC8FA"/><rect x="87" y="32" width="9" height="40" rx="3" fill="#5AC8FA"/><rect x="47" y="40" width="6" height="24" rx="2" fill="#fff"/><rect x="79" y="40" width="6" height="24" rx="2" fill="#fff"/></svg>
+            <div class="jtotal num" id="j-total"></div>
+            <div class="jsub num" id="j-sub"></div>
+          </div>
+          <div class="glist" id="j-list"></div>
+          <button class="jlink" id="j-sum" type="button">Voir le résumé</button>
+        </div>
       </div>
     </section>
 
@@ -1424,7 +1478,7 @@ document.querySelectorAll(".tab[data-tab]").forEach(b=>b.addEventListener("click
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 
 let openSheet=null;
-function sheet(id){ if(openSheet) $(openSheet).classList.remove("on"); openSheet=id; $("scrim").classList.toggle("on",!!id); if(id) $(id).classList.add("on"); }
+function sheet(id){ if(!id){ setTimeout(()=>{ if(!openSheet&&!dayHas()) { $("j-start").classList.remove("loading"); $("j-empty").classList.remove("busy"); } },380); } if(openSheet) $(openSheet).classList.remove("on"); openSheet=id; $("scrim").classList.toggle("on",!!id); if(id) $(id).classList.add("on"); }
 $("scrim").addEventListener("click",()=>sheet(null));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>sheet(null)));
 
@@ -1505,6 +1559,7 @@ function dayItems(k){ const map=new Map();
 function groupsOf(sets){ const g=[]; sets.forEach(x=>{ const [r,w,p,rest]=x.s, rpe=p??null, last=g[g.length-1];
   if(last&&last.r===r&&last.w===w&&last.rpe===rpe){ last.n++; last.src.push(x); } else g.push({n:1,r,w,rpe,rest:rest??null,src:[x]}); }); return g; }
 const dayRuns=k=>dayEntries(k).filter(e=>e.kind==="run"&&e.run);
+const dayHas=()=>hasDay(SEL);
 const hasDay=k=>dayItems(k).length>0||dayRuns(k).length>0;
 const itemTon=it=>it.groups.reduce((a,g)=>a+g.n*g.r*effL(it.ex,g.w),0);
 const itemSets=it=>it.groups.reduce((a,g)=>a+g.n,0);
@@ -1530,17 +1585,21 @@ function paintStrip(){ const act=activity(); document.querySelectorAll(".sd").fo
   b.classList.toggle("has",act[k]==="muscu"); b.classList.toggle("hasrun",act[k]==="run"); b.setAttribute("aria-pressed",String(on)); }); }
 function centerSel(smooth){ const b=document.querySelector(`.sd[data-k="${SEL}"]`), s=$("strip"); if(!b) return;
   s.scrollTo({left:b.offsetLeft-s.clientWidth/2+b.offsetWidth/2,behavior:smooth?"smooth":"auto"}); }
-function select(k){ if(k<isoDay(STRIP0)||k>isoDay(STRIP1)||k===SEL) return; const dir=k>SEL?1:-1; SEL=k; tap(); renderJournal(); centerSel(true);
+function select(k){ if(k<isoDay(STRIP0)||k>isoDay(STRIP1)||k===SEL) return; const dir=k>SEL?1:-1; SEL=k; OPEN=null; clearTimeout(startT); tap(); renderJournal(); centerSel(true);
   const el=$("j-day"); el.classList.remove("slL","slR"); void el.offsetWidth; el.classList.add(dir>0?"slL":"slR"); }
 
-function exCard(it,idx){ const nm=it.var||exById(it.ex).name, b=it.var?null:bestOfGroups(it.ex,it.groups);
-  const lines=it.groups.map(g=>`<div class="gl num"><b>${g.n} × ${g.r}</b><span>${showW(it.ex,g.w)}</span>${g.rpe!=null?`<span class="muted">RPE ${fmt1(g.rpe)}</span>`:""}${g.rest?`<span class="muted">repos ${durStr(g.rest)}</span>`:""}</div>`).join("");
-  return `<button class="card exc" type="button" data-item="${idx}"><div class="exc-h"><span class="icon-tile it-lime" style="width:32px;height:32px;border-radius:9px">${ICON.muscu}</span><span class="t">${esc(nm)}</span>${b&&b.score!=null?badge(levelOf(b.score)):""}</div>
-    <div class="gls">${lines}</div><div class="exc-f num"><span>1RM estimé ${b?`<b>${showE(it.ex,b.v)}</b>`:"–"}</span><span>${itemSets(it)} séries · ${fmt(itemTon(it))} kg</span></div></button>`; }
-function runCard(e){ const r=e.run, v=r.km>=1.5?vdot(r.km,r.sec):null;
-  return `<button class="card exc" type="button" data-run="${e.id}"><div class="exc-h"><span class="icon-tile it-blue" style="width:32px;height:32px;border-radius:9px">${ICON.run}</span><span class="t">Course à pied</span>${v?badge(levelOf(runScore(v,S.me.gender))):""}</div>
-    <div class="gls"><div class="gl num"><b>${fmt1(r.km)} km</b><span>${durStr(r.sec)}</span><span class="muted">${paceStr(r.sec,r.km)} /km</span>${r.rpe!=null?`<span class="muted">effort ${r.rpe}</span>`:""}</div></div>
-    <div class="exc-f num"><span>VDOT ${v?`<b style="color:var(--partner)">${fmt1(v)}</b>`:"–"}</span><span>allure ${paceStr(r.sec,r.km)} /km</span></div></button>`; }
+let OPEN=null;
+function itemRow(it,idx){ const nm=it.var||exById(it.ex).name, b=it.var?null:bestOfGroups(it.ex,it.groups), key="i"+idx+"|"+it.ex, open=OPEN===key;
+  const top=it.groups.reduce((m,g)=>Math.max(m,g.w),-1e9), sets=itemSets(it);
+  const sum=`${sets} série${sets>1?"s":""} · ${showW(it.ex,top)}${it.groups.length>1?" max":""}`;
+  return `<div class="grow2"><button class="grow2-h" type="button" data-tog="${key}" aria-expanded="${open}"><span class="nm"><b>${esc(nm)}</b><span class="num">${sum}</span></span>
+    <span class="rm num"><b>${b?showE(it.ex,b.v):"–"}</b><span>1RM estimé</span></span></button>
+    ${open?`<div class="grow2-d">${it.groups.map(g=>`<div class="gl num"><b>${g.n} × ${g.r}</b><span>${showW(it.ex,g.w)}</span>${g.rpe!=null?`<span class="muted">RPE ${fmt1(g.rpe)}</span>`:""}${g.rest?`<span class="muted">repos ${durStr(g.rest)}</span>`:""}</div>`).join("")}
+      <div class="grow2-f">${b&&b.score!=null?badge(levelOf(b.score)):`<span>${fmt(itemTon(it))} kg</span>`}<span class="num">${b&&b.score!=null?fmt(itemTon(it))+" kg · ":""}<button type="button" data-item="${idx}">Modifier</button></span></div></div>`:""}</div>`; }
+function runRow2(e){ const r=e.run, v=r.km>=1.5?vdot(r.km,r.sec):null, key="r"+e.id, open=OPEN===key;
+  return `<div class="grow2"><button class="grow2-h" type="button" data-tog="${key}" aria-expanded="${open}"><span class="nm"><b>Course à pied</b><span class="num">${fmt1(r.km)} km · ${durStr(r.sec)}</span></span>
+    <span class="rm num"><b style="color:var(--partner)">${paceStr(r.sec,r.km)}</b><span>allure /km</span></span></button>
+    ${open?`<div class="grow2-d"><div class="grow2-f">${v?badge(levelOf(runScore(v,S.me.gender))):"<span></span>"}<span class="num">${v?`VDOT ${fmt1(v)} · `:""}<button type="button" data-run="${e.id}">Modifier</button></span></div></div>`:""}</div>`; }
 
 function renderJournal(){
   syncExtra();
@@ -1548,40 +1607,37 @@ function renderJournal(){
   $("j-month").textContent=(SEL===TD||SEL===yest)?longDate(SEL):cap(dayStart(SEL).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}));
   $("j-title").textContent=SEL===TD?"Aujourd'hui":SEL===yest?"Hier":cap(dayStart(SEL).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}));
   $("j-back").hidden=SEL===TD;
-  $("j-ask-t").textContent=SEL===TD?"Qu'as-tu fait aujourd'hui ?":SEL>TD?"Prévoir un exercice…":"Qu'as-tu fait ce jour-là ?";
   paintStrip();
-  $("j-tot").hidden=!has;
-  if(has){ const t=dayTot(SEL), tile=(l,v,u="")=>`<div class="tile"><div class="label">${l}</div><div class="v num">${v}${u?`<span class="unit">${u}</span>`:""}</div></div>`;
-    $("j-tot").innerHTML=its.length?tile("Tonnage",fmt(t.ton),"kg")+tile("Séries",t.sets)+(t.km?tile("Course",fmt1(t.km),"km"):tile("Reps",t.reps))
-      :tile("Distance",fmt1(t.km),"km")+tile("Durée",durStr(t.sec))+tile("Allure",paceStr(t.sec,t.km)); }
-  $("j-list").innerHTML=has?its.map(exCard).join("")+rs.map(runCard).join("")
-    :`<div class="empty"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><div>${SEL>TD?"Rien de prévu.":"Rien de noté ce jour-là."}</div><div style="font-size:13px">Touche la barre de recherche pour ajouter un exercice.</div></div>`;
-  $("j-sum").hidden=!has; $("j-sum").textContent=SEL===TD?"Terminer · voir le résumé":"Voir le résumé";
-  renderWeekCard();
-}
-function renderWeekCard(){
-  const ks=weekOf(SEL), cur=ks.includes(TD), t=weekTot(SEL), p=weekTot(isoDay(addD(dayStart(ks[0]),-7))), act=activity();
-  $("j-week").innerHTML=`<div class="week-h"><span class="label">${cur?"Cette semaine":`Semaine du ${shortDate(ks[0])}`}</span><span class="label">${p.sessions?`${p.sessions} la semaine d'avant`:"aucune la semaine d'avant"}</span></div>
-    <div style="margin-top:4px"><span class="big num">${t.sessions}</span><span class="unit">séance${t.sessions>1?"s":""}</span></div>
-    <div class="wkr">${ks.map(k=>{ const a=act[k], d=dayStart(k);
-      return `<button type="button" data-wk="${k}" class="${a==="muscu"?"on":a==="run"?"run":""} ${k===TD?"td":""}" aria-label="${longDate(k)}${a?", séance":""}"><span>${JL[d.getDay()]}</span><span class="c">${a?ICON.check:""}</span></button>`; }).join("")}</div>
-    <div class="wk-m num"><span><b>${fmt(t.ton)} kg</b>soulevés</span><span><b>${t.sets}</b>séries</span><span><b>${fmt1(t.km)} km</b>courus</span></div>`;
+  $("j-empty").hidden=!!has; $("j-full").hidden=!has;
+  if(!has){ $("j-start").classList.remove("loading"); $("j-empty").classList.remove("busy"); return; }
+  const t=dayTot(SEL), parts=[];
+  if(its.length) parts.push(`${its.length} exercice${its.length>1?"s":""}`,`${t.sets} série${t.sets>1?"s":""}`,`${t.reps} reps`);
+  if(t.km) parts.push(`${fmt1(t.km)} km`);
+  $("j-total").innerHTML=its.length?`${fmt(t.ton)}<span class="unit">kg</span>`:`${fmt1(t.km)}<span class="unit">km</span>`;
+  $("j-sub").textContent=its.length?parts.join(" · "):`${durStr(t.sec)} · ${paceStr(t.sec,t.km)} /km`;
+  $("j-list").innerHTML=its.map(itemRow).join("")+rs.map(runRow2).join("")+
+    `<button class="gadd" type="button" data-add="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Ajouter un exercice</button>`;
 }
 $("strip").addEventListener("click",e=>{ const b=e.target.closest(".sd"); if(b) select(b.dataset.k); });
-$("j-week").addEventListener("click",e=>{ const b=e.target.closest("[data-wk]"); if(b) select(b.dataset.wk); });
 $("j-back").addEventListener("click",()=>select(TD));
-$("j-ask").addEventListener("click",openSearch);
 $("j-sum").addEventListener("click",()=>{ tap(); renderSummary(); sheet("sh-sum"); });
 $("j-list").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.tog){ OPEN=OPEN===b.dataset.tog?null:b.dataset.tog; tap(); renderJournal(); return; }
+  if(b.dataset.add){ openSearch(); return; }
   if(b.dataset.item!=null){ const it=dayItems(SEL)[+b.dataset.item]; if(it) openEntry(it.ex,it.var); }
   if(b.dataset.run) openRun(b.dataset.run); });
+let startT=null;
+$("j-start").addEventListener("click",()=>{ const b=$("j-start"); if(b.classList.contains("loading")) return;
+  tap(); b.classList.add("loading"); $("j-empty").classList.add("busy");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ openSearch("Premier exercice"); return; }
+  clearTimeout(startT); startT=setTimeout(()=>{ try{ navigator.vibrate&&navigator.vibrate([12,40,12]); }catch(e){} openSearch("Premier exercice"); },1400); });
 (()=>{ let x0=null,y0=0; const el=$("j-day");
   el.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
   el.addEventListener("touchend",e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6) select(isoDay(addD(dayStart(SEL),dx<0?1:-1))); },{passive:true}); })();
 
 /* Recherche */
-function openSearch(){ tap(); $("q").value=""; $("q-clear").hidden=true; $("s-ttl").textContent=SEL===TD?"Qu'as-tu fait ?":shortDate(SEL); renderSearch(); sheet("sh-search");
+function openSearch(ttl){ tap(); $("q").value=""; $("q-clear").hidden=true; $("s-ttl").textContent=typeof ttl==="string"?ttl:SEL===TD?"Qu'as-tu fait ?":shortDate(SEL); renderSearch(); sheet("sh-search");
   try{ $("q").focus({preventScroll:true}); }catch(e){} }
 function recents(){ const seen=new Set(), out=[]; live().slice().reverse().forEach(e=>(e.items||[]).forEach(it=>{ if(!it.var&&it.sets&&it.sets.length&&!seen.has(it.ex)){ seen.add(it.ex); out.push(it.ex); } })); return out.slice(0,5); }
 function srow(id,sub){ const e=exById(id); return `<button class="srow" type="button" data-pick="${esc(id)}"><span class="icon-tile it-lime">${ICON.muscu}</span><span class="grow"><span class="t" style="display:block">${esc(e.name)}</span><span class="s" style="display:block">${sub||e.group||""}</span></span>${ICON.chev}</button>`; }
