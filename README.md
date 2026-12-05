@@ -5,6 +5,13 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 **Ouvrir l'app :** https://arnold138.github.io/duo-fit/
 **Sur iPhone :** ouvrir le lien dans Safari → Partager → **Sur l'écran d'accueil**.
 
+## Nouveautés de la version 1.4 — l'haltère et un Journal épuré
+
+- **Jour vide : juste une haltère au milieu**, avec « Touche » dessous. On touche, la barre se charge (anneau + disques), puis le choix de l'exercice s'ouvre tout seul avec la recherche.
+- **Jour rempli** : la barre chargée, le total soulevé en grand, une ligne de résumé, puis **une liste groupée** (nom, séries, 1RM estimé). On touche une ligne pour voir le détail et **Modifier**. « Ajouter un exercice » en bas de la liste.
+- La carte « Cette semaine » quitte le Journal (les points sous les dates gardent l'info).
+- **Barre d'onglets corrigée** : la page couvre tout l'écran de l'iPhone et la barre se pose juste au-dessus du trait d'accueil.
+
 ## Nouveautés de la version 1.3 — Journal façon Apple Santé
 
 - **Barre de dates en haut** : on la fait glisser (ou on glisse sur la page) pour voir n'importe quel jour. Point vert = muscu, point bleu = course.
