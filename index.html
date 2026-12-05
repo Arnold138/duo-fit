@@ -201,8 +201,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 @media (max-width:520px){
   .stage{position:fixed;inset:0;height:auto}
   .device{position:fixed;inset:0;width:auto;height:auto}
-  .tabbar{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 6px))}
-  .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+  .device{height:100lvh}
+  .device .tabbar{bottom:max(18px,calc(env(safe-area-inset-bottom,0px) - 6px))}
+  .device .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
 /* Écrans */
 .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:62px 16px 120px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -1497,8 +1498,14 @@ function success(){ try{ navigator.vibrate&&navigator.vibrate([12,40,12]); }catc
   let f=0; (function step(){ ctx.clearRect(0,0,c.width,c.height); P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.35; p.r+=.1; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.5); ctx.restore(); });
     if(++f<70) requestAnimationFrame(step); else ctx.clearRect(0,0,c.width,c.height); })(); }
 
-function fit(){ const d=$("device"); if(innerWidth<=520){ d.style.transform=""; return; } const k=Math.min(1,(innerHeight-56)/880); d.style.transform=k<1?`scale(${k})`:""; }
-addEventListener("resize",fit); fit();
+/* Plein écran fiable sur tous les iPhone : en mode app (écran d'accueil), iOS peut annoncer une fenêtre plus courte
+   que l'écran ; on cale alors l'app sur la hauteur réelle de l'écran pour que la barre d'onglets touche le bas. */
+function fit(){ const d=$("device"); if(innerWidth<=520){ d.style.transform="";
+    const app=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches, portrait=innerHeight>=innerWidth;
+    if(app&&portrait){ const h=Math.max(innerHeight,screen.height,document.documentElement.clientHeight); d.style.height=h+"px"; d.style.bottom="auto"; }
+    else { d.style.height=""; d.style.bottom=""; }
+    return; } const k=Math.min(1,(innerHeight-56)/880); d.style.transform=k<1?`scale(${k})`:""; }
+addEventListener("resize",fit); addEventListener("orientationchange",()=>setTimeout(fit,300)); fit();
 /* ===== Synchro : écran ===== */
 function renderSync(){ const c=$("sync-card"); if(!c) return;
   const lab={off:"Hors ligne",syncing:"Synchro…",ok:"Synchronisé",error:"Erreur"}[SYNC.status];
