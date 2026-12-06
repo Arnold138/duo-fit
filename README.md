@@ -79,6 +79,13 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - Toute la progression (rotation, cycles, e1RM) est **recalculée à partir du journal**, donc deux appareils ne peuvent pas se contredire.
 - Déploiement : GitHub Pages, branche `main`, dossier racine.
 
+## v1.7 — course complète, niveau en direct, fil Duo
+
+- **Saisie course** : distance, durée et **allure modifiable** (± 5 s, ou saisie directe : la durée se recalcule). Effort ressenti 1–10 en couleur (facile → maximal), type de sortie, terrain + dénivelé, cardio (FC moy./max), note.
+- **Niveau en direct pendant la saisie** (muscu et course) : piste de niveau + comparaison En salle / Compétition / Record ; chaque case ouvre la bulle « i » sur le bon onglet, puis on revient à la saisie.
+- **Duo** : fil commun (tes séances + celles de ton binôme) ; sans binôme, « Ton fil » s'affiche quand même.
+- **Plus de zoom** : double-tap et pincement désactivés, champs en 16 px.
+
 ## v1.6 — correctifs iPhone
 
 - **Barre d'onglets** : l'app suit la vraie hauteur de la fenêtre (plus de hauteur forcée qui coupait la barre). Contournement du bug iOS en mode app où la fenêtre reste raccourcie après la fermeture du clavier : l'app force iOS à remesurer.

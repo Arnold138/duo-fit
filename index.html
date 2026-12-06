@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style>
 <title>Duo Fit</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-title" content="Duo Fit">
@@ -205,6 +205,32 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
   .device .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
 
+/* v1.7 : pas de zoom au double-tap, saisie course complète, comparaison en direct */
+html,body,button,a,input,label,.chip{touch-action:manipulation}
+input,select,textarea{font-size:max(16px,1em)}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.opt-add.wrap{flex-wrap:wrap}
+.opt-add.wrap button{flex:1 1 calc(50% - 4px)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.row2 .label{padding:0}
+.sinp{width:84px;background:var(--surface2);border:0;border-radius:10px;color:var(--fg);font:600 16px var(--font);padding:8px 10px;text-align:right;-moz-appearance:textfield}
+.sinp::-webkit-outer-spin-button,.sinp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.u2{font-size:14px;color:var(--fg2);margin-left:6px}
+.nf .sep{font:800 38px var(--font);color:var(--fg)}
+#rq-rpe button.sel{background:var(--rc);color:#0a0a0a}
+#rq-rpe button.under{background:color-mix(in srgb,var(--rc) 18%,transparent);color:var(--rc)}
+.lvq .ltrack{padding-top:0}
+.lvq-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.cmp button{background:var(--surface2);border:0;border-radius:12px;padding:9px 9px 10px;text-align:left;color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:3px;font-family:inherit;min-width:0}
+.cmp span{font-size:10.5px;color:var(--fg2);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.cmp b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp i{font-style:normal;font-size:11px;color:var(--fg2);line-height:1.25}
+.rdet{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.rdet span{background:var(--surface2);border-radius:9px;padding:5px 9px;font-size:13px;color:var(--fg)}
+.rnote{font-size:14px;color:var(--fg2);line-height:1.4;padding:4px 0}
+.fd-who{display:flex;gap:12px;font-size:12px;color:var(--fg2)}
+.fd-who i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 /* v1.5 */
 .jtitle-w{flex:1;min-width:0;margin-right:12px}
 .jdate{font-size:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
@@ -485,7 +511,7 @@ button.avatar{cursor:pointer}
 .lgrid input{width:100%;min-width:0;background:var(--surface2);border:0;border-radius:9px;color:var(--fg);font:600 15px var(--font);font-variant-numeric:tabular-nums;text-align:center;padding:8px 2px}
 .lgrid .ck{width:32px;height:32px;border-radius:16px;border:2px solid var(--surface3);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .lgrid .ck[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.ta{width:100%;min-height:64px;background:var(--surface2);border:0;border-radius:12px;color:var(--fg);font:15px var(--font);padding:10px;resize:vertical;box-sizing:border-box}
+.ta{width:100%;min-height:64px;background:var(--surface2);border:0;border-radius:12px;color:var(--fg);font:16px var(--font);padding:10px;resize:vertical;box-sizing:border-box}
 .tr{width:30px;height:30px;border:0;background:none;color:var(--fg2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;border-radius:8px;flex:none}
 .tr:hover,.tr:focus-visible{color:#FF6961}
 .lgrid{grid-template-columns:minmax(0,1fr) 58px 44px 44px 32px 30px}
@@ -718,6 +744,7 @@ button.avatar{cursor:pointer}
         </div>
         <div class="opt-add" id="e-opt-add"></div>
         <div class="card prev" id="e-prev"></div>
+        <div class="card lvq" id="e-lvl" hidden></div>
         <div class="card" id="e-logged" style="padding-block:4px"></div>
         <button class="btn-primary" type="button" id="e-save2">Ajouter</button>
       </div>
@@ -734,12 +761,32 @@ button.avatar{cursor:pointer}
           <div class="nf sm"><div class="label">Durée</div><div class="nf-row"><span class="nval"><input id="rq-min" type="number" inputmode="numeric" aria-label="Minutes"><span class="u">min</span></span></div></div>
           <div class="nf sm"><div class="label">&nbsp;</div><div class="nf-row"><span class="nval"><input id="rq-sec" type="number" inputmode="numeric" aria-label="Secondes"><span class="u">s</span></span></div></div>
         </div>
-        <div class="card" id="rq-rpe-c">
-          <div class="opt-h"><span class="label">Effort ressenti <span class="lime" id="rq-rpe-l" style="font-weight:700;margin-left:6px"></span></span><button class="x" type="button" id="rq-rpe-x">Retirer</button></div>
+        <div class="nf"><div class="label">Allure</div><div class="nf-row"><button class="rnd2" type="button" data-rqpace="-5" aria-label="5 secondes plus vite">−</button><span class="nval"><input id="rq-pm" type="number" inputmode="numeric" aria-label="Allure, minutes"><span class="sep">:</span><input id="rq-ps" type="number" inputmode="numeric" aria-label="Allure, secondes"><span class="u">/km</span></span><button class="rnd2" type="button" data-rqpace="5" aria-label="5 secondes plus lent">+</button></div></div>
+        <div class="card" id="rq-rpe-c" hidden>
+          <div class="opt-h"><span class="label">Effort ressenti <span id="rq-rpe-l" style="font-weight:700;margin-left:6px"></span></span><button class="x" type="button" data-roptx="rpe">Retirer</button></div>
           <div class="rpeg rpeg10" id="rq-rpe"></div>
         </div>
-        <div class="opt-add" id="rq-opt"><button type="button" id="rq-rpe-add">+ Effort ressenti</button></div>
+        <div class="card" id="rq-type-c" hidden>
+          <div class="opt-h"><span class="label">Type de sortie</span><button class="x" type="button" data-roptx="type">Retirer</button></div>
+          <div class="chips wrap" id="rq-type" style="margin-top:10px"></div>
+        </div>
+        <div class="card" id="rq-terrain-c" hidden>
+          <div class="opt-h"><span class="label">Terrain et dénivelé</span><button class="x" type="button" data-roptx="terrain">Retirer</button></div>
+          <div class="chips wrap" id="rq-terr" style="margin-top:10px"></div>
+          <div class="row2"><label class="label" for="rq-elev">Dénivelé positif</label><span><input class="sinp" id="rq-elev" type="number" inputmode="numeric" min="0" placeholder="0"><span class="u2">m</span></span></div>
+        </div>
+        <div class="card" id="rq-hr-c" hidden>
+          <div class="opt-h"><span class="label">Cardio</span><button class="x" type="button" data-roptx="hr">Retirer</button></div>
+          <div class="row2"><label class="label" for="rq-hr">Fréquence cardiaque moyenne</label><span><input class="sinp" id="rq-hr" type="number" inputmode="numeric" placeholder="–"><span class="u2">bpm</span></span></div>
+          <div class="row2"><label class="label" for="rq-hrmax">FC max</label><span><input class="sinp" id="rq-hrmax" type="number" inputmode="numeric" placeholder="–"><span class="u2">bpm</span></span></div>
+        </div>
+        <div class="card" id="rq-note-c" hidden>
+          <div class="opt-h"><span class="label">Note</span><button class="x" type="button" data-roptx="note">Retirer</button></div>
+          <textarea class="ta" id="rq-note" maxlength="240" placeholder="Sensations, météo, parcours…" style="margin-top:10px"></textarea>
+        </div>
+        <div class="opt-add wrap" id="rq-opt"></div>
         <div class="card prev" id="rq-prev"></div>
+        <div class="card lvq" id="rq-lvl" hidden></div>
         <button class="btn-ghost" type="button" id="rq-del" hidden style="color:var(--bad)">Supprimer cette course</button>
       </div>
     </div>
@@ -1620,8 +1667,8 @@ window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 
 let openSheet=null;
 function sheet(id){ if(!id){ setTimeout(()=>{ if(!openSheet&&!dayHas()) { $("j-start").classList.remove("loading"); $("j-empty").classList.remove("busy"); } },380); } if(openSheet) $(openSheet).classList.remove("on"); openSheet=id; $("scrim").classList.toggle("on",!!id); if(id) $(id).classList.add("on"); }
-$("scrim").addEventListener("click",()=>sheet(null));
-document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>sheet(null)));
+$("scrim").addEventListener("click",()=>closeSheet());
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeSheet()));
 
 /* ===== Profil ===== */
 $("p-gender").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; D.profile.gender=b.dataset.g; D.profile.t=Date.now(); persist(); rebuild(); tap(); renderAll(); });
@@ -1665,6 +1712,7 @@ function fit(){ const d=$("device"); if(innerWidth<=520){ d.style.transform="";
 addEventListener("resize",fit); addEventListener("orientationchange",()=>setTimeout(fit,300)); fit();
 /* Bug iOS (mode app) : après la fermeture du clavier, la fenêtre reste raccourcie (~59 px) jusqu'à fermeture de l'app :
    barre d'onglets trop haute + bande noire. On force iOS à remesurer la fenêtre en masquant/réaffichant l'app d'un coup. */
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const IS_APP=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 let VH_MAX=IS_APP?Math.max(innerHeight,screen.height):innerHeight;
 addEventListener("resize",()=>{ if(innerHeight>=innerWidth&&innerHeight>VH_MAX) VH_MAX=innerHeight; });
@@ -1833,7 +1881,8 @@ function renderEntry(){ const e=exById(E.ex), ad=isAdded(E.ex), l=lastUse(E.ex,i
   $("e-opt-add").hidden=E.opt.rpe&&E.opt.rest;
   const g={n:E.n,r:E.r,w:E.w,rpe:E.opt.rpe?E.rpe:null}, b=E.v?null:bestOfGroups(E.ex,[g]), vol=E.n*E.r*effL(E.ex,E.w);
   $("e-prev").innerHTML=`<div><div class="label">Cette saisie</div><div class="main num">${E.n} × ${E.r} · ${showW(E.ex,E.w)}</div><div class="muted num" style="font-size:13px;margin-top:2px">Volume ${fmt(vol)} kg${E.opt.rpe?"":" · sans RPE"}</div></div>
-    <div style="text-align:right"><div class="label">1RM estimé</div><div class="e num">${b?showE(E.ex,b.v):"–"}</div>${b&&b.score!=null?badge(levelOf(b.score)):(!b&&!E.v&&E.r>12)?`<span class="muted" style="font-size:12px">trop de reps</span>`:""}</div>`;
+    <div style="text-align:right"><div class="label">1RM estimé</div><div class="e num">${b?showE(E.ex,b.v):"–"}</div>${b&&b.score!=null?"":(!b&&!E.v&&E.r>12)?`<span class="muted" style="font-size:12px">trop de reps</span>`:""}</div>`;
+  const showL=!!(b&&b.score!=null); $("e-lvl").hidden=!showL; if(showL) $("e-lvl").innerHTML=liftCmpHTML(E.ex,b.v);
   const it=dayItems(SEL).find(i=>i.ex===E.ex&&(i.var||null)===E.v);
   $("e-logged").hidden=!it;
   if(it) $("e-logged").innerHTML=`<div class="label" style="padding:8px 0 2px">Déjà noté ${SEL===TD?"aujourd'hui":"ce jour-là"}</div>`+it.groups.map((g,i)=>`<div class="logged num"><span class="grow"><b>${g.n} × ${g.r}</b> · ${showW(E.ex,g.w)}${g.rpe!=null?` <span class="muted">· RPE ${fmt1(g.rpe)}</span>`:""}</span><button class="xdel" type="button" data-edel="${i}" aria-label="Supprimer ${g.n} × ${g.r}">✕</button></div>`).join("");
@@ -1866,32 +1915,69 @@ function saveEntry(){ readEntry(); if(!(E.n>0&&E.r>0)){ toast("Indique les séri
 $("e-save").addEventListener("click",saveEntry); $("e-save2").addEventListener("click",saveEntry);
 
 /* Saisie course */
-const RN={id:null,rpe:6,use:false};
+const RN={id:null,rpe:6,opt:{},type:null,terr:null,lock:"time",pace:0};
 const RUN_TXT=["","Très facile","Facile","Facile","Confortable","Modéré","Soutenu","Difficile","Très difficile","Presque max","Maximal"];
+const RTYPES=["Footing","Fractionné","Tempo","Sortie longue","Côtes","Compétition"], TERRS=["Route","Trail","Piste","Tapis"];
+const ROPTS=[["rpe","Effort ressenti"],["type","Type de sortie"],["terrain","Terrain et dénivelé"],["hr","Cardio"],["note","Note"]];
+const rpeCol=n=>n<=3?"#5AC8FA":n<=6?"#C6FF3D":n<=8?"#FF9F0A":"#FF453A";
+const pad2=n=>String(n).padStart(2,"0");
 function openRun(id){ RN.id=id; const e=id?D.log.find(x=>x.id===id):null, last=live().filter(x=>x.kind==="run"&&x.run).pop();
-  const src=(e&&e.run)||(last&&last.run)||{km:5,sec:1800};
+  const src=(e&&e.run)||(last&&last.run)||{km:5,sec:1800}, r=(e&&e.run)||{}, def=(D.profile.jopt||{}).runOpt||{rpe:true};
   $("rq-dist").value=src.km; $("rq-min").value=Math.floor(src.sec/60); $("rq-sec").value=src.sec%60;
-  RN.use=e?e.run.rpe!=null:!!(D.profile.jopt||{}).runRpe; RN.rpe=e&&e.run.rpe!=null?e.run.rpe:6;
+  RN.opt=e?{rpe:r.rpe!=null,type:!!r.type,terrain:!!(r.terrain||r.elev),hr:!!(r.hr||r.hrmax),note:!!r.note}:{...def};
+  RN.rpe=r.rpe!=null?r.rpe:6; RN.type=r.type||null; RN.terr=r.terrain||null; RN.lock="time";
+  $("rq-elev").value=r.elev||""; $("rq-hr").value=r.hr||""; $("rq-hrmax").value=r.hrmax||""; $("rq-note").value=r.note||"";
   $("rq-save").textContent=id?"OK":"Ajouter"; $("rq-sub").textContent=longDate(SEL)+(id?" · modification":"");
   $("rq-del").hidden=!id; renderRunQ(); autosize(); sheet("sh-runq"); }
 function readRunQ(){ return {km:parseFloat(String($("rq-dist").value).replace(",","."))||0, sec:(parseInt($("rq-min").value)||0)*60+(parseInt($("rq-sec").value)||0)}; }
-function renderRunQ(){ $("rq-rpe-c").hidden=!RN.use; $("rq-opt").hidden=RN.use;
+function setRunSec(sec){ sec=Math.max(0,Math.round(sec)); $("rq-min").value=Math.floor(sec/60); $("rq-sec").value=sec%60; }
+function readPace(){ return (parseInt($("rq-pm").value)||0)*60+(parseInt($("rq-ps").value)||0); }
+function runPct(v){ const L=run5Levels(S.me.gender,D.profile.age); return interp(-t5(v),[[-L[0]*1.25,0],...L.map((x,i)=>[-x,[5,20,50,80,95][i]]),[-L[4]*0.82,100]]); }
+function runCmpHTML(km,sec,head){ const v=vdot(km,sec), pct=runPct(v), my=t5(v), g=S.me.gender, d=RUN_MED[g]-my, wr=RUN_WR[g]/my;
+  const L=run5Levels(g,D.profile.age), idx=[0,1,2,3,4].filter(i=>my<=L[i]).pop(), nm=idx==null?"Débutant":["Débutant","Novice","Intermédiaire","Avancé","Élite"][idx];
+  return `<div class="lvq-h"><span class="label" style="padding:0">${head}</span><button class="ibtn" type="button" data-lvq="run" aria-label="Détail du niveau">i</button></div>
+    <div class="ltrack"><div class="ltrack-bar run"><div class="fill" style="width:${pct.toFixed(1)}%"></div><b style="left:${pct.toFixed(1)}%"></b></div>
+    <div class="ltrack-n num">Équivalent 5 km : ${durStr(Math.round(my))} · VDOT ${fmt1(v)}</div></div>
+    <div class="cmp"><button type="button" data-lvq="run" data-t="0"><span>En salle</span><b>${shortLv(nm)}</b><i>plus rapide que ${Math.round(pct)} %</i></button>
+      <button type="button" data-lvq="run" data-t="1"><span>Courses</span><b class="num">${d>=0?"−":"+"}${durStr(Math.abs(Math.round(d)))}</b><i>vs médiane 5 km</i></button>
+      <button type="button" data-lvq="run" data-t="2"><span>Record</span><b class="num">${Math.round(wr*100)} %</b><i>de la vitesse du record</i></button></div>`; }
+function renderRunQ(){ const o=RN.opt;
+  ROPTS.forEach(([k])=>{ $("rq-"+k+"-c").hidden=!o[k]; });
+  $("rq-opt").innerHTML=ROPTS.filter(([k])=>!o[k]).map(([k,l])=>`<button type="button" data-ropt="${k}">+ ${l}</button>`).join(""); $("rq-opt").hidden=ROPTS.every(([k])=>o[k]);
+  $("rq-rpe").style.setProperty("--rc",rpeCol(RN.rpe));
   $("rq-rpe").innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>`<button type="button" class="${n===RN.rpe?"sel":n<RN.rpe?"under":""}" data-rr="${n}" aria-pressed="${n===RN.rpe}">${n}</button>`).join("");
-  $("rq-rpe-l").textContent=RUN_TXT[RN.rpe];
-  const {km,sec}=readRunQ();
-  $("rq-prev").innerHTML=km>=1.5&&sec>0?(()=>{ const v=vdot(km,sec); return `<div><div class="label">Allure</div><div class="main num">${paceStr(sec,km)} /km</div><div class="muted num" style="font-size:13px;margin-top:2px">${fmt1(km)} km en ${durStr(sec)}</div></div><div style="text-align:right"><div class="label">VDOT</div><div class="e num" style="color:var(--partner)">${fmt1(v)}</div>${badge(levelOf(runScore(v,S.me.gender)))}</div>`; })()
-    :`<div class="muted" style="font-size:14px">${km>0&&sec>0?`Allure ${paceStr(sec,km)} /km · niveau calculé à partir de 1,5 km`:"Renseigne la distance et la durée"}</div>`; }
+  $("rq-rpe-l").textContent=RUN_TXT[RN.rpe]; $("rq-rpe-l").style.color=rpeCol(RN.rpe);
+  $("rq-type").innerHTML=RTYPES.map(t=>`<button class="chip sm" type="button" data-rtype="${t}" aria-pressed="${RN.type===t}">${t}</button>`).join("");
+  $("rq-terr").innerHTML=TERRS.map(t=>`<button class="chip sm" type="button" data-rterr="${t}" aria-pressed="${RN.terr===t}">${t}</button>`).join("");
+  const {km,sec}=readRunQ(), ae=document.activeElement;
+  if(km>0&&sec>0){ RN.pace=sec/km; if(ae!==$("rq-pm")&&ae!==$("rq-ps")){ const p=Math.round(RN.pace); $("rq-pm").value=Math.floor(p/60); $("rq-ps").value=pad2(p%60); } }
+  $("rq-prev").innerHTML=km>0&&sec>0?`<div><div class="label">Cette course</div><div class="main num">${fmt1(km)} km en ${durStr(sec)}</div><div class="muted num" style="font-size:13px;margin-top:2px">${paceStr(sec,km)} /km · ${fmt1(km/(sec/3600))} km/h</div></div>${km>=1.5?`<div style="text-align:right"><div class="label">VDOT</div><div class="e num" style="color:var(--partner)">${fmt1(vdot(km,sec))}</div></div>`:""}`
+    :`<div class="muted" style="font-size:14px">Renseigne la distance et la durée (ou l'allure)</div>`;
+  const ok=km>=1.5&&sec>0; $("rq-lvl").hidden=!ok; if(ok) $("rq-lvl").innerHTML=runCmpHTML(km,sec,"Niveau estimé sur cette course");
+  autosize(); }
 $("sh-runq").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.rr){ RN.rpe=+b.dataset.rr; tap(); renderRunQ(); }
-  if(b.dataset.rqstep){ const {km}=readRunQ(); $("rq-dist").value=Math.max(0,Math.round((km+ +b.dataset.rqstep)*10)/10); tap(); renderRunQ(); autosize(); }
-  if(b.id==="rq-rpe-add"){ RN.use=true; tap(); renderRunQ(); }
-  if(b.id==="rq-rpe-x"){ RN.use=false; tap(); renderRunQ(); }
+  if(b.dataset.rtype){ RN.type=RN.type===b.dataset.rtype?null:b.dataset.rtype; tap(); renderRunQ(); }
+  if(b.dataset.rterr){ RN.terr=RN.terr===b.dataset.rterr?null:b.dataset.rterr; tap(); renderRunQ(); }
+  if(b.dataset.ropt){ RN.opt[b.dataset.ropt]=true; tap(); renderRunQ(); }
+  if(b.dataset.roptx){ RN.opt[b.dataset.roptx]=false; tap(); renderRunQ(); }
+  if(b.dataset.rqstep){ const {km}=readRunQ(); const nk=Math.max(0,Math.round((km+ +b.dataset.rqstep)*10)/10); $("rq-dist").value=nk; if(RN.lock==="pace"&&RN.pace) setRunSec(RN.pace*nk); tap(); renderRunQ(); }
+  if(b.dataset.rqpace){ const {km,sec}=readRunQ(); const cur=km>0&&sec>0?sec/km:readPace()||360, np=Math.max(120,Math.min(1200,Math.round(cur)+ +b.dataset.rqpace));
+    RN.lock="pace"; RN.pace=np; if(km>0) setRunSec(np*km); $("rq-pm").value=Math.floor(np/60); $("rq-ps").value=pad2(np%60); tap(); renderRunQ(); }
+  if(b.dataset.lvq){ const {km,sec}=readRunQ(); openLevelRun(km,sec,+(b.dataset.t||0)); }
   if(b.id==="rq-del"){ const x=D.log.find(y=>y.id===RN.id); if(x){ x.del=true; x.t=Date.now(); persist(); rebuild(); sheet(null); renderAll(); toast("Course supprimée"); } } });
-["rq-dist","rq-min","rq-sec"].forEach(id=>{ $(id).addEventListener("input",renderRunQ); $(id).addEventListener("focus",e=>e.target.select()); });
+$("rq-dist").addEventListener("input",()=>{ const {km}=readRunQ(); if(RN.lock==="pace"&&RN.pace&&km>0) setRunSec(RN.pace*km); renderRunQ(); });
+["rq-min","rq-sec"].forEach(id=>$(id).addEventListener("input",()=>{ RN.lock="time"; renderRunQ(); }));
+["rq-pm","rq-ps"].forEach(id=>$(id).addEventListener("input",()=>{ const p=readPace(), {km}=readRunQ(); RN.lock="pace"; if(p>=60){ RN.pace=p; if(km>0) setRunSec(p*km); } renderRunQ(); }));
+$("rq-ps").addEventListener("blur",()=>{ const v=parseInt($("rq-ps").value); if(!isNaN(v)) $("rq-ps").value=pad2(Math.min(59,v)); });
+["rq-dist","rq-min","rq-sec","rq-pm","rq-ps","rq-elev","rq-hr","rq-hrmax"].forEach(id=>$(id).addEventListener("focus",e=>e.target.select()));
 $("rq-save").addEventListener("click",()=>{ const {km,sec}=readRunQ(); if(km<=0||sec<=0){ toast("Renseigne la distance et la durée"); return; }
-  const run={km,sec,rpe:RN.use?RN.rpe:null}, x=RN.id?D.log.find(y=>y.id===RN.id):null;
+  const o=RN.opt, num=id=>{ const v=parseInt($(id).value); return v>0?v:null; }, note=$("rq-note").value.trim().slice(0,240);
+  const run={km,sec,rpe:o.rpe?RN.rpe:null,type:o.type?RN.type:null,terrain:o.terrain?RN.terr:null,elev:o.terrain?num("rq-elev"):null,
+    hr:o.hr?num("rq-hr"):null,hrmax:o.hr?num("rq-hrmax"):null,note:o.note&&note?note:null};
+  const x=RN.id?D.log.find(y=>y.id===RN.id):null;
   if(x){ x.run={...x.run,...run}; x.t=Date.now(); } else D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run});
-  D.profile.jopt={...(D.profile.jopt||{}),runRpe:RN.use}; persist(); rebuild(); sheet(null); renderAll(); tap(); toast(`Course · ${fmt1(km)} km à ${paceStr(sec,km)} /km`); });
+  D.profile.jopt={...(D.profile.jopt||{}),runOpt:{...RN.opt}}; persist(); rebuild(); sheet(null); renderAll(); tap(); toast(`Course · ${fmt1(km)} km à ${paceStr(sec,km)} /km`); });
 
 /* Résumé de séance */
 
@@ -1930,9 +2016,25 @@ const AGE_TXT=()=>{ const a=+D.profile.age; return a?`${a} ans`:"âge non rensei
 const pctToTop=p=>Math.max(1,Math.round(100-p));
 
 /* --- Bulle « i » : ton niveau en salle, en compétition, face aux records --- */
-const LV={id:null,v:null,tab:0,run:null};
-function openLevel(id,v){ LV.id=id; LV.v=v; LV.run=null; LV.tab=0; renderLevel(); sheet("sh-lvl"); }
-function openLevelRun(km,sec){ LV.run={km,sec}; LV.id=null; LV.tab=0; renderLevel(); sheet("sh-lvl"); }
+const LV={id:null,v:null,tab:0,run:null,back:null};
+const lvBack=()=>openSheet==="sh-entry"||openSheet==="sh-runq"?openSheet:null;
+function openLevel(id,v,tab){ LV.back=lvBack(); LV.id=id; LV.v=v; LV.run=null; LV.tab=tab||0; renderLevel(); sheet("sh-lvl"); }
+function openLevelRun(km,sec,tab){ LV.back=lvBack(); LV.run={km,sec}; LV.id=null; LV.tab=tab||0; renderLevel(); sheet("sh-lvl"); }
+function closeSheet(){ if(openSheet==="sh-lvl"&&LV.back){ const bk=LV.back; LV.back=null; sheet(bk); } else sheet(null); }
+/* Comparaison rapide : salle / compétition / record (mêmes calculs que la bulle i) */
+function compPct(id,v){ const key=exById(id).key; if(!COMP[key]) return null; const g=S.me.gender, bw=S.me.bw, p=COMP[key][g][ipfClass(g,bw)], adjv=v*AGEC();
+  return interp(adjv,[[p[0]*0.6,0],[p[0],10],[p[1],50],[p[2],75],[p[3],90],[p[4],95],[p[5],99],[p[5]*1.12,100]]); }
+function wrFrac(id,v){ const g=S.me.gender, bw=S.me.bw, key=exById(id).key, ad=isAdded(id); let wr=null;
+  if(WR[g]&&["squat","bench","deadlift"].includes(key)) wr=WR[g][ipfClass(g,bw)][["squat","bench","deadlift"].indexOf(key)];
+  else if(key==="pull"||key==="dip"){ const row=SWR[g].find(r=>bw<=r[0]); wr=row[key==="pull"?1:2]; }
+  if(wr==null) return null; return ad?(bw+v)/(bw+wr):v/wr; }
+const shortLv=n=>n.replace("Intermédiaire","Interm.").replace("Niveau mondial","Mondial");
+function liftCmpHTML(id,v){ const sc=scoreOf(id,v); if(!sc) return ""; const cp=compPct(id,v), wf=wrFrac(id,v), fem=S.me.gender==="female";
+  return levelTrack(id,v).replace("<span>Ton niveau</span>","<span>Niveau estimé sur cette saisie</span>")+
+    `<div class="cmp"><button type="button" data-lvl="${esc(id)}" data-v="${v}" data-t="0"><span>En salle</span><b>${shortLv(LEVELS[levelOf(sc.score)].n)}</b><i>plus fort${fem?"e":""} que ${Math.floor(sc.score)} %</i></button>
+      <button type="button" data-lvl="${esc(id)}" data-v="${v}" data-t="1"><span>Compétition</span><b>${cp==null?"–":"Top "+pctToTop(cp)+" %"}</b><i>${cp==null?"pas de stats":"catégorie "+classLabel(S.me.gender,S.me.bw)}</i></button>
+      <button type="button" data-lvl="${esc(id)}" data-v="${v}" data-t="2"><span>Record</span><b>${wf==null?"–":Math.round(wf*100)+" %"}</b><i>${wf==null?"pas de référence":"du record du monde"}</i></button></div>`; }
+$("e-lvl").addEventListener("click",e=>{ const b=e.target.closest("[data-lvl]"); if(!b) return; openLevel(b.dataset.lvl,+b.dataset.v,+(b.dataset.t||0)); });
 function lvRows(rows,meIdx){ return `<div class="lvl-rows">${rows.map((r,i)=>`<div class="lvl-r${i===meIdx?" on":""}"><span class="n">${r[0]}</span><span class="p">${r[1]}</span><span class="v num">${r[2]}</span></div>`).join("")}</div>`; }
 function lvBar(f,ticks){ return `<div class="lvl-bar"><div class="fill" style="width:${Math.max(2,Math.min(100,f*100))}%"></div>${(ticks||[]).map(t=>`<i style="left:${t*100}%"></i>`).join("")}<b style="left:${Math.max(0,Math.min(100,f*100))}%"></b></div>`; }
 function renderLevel(){
@@ -2037,11 +2139,15 @@ function itemRow(it,idx){ const nm=it.var||exById(it.ex).name, b=it.var?null:bes
     ${open?`<div class="grow2-d">${it.groups.map(g=>`<div class="gl num"><b>${g.n} × ${g.r}</b><span>${showW(it.ex,g.w)}</span>${g.rpe!=null?`<span class="muted">RPE ${fmt1(g.rpe)}</span>`:""}${g.rest?`<span class="muted">repos ${durStr(g.rest)}</span>`:""}</div>`).join("")}
       ${b&&b.score!=null?levelTrack(it.ex,b.v):""}
       <div class="grow2-f"><span class="num">${fmt(itemTon(it))} kg</span><span>${it.var?"":`<button type="button" data-curve="${esc(it.ex)}">Progression</button> · `}<button type="button" data-item="${idx}">Modifier</button></span></div></div>`:""}</div>`; }
+function runDet(r){ const c=[]; if(r.rpe!=null) c.push(`<span>Effort ${r.rpe}/10 · ${RUN_TXT[r.rpe]}</span>`); if(r.type) c.push(`<span>${esc(r.type)}</span>`);
+  if(r.terrain) c.push(`<span>${esc(r.terrain)}</span>`); if(r.elev) c.push(`<span>D+ ${r.elev} m</span>`); if(r.hr) c.push(`<span>FC ${r.hr} bpm${r.hrmax?` · max ${r.hrmax}`:""}</span>`);
+  c.push(`<span>${fmt1(r.km/(r.sec/3600))} km/h</span>`);
+  return `<div class="rdet num">${c.join("")}</div>${r.note?`<div class="rnote">${esc(r.note)}</div>`:""}`; }
 function runRow2(e){ const r=e.run, v=r.km>=1.5?vdot(r.km,r.sec):null, key="r"+e.id, open=OPEN===key;
   const pct=v?interp(-t5(v),(()=>{ const L=run5Levels(S.me.gender,D.profile.age); return [[-L[0]*1.25,0],...L.map((x,i)=>[-x,[5,20,50,80,95][i]]),[-L[4]*0.82,100]]; })()):null;
-  return `<div class="grow2"><button class="grow2-h" type="button" data-tog="${key}" aria-expanded="${open}"><span class="nm"><b>Course à pied</b><span class="num">${fmt1(r.km)} km · ${durStr(r.sec)}</span></span>
+  return `<div class="grow2"><button class="grow2-h" type="button" data-tog="${key}" aria-expanded="${open}"><span class="nm"><b>${r.type?esc(r.type):"Course à pied"}</b><span class="num">${fmt1(r.km)} km · ${durStr(r.sec)}</span></span>
     <span class="rm num"><b style="color:var(--partner)">${paceStr(r.sec,r.km)}</b><span>allure /km</span></span></button>
-    ${open?`<div class="grow2-d">${v?`<div class="ltrack"><div class="ltrack-h"><span>Ton niveau en course</span><button class="ibtn" type="button" data-lvrun="${e.id}" aria-label="Détail du niveau">i</button></div>
+    ${open?`<div class="grow2-d">${runDet(r)}${v?`<div class="ltrack"><div class="ltrack-h"><span>Ton niveau en course</span><button class="ibtn" type="button" data-lvrun="${e.id}" aria-label="Détail du niveau">i</button></div>
       <div class="ltrack-bar run"><div class="fill" style="width:${pct.toFixed(1)}%"></div><b style="left:${pct.toFixed(1)}%"></b></div>
       <div class="ltrack-n num">Plus rapide que ~${Math.round(pct)} % des coureurs · VDOT ${fmt1(v)}</div></div>`:""}
       <div class="grow2-f"><span></span><button type="button" data-run="${e.id}">Modifier</button></div></div>`:""}</div>`; }
@@ -2153,15 +2259,22 @@ function pLevels(p){ const best={}, g=p.profile.gender||"female", bw=p.profile.b
   p.log.filter(e=>!e.del&&e.date>=since).forEach(e=>(e.items||[]).forEach(it=>{ if(it.var) return; const k=exById(it.ex).key; if(!k) return;
     (it.sets||[]).forEach(([r,l,rpe])=>{ if(r>12) return; const ev=evaluate(k,g,bw,l,r,rpe,ac); if(!best[it.ex]||ev.score>best[it.ex].ev.score){ const v=pE1(p,it.ex,l,r,rpe); if(v!=null) ev.value=v; best[it.ex]={ev,ex:it.ex}; } }); }));
   return Object.values(best).sort((a,b)=>b.ev.score-a.ev.score); }
-function feedCard(p,date,entries){ const bw=p.profile.bw||70, ago=diffDays(dayStart(todayISO()),dayStart(date));
+function feedCard(p,date,entries,col){ col=col||"var(--partner)"; const bw=p.profile.bw||70, ago=diffDays(dayStart(todayISO()),dayStart(date));
   const when=ago===0?"Aujourd'hui":ago===1?"Hier":longDate(date);
-  const items=[]; entries.forEach(e=>{ if(e.kind==="run"&&e.run) items.push(`<div class="fd-l"><span class="fd-n">Course à pied</span><span class="num">${fmt1(e.run.km)} km · ${durStr(e.run.sec)} · <b style="color:var(--partner)">${paceStr(e.run.sec,e.run.km)} /km</b></span></div>`);
+  const items=[]; entries.forEach(e=>{ if(e.kind==="run"&&e.run) items.push(`<div class="fd-l"><span class="fd-n">${e.run.type?esc(e.run.type):"Course à pied"}</span><span class="num">${fmt1(e.run.km)} km · ${durStr(e.run.sec)} · <b style="color:var(--partner)">${paceStr(e.run.sec,e.run.km)} /km</b>${e.run.rpe!=null?` · effort ${e.run.rpe}/10`:""}${e.run.elev?` · D+ ${e.run.elev} m`:""}</span>${e.run.note?`<span class="rnote" style="padding:2px 0 0;font-size:13px">${esc(e.run.note)}</span>`:""}</div>`);
     (e.items||[]).forEach(it=>{ if(!it.sets||!it.sets.length) return; const gs=groupsOf(it.sets.map(s=>({s}))); let b=null; it.sets.forEach(([r,l,rpe])=>{ const v=pE1(p,it.ex,l,r,rpe); if(v!=null&&(b==null||v>b)) b=v; });
       const ad=pAdded(p,it.ex), sw=w=>ad?(w>0?`+${fmt1(w)}`:w<0?`−${fmt1(-w)}`:"PDC"):fmt1(w);
       items.push(`<div class="fd-l"><span class="fd-n">${esc(it.var||pExName(p,it.ex))}</span><span class="num">${gs.map(g=>`${g.n}×${g.r} ${sw(g.w)}${ad&&g.w===0?"":" kg"}`).join(" · ")}${b!=null&&!it.var?` · <b style="color:var(--accent)">${ad?(b>=0?"+":"−")+fmt(Math.abs(b)):fmt(b)} kg</b>`:""}</span></div>`); }); });
   const ton=entries.reduce((a,e)=>a+(e.items||[]).reduce((b,it)=>b+(it.sets||[]).reduce((c,s)=>c+s[0]*(pAdded(p,it.ex)?bw+s[1]:s[1]),0),0),0);
-  return `<div class="card fd"><div class="fd-h"><span class="avatar sm" style="border-color:var(--partner)">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div>${ton?`<span class="num fd-t">${fmt(ton)} kg</span>`:""}</div>${items.join("")}</div>`; }
-function renderDuo(){ const body=$("duo-body"); if(!body) return; if(DUO.partner) setAv($("duo-av"),pName(DUO.partner),DUO.partner.profile.photo); else $("duo-av").textContent="?";
+  return `<div class="card fd"><div class="fd-h"><span class="avatar sm" style="border-color:${col}">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div>${ton?`<span class="num fd-t">${fmt(ton)} kg</span>`:""}</div>${items.join("")}</div>`; }
+const myP=()=>({profile:{...D.profile,name:D.profile.name||S.me.name},log:D.log});
+function feedGroups(p,col){ const by={}; p.log.filter(e=>!e.del&&e.kind!=="pain"&&e.date<=TD&&(e.kind==="run"?e.run:(e.items||[]).some(it=>it.sets&&it.sets.length))).forEach(e=>{ (by[e.date]=by[e.date]||[]).push(e); });
+  return Object.keys(by).map(d=>({p,col,date:d,entries:by[d]})); }
+function feedHTML(groups,n){ const gs=groups.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,n||12);
+  return gs.length?gs.map(g=>feedCard(g.p,g.date,g.entries,g.col)).join(""):`<div class="card muted">Pas encore de séance.</div>`; }
+function ownFeedHTML(){ return `<div class="section-h"><h2>Ton fil</h2><span>tes dernières séances</span></div>${feedHTML(feedGroups(myP(),"var(--accent)"),10)}`; }
+function renderDuo(){ renderDuo0(); const st=DUO.st; if(st!=="init"&&st!=="err"&&!(st==="linked"&&DUO.partner)) $("duo-body").insertAdjacentHTML("beforeend",ownFeedHTML()); }
+function renderDuo0(){ const body=$("duo-body"); if(!body) return; if(DUO.partner) setAv($("duo-av"),pName(DUO.partner),DUO.partner.profile.photo); else $("duo-av").textContent="?";
   if(DUO.st==="init"){ body.innerHTML=`<div class="card muted">Chargement…</div>`; return; }
   if(DUO.st==="off"){ body.innerHTML=`<div class="card duo-in"><div class="duo-ill">${ICON_DUO}</div><b>Relie vos deux comptes</b><span>Chacun se connecte dans Profil (synchronisation), puis l'un invite l'autre avec un code. Vous voyez alors vos séances, vos niveaux et vos kilos de la semaine, comme sur Strava.</span><button class="btn-primary" type="button" id="duo-goprof">Me connecter</button></div>`; return; }
   if(DUO.st==="err"){ body.innerHTML=`<div class="card"><div class="muted" style="margin-bottom:10px">Impossible de charger le Duo : ${esc(DUO.err)}</div><button class="pill-btn" type="button" id="duo-reload">Réessayer</button></div>`; return; }
@@ -2181,8 +2294,9 @@ function renderDuo(){ const body=$("duo-body"); if(!body) return; if(DUO.partner
       <div class="duo-cols"><div><span class="dot" style="background:var(--accent)"></span><b>${esc(S.me.name||"Moi")}</b><span class="num">${me.sessions} séance${me.sessions>1?"s":""}</span><span class="num">${fmt(me.ton)} kg</span><span class="num">${fmt1(me.km)} km</span></div>
         <div><span class="dot" style="background:var(--partner)"></span><b>${esc(nm)}</b><span class="num">${pw.sessions} séance${pw.sessions>1?"s":""}</span><span class="num">${fmt(pw.ton)} kg</span><span class="num">${fmt1(pw.km)} km</span></div></div></div>
     ${lv.length?`<div class="section-h"><h2>Ses niveaux</h2><span>4 derniers mois</span></div><div class="card">${lv.map(x=>`<div class="row"><div class="grow"><div class="t">${esc(pExName(p,x.ex))}</div><div class="s num">1RM ≈ ${pAdded(p,x.ex)?(x.ev.value>=0?"+":"−")+fmt(Math.abs(x.ev.value)):fmt(x.ev.value)} kg · plus fort${p.profile.gender==="female"?"e":""} que ~${Math.round(x.ev.score)} %</div></div>${badge(levelOf(x.ev.score))}</div>`).join("")}</div>`:""}
-    <div class="section-h"><h2>Son fil</h2><span>${DUO.pupd?"synchro "+new Date(DUO.pupd).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):""}</span></div>
-    ${dates.length?dates.map(d=>feedCard(p,d,byDate[d])).join(""):`<div class="card muted">Pas encore de séance.</div>`}
+    <div class="section-h"><h2>Fil</h2><span class="fd-who"><span><i style="background:var(--accent)"></i>${esc(S.me.name||"Moi")}</span><span><i style="background:var(--partner)"></i>${esc(nm)}</span></span></div>
+    ${feedHTML([...feedGroups(myP(),"var(--accent)"),...feedGroups(p,"var(--partner)")],16)}
+    ${DUO.pupd?`<div class="note" style="text-align:center">Synchro de ${esc(nm)} : ${new Date(DUO.pupd).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</div>`:""}
     <button class="linkbtn" type="button" id="duo-reload">Actualiser</button><button class="linkbtn" type="button" id="duo-leave">Délier nos comptes</button>`; }
 const ICON_DUO=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>`;
 $("duo-body").addEventListener("input",e=>{ if(e.target.id==="duo-code") DUO.code=e.target.value.toUpperCase(); });
