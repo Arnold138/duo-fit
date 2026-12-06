@@ -78,3 +78,11 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - Données : `localStorage` (`duofit:v1`) + table Supabase `duofit_state` dans le projet Kioku (une ligne JSON par compte, protégée par RLS). Schéma : `supabase/schema.sql`.
 - Toute la progression (rotation, cycles, e1RM) est **recalculée à partir du journal**, donc deux appareils ne peuvent pas se contredire.
 - Déploiement : GitHub Pages, branche `main`, dossier racine.
+
+## v1.6 — correctifs iPhone
+
+- **Barre d'onglets** : l'app suit la vraie hauteur de la fenêtre (plus de hauteur forcée qui coupait la barre). Contournement du bug iOS en mode app où la fenêtre reste raccourcie après la fermeture du clavier : l'app force iOS à remesurer.
+- **En-tête du Journal** : « Aujourd'hui » le jour même, sinon la date (taille ajustée pour tenir sur une ligne). Toucher la date ramène à aujourd'hui. Plus de puce qui déborde.
+- **Photo de profil** (Profil → Photo) : recadrée en carré 192 px et compressée (≈ 20–40 Ko), 15 Mo max à l'import. Visible dans la bulle et par le binôme (onglet Duo).
+- **Jour de course** : tracé de parcours animé dans l'anneau, distance + durée ; l'anneau se remplit par rapport à ta sortie moyenne.
+
