@@ -5,6 +5,17 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 **Ouvrir l'app :** https://arnold138.github.io/duo-fit/
 **Sur iPhone :** ouvrir le lien dans Safari → Partager → **Sur l'écran d'accueil**.
 
+## Nouveautés de la version 1.5 — progression animée et Duo réel
+
+- **Journal** : la date seule en titre ; la barre se charge d'un disque par tranche de 500 kg, l'anneau se remplit par rapport à ta séance moyenne et le total défile.
+- **Lignes vivantes** : mini-courbe de 1RM, écart avec ton meilleur ; en dépliant, la piste Débutant → Mondial avec le palier suivant.
+- **Record en direct** : la ligne s'allume, étiquette RECORD et 1RM qui défile.
+- **Bulle « i »** : ton niveau en salle (Strength Level), en compétition (percentiles OpenPowerlifting par catégorie IPF) et face aux records (IPF, streetlifting, 5 km). Course comprise.
+- **Progression d'un exercice** : courbe sur 1 mois / 3 mois / 1 an, palier suivant en pointillés, tonnage par séance.
+- **Résumé** : anneau construit exercice par exercice, aujourd'hui contre la dernière fois, semaine.
+- **Profil** : âge et taille (l'âge ajuste le niveau après 40 ans, coefficients McCulloch).
+- **Duo** : on relie deux comptes avec un code à 6 caractères, puis chacun voit la semaine, les niveaux et le fil de séances de l'autre.
+
 ## Nouveautés de la version 1.4 — l'haltère et un Journal épuré
 
 - **Jour vide : juste une haltère au milieu**, avec « Touche » dessous. On touche, la barre se charge (anneau + disques), puis le choix de l'exercice s'ouvre tout seul avec la recherche.
