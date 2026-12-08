@@ -79,6 +79,15 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - Toute la progression (rotation, cycles, e1RM) est **recalculée à partir du journal**, donc deux appareils ne peuvent pas se contredire.
 - Déploiement : GitHub Pages, branche `main`, dossier racine.
 
+## v1.8 — bilan du jour, variantes, trophées
+
+- **Bulle « i » du jour** (en haut du Journal) : prise de muscle, de force et cardio estimées sur un mois au rythme des 7 derniers jours, avec l'apport de la séance du jour. « Détails avancés » : séries par muscle, force par mouvement, variantes du jour, temps estimés en course (VDOT, Riegel, Tanda), forme sur 4 semaines.
+  Méthodes : séries par muscle directe/indirecte et rendement décroissant (Pelland et al. 2024–2026), proximité de l'échec (Robinson et al. 2024), rythmes Aragon/Helms ajustés à l'âge (McCulloch), à l'ancienneté et au passé sportif.
+- **~50 variantes** dans la recherche (DC prise serrée, Larsen, pauses, tempos, pin, front squat, deficit, block, trap bar, chin-up…) : 1RM propre + équivalent du mouvement de compétition (coefficients de coachs PRS, produit pour les combinaisons).
+- **Profil** : objectif de séances par semaine (2–6), années de muscu, ancien sportif.
+- **Trophées** (onglet Duo) : semaine faite ✓, série en semaines avec jokers, semaine Duo, jalons relatifs au poids de corps (Strength Level), disques, tonnage, km, premières distances, chrono 5 km, records, découvertes, secrets ; niveau à points ; toast à chaque déblocage.
+- **Course** : plus d'option fréquence cardiaque (pas besoin de montre).
+
 ## v1.7 — course complète, niveau en direct, fil Duo
 
 - **Saisie course** : distance, durée et **allure modifiable** (± 5 s, ou saisie directe : la durée se recalcule). Effort ressenti 1–10 en couleur (facile → maximal), type de sortie, terrain + dénivelé, cardio (FC moy./max), note.
