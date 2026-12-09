@@ -32,3 +32,28 @@ create policy "duofit_duo_delete" on public.duofit_duo for delete to authenticat
 create policy "duofit_select_partner" on public.duofit_state for select to authenticated
   using (exists (select 1 from public.duofit_duo d where d.user_b is not null
     and ((d.user_a = (select auth.uid()) and d.user_b = duofit_state.user_id) or (d.user_b = (select auth.uid()) and d.user_a = duofit_state.user_id))));
+
+
+-- v1.9 · Notifications push (appliqué : migrations duofit_push_notifications + duofit_push_cron)
+create table if not exists public.duofit_push (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  sub jsonb not null,
+  tz text not null default 'Europe/Paris',
+  remind text not null default '20:30' check (remind ~ '^[0-2][0-9]:[0-5][0-9]$'),
+  prefs jsonb not null default '{"evening":true,"partner":true,"social":true,"sunday":true}',
+  last_evening date, last_sunday date,
+  updated_at timestamptz not null default now()
+);
+alter table public.duofit_push enable row level security;
+create policy "duofit_push_select_own" on public.duofit_push for select to authenticated using ((select auth.uid()) = user_id);
+create policy "duofit_push_insert_own" on public.duofit_push for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "duofit_push_update_own" on public.duofit_push for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "duofit_push_delete_own" on public.duofit_push for delete to authenticated using ((select auth.uid()) = user_id);
+-- Clés VAPID générées par la fonction (clé privée jamais exposée) ; service role uniquement
+create table if not exists public.duofit_vapid (id int primary key default 1 check (id = 1), pub text not null, jwk jsonb not null, cron_token text not null, created_at timestamptz not null default now());
+alter table public.duofit_vapid enable row level security;
+create table if not exists public.duofit_push_rate (user_id uuid primary key references auth.users (id) on delete cascade, day date not null, n int not null default 0);
+alter table public.duofit_push_rate enable row level security;
+create extension if not exists pg_net;
+create extension if not exists pg_cron;
+select cron.schedule('duofit-push-rappels', '*/10 * * * *', $$select net.http_post(url:='https://ecysgvdnixjazegsxkoe.supabase.co/functions/v1/duofit-push', body:='{"mode":"cron"}'::jsonb, headers:=jsonb_build_object('Content-Type','application/json','x-cron',(select cron_token from public.duofit_vapid where id=1)))$$);
