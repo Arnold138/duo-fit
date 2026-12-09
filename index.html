@@ -205,6 +205,18 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
   .device .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
 
+/* v1.9.1 : pastille bilan animée */
+.tick{display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);margin:4px auto 0;height:38px;padding:0 16px 0 7px;border-radius:19px;background:var(--surface);border:.5px solid rgba(255,255,255,.09);color:var(--fg);font:600 14.5px var(--font);cursor:pointer}
+.tick:active{transform:scale(.97)}
+.tick .ti{width:25px;height:25px;border-radius:13px;background:var(--surface2);font:italic 700 13px Georgia,serif;display:flex;align-items:center;justify-content:center;flex:none}
+.tick .tv{height:22px;overflow:hidden;display:block}
+.tick .tv>div{animation:tickUp 9s cubic-bezier(.65,0,.35,1) infinite}
+.tick .tv span{display:flex;height:22px;align-items:center;gap:7px;white-space:nowrap}
+.tick .tv i{width:7px;height:7px;border-radius:4px;flex:none}
+.tick .tv b{font-weight:800;font-variant-numeric:tabular-nums}
+.tick .tv em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--fg2)}
+@keyframes tickUp{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-22px)}66%,94%{transform:translateY(-44px)}100%{transform:translateY(-66px)}}
+@media (prefers-reduced-motion:reduce){.tick .tv>div{animation:none}}
 /* v1.9 : trophées rangés, notifications, fil */
 .duo-hr{display:flex;align-items:center;gap:10px}
 .tro-btn{height:40px;border-radius:20px;padding:0 13px;background:var(--surface);border:0;color:var(--accent);display:flex;align-items:center;gap:6px;font:700 14px var(--font);cursor:pointer}
@@ -282,8 +294,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tro .pb{width:52px;height:3px;border-radius:2px;background:var(--surface2);overflow:hidden;margin-top:-3px}.tro .pb b{display:block;height:100%;background:var(--accent)}
 .near{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:.5px solid var(--sep)}.near:first-child{border-top:0}
 .near .med{width:44px;height:44px}.near .med svg{width:20px;height:20px}
-#tro-toast{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;background:rgba(28,28,30,.96);border:1px solid rgba(198,255,61,.35);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.9,.25,1.2);box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#tro-toast.on{transform:none}
+#tro-toast{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;background:rgba(28,28,30,.96);border:1px solid rgba(198,255,61,.35);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;transform:translateY(-160%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),opacity .3s,visibility 0s .45s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#tro-toast.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),opacity .2s}
 #tro-toast .med{width:42px;height:42px;flex:none;animation:medPop .5s .2s cubic-bezier(.3,1.6,.5,1) both}#tro-toast .med svg{width:20px;height:20px}
 @keyframes medPop{from{transform:scale(.5)}}
 #tro-toast b{display:block;font-size:15px}#tro-toast span{font-size:12.5px;color:var(--fg2)}
@@ -343,7 +355,8 @@ button.avatar{cursor:pointer}
 @keyframes rtPulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
 .jsub{font-size:15px;color:var(--fg2);margin-top:2px}
 @media (prefers-reduced-motion:reduce){ .jroute .rt{animation:none;stroke-dashoffset:0} .jroute .rt-z{animation:none;transform:none} .jroute .rt-p{display:none} }
-.jr-bg{fill:none;stroke:var(--surface);stroke-width:10}
+.jr-bg{fill:none;stroke:rgba(198,255,61,.13);stroke-width:10}
+.jring.run .jr-bg{stroke:rgba(90,200,250,.14)}
 .jr-a,.jr-b{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.25,1)}
 .jr-b{stroke:#E9FFB0}
 .jring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -666,10 +679,10 @@ button.avatar{cursor:pointer}
     <section class="screen" id="s-journal" aria-label="Journal">
       <div class="largehead">
         <div class="jtitle-w"><h1 class="ltitle jdate" id="j-title"></h1></div>
-        <button class="jinfo" id="j-info" type="button" aria-label="Ton bilan">i</button>
         <button class="avatar" id="j-av" type="button" aria-label="Profil">A</button>
       </div>
       <div class="strip" id="strip" role="group" aria-label="Choisir un jour"></div>
+      <button class="tick" id="j-info" type="button" aria-label="Ton bilan : prise de muscle, de force et cardio"><span class="ti">i</span><span class="tv" id="j-tick"></span></button>
       <div class="jday" id="j-day">
         <div class="jempty" id="j-empty" hidden>
           <button class="dbtn" id="j-start" type="button" aria-label="Démarrer la séance">
@@ -2012,6 +2025,10 @@ function bilan(k){ const days=winDays(k), sets=liftSetsIn(days), sets0=sets.filt
 
 /* ----- Bulle du jour ----- */
 const BL={adv:false};
+/* Pastille du jour : les 3 estimations défilent (muscle, force, cardio) ; un toucher ouvre le bilan */
+function renderTick(){ const el=$("j-tick"); if(!el) return; let b; try{ b=bilan(SEL); }catch(e){ return; }
+  const it=[["Muscle",b.mPct,"#C6FF3D"],["Force",b.fG,"#5AC8FA"],["Cardio",b.cG,"#FF9F0A"]].map(([n,v,c])=>`<span><i style="background:${v<.05?"#48484A":c}"></i>${n}<b style="color:${v<.05?"var(--fg2)":c}">${v<.05?"0 %":"+"+pctTxt(v)+" %"}</b><em>/ mois</em></span>`);
+  const key=it.join(""); if(el.dataset.k===key) return; el.dataset.k=key; el.innerHTML=`<div>${it.join("")}${it[0]}</div>`; }
 const hms=t=>{ t=Math.round(t); return t>=3600?`${Math.floor(t/3600)}:${String(Math.floor(t%3600/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`:durStr(t); };
 const pctTxt=x=>x<.05?"0":(x<10?String(Math.round(x*10)/10):String(Math.round(x))).replace(".",",");
 const BLI={m:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',f:'<path d="M12 19V5M5 12l7-7 7 7"/>',c:'<path d="M13 4a2 2 0 1 0 4 0 2 2 0 0 0-4 0M5 21l4-6 3 2 2-5 4 3M9 10l3-3 4 1"/>'};
@@ -2608,7 +2625,7 @@ function heroHTML(t,its){ const isRun=!its.length, val=isRun?t.km:t.ton;
   const n=isRun?0:Math.min(6,Math.max(1,Math.round(val/500))), prevN=PLATE_N[SEL]??0; PLATE_N[SEL]=n;
   let plates=""; for(let i=0;i<n;i++){ const [h,c]=PLATES[i], off=22+i*11, anim=i>=prevN?` style="animation-delay:${(i-prevN)*0.12+0.1}s"`:` style="animation:none"`;
     const base=`top:${42-h/2}px;height:${h}px;background:${c}`; plates+=`<i class="pl2"${anim.replace('style="',`style="${base};left:${off}px;`)}></i><i class="pl2"${anim.replace('style="',`style="${base};right:${off}px;`)}></i>`; }
-  return `<div class="jring"><svg viewBox="0 0 230 230" aria-hidden="true"><circle cx="115" cy="115" r="104" class="jr-bg"/>
+  return `<div class="jring${isRun?" run":""}"><svg viewBox="0 0 230 230" aria-hidden="true"><circle cx="115" cy="115" r="104" class="jr-bg"/>
       <circle cx="115" cy="115" r="104" class="jr-a" style="stroke:${isRun?"var(--partner)":"var(--accent)"};stroke-dasharray:${C};stroke-dashoffset:${C*(1-a1)}"/>
       <circle cx="115" cy="115" r="104" class="jr-b" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-a2)};opacity:${a2>0?1:0}"/></svg>
     <div class="jring-in">${isRun?`<svg class="jroute" viewBox="0 0 150 62" aria-hidden="true"><path class="rt-bg" d="${ROUTE}"/><path class="rt" pathLength="100" d="${ROUTE}"/>
@@ -2645,7 +2662,7 @@ function renderJournal(){
   syncExtra();
   const its=dayItems(SEL), rs=dayRuns(SEL), has=its.length||rs.length;
   const jt=$("j-title"); jt.textContent=SEL===TD?"Aujourd'hui":longDate(SEL); jt.classList.toggle("past",SEL!==TD);
-  jt.setAttribute("aria-label",SEL===TD?"Aujourd'hui":longDate(SEL)+" — revenir à aujourd'hui"); fitTitle();
+  jt.setAttribute("aria-label",SEL===TD?"Aujourd'hui":longDate(SEL)+" — revenir à aujourd'hui"); fitTitle(); renderTick();
   paintStrip();
   $("j-empty").hidden=!!has; $("j-full").hidden=!has;
   if(!has){ $("j-start").classList.remove("loading"); $("j-empty").classList.remove("busy"); return; }
