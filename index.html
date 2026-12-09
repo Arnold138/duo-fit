@@ -210,6 +210,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tick:active{transform:scale(.97)}
 .tick .ti{width:25px;height:25px;border-radius:13px;background:var(--surface2);font:italic 700 13px Georgia,serif;display:flex;align-items:center;justify-content:center;flex:none}
 .tick .tv{height:22px;overflow:hidden;display:block}
+.sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+.tick.top{margin:0;height:46px;border-radius:23px;padding:0 18px 0 8px;font-size:18px;gap:11px;max-width:100%}
+.tick.top .ti{width:30px;height:30px;border-radius:15px;font-size:15px}
+.tick.top .tv{height:26px}.tick.top .tv span{height:26px;gap:8px}.tick.top .tv i{width:8px;height:8px}
+.tick.top .tv em{font-size:13.5px}
+.tick.top .tv>div{animation-name:tickUpL}
+@keyframes tickUpL{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-26px)}66%,94%{transform:translateY(-52px)}100%{transform:translateY(-78px)}}
 .tick .tv>div{animation:tickUp 9s cubic-bezier(.65,0,.35,1) infinite}
 .tick .tv span{display:flex;height:22px;align-items:center;gap:7px;white-space:nowrap}
 .tick .tv i{width:7px;height:7px;border-radius:4px;flex:none}
@@ -678,11 +685,10 @@ button.avatar{cursor:pointer}
     <!-- JOURNAL -->
     <section class="screen" id="s-journal" aria-label="Journal">
       <div class="largehead">
-        <div class="jtitle-w"><h1 class="ltitle jdate" id="j-title"></h1></div>
+        <div class="jtitle-w"><h1 class="ltitle jdate sr" id="j-title"></h1><button class="tick top" id="j-info" type="button" aria-label="Ton bilan : prise de muscle, de force et cardio"><span class="ti">i</span><span class="tv" id="j-tick"></span></button></div>
         <button class="avatar" id="j-av" type="button" aria-label="Profil">A</button>
       </div>
       <div class="strip" id="strip" role="group" aria-label="Choisir un jour"></div>
-      <button class="tick" id="j-info" type="button" aria-label="Ton bilan : prise de muscle, de force et cardio"><span class="ti">i</span><span class="tv" id="j-tick"></span></button>
       <div class="jday" id="j-day">
         <div class="jempty" id="j-empty" hidden>
           <button class="dbtn" id="j-start" type="button" aria-label="Démarrer la séance">
@@ -1814,7 +1820,7 @@ $("p-fields").addEventListener("click",e=>{ const b=e.target.closest("[data-fiel
 
 /* ===== Retours ===== */
 /* Titre : grand comme Santé, et rétréci juste assez pour tenir sur une ligne */
-function fitTitle(){ const el=$("j-title"); if(!el||!el.clientWidth) return; let fs=34; el.style.fontSize=fs+"px";
+function fitTitle(){ const el=$("j-title"); if(!el||!el.clientWidth||el.classList.contains("sr")) return; let fs=34; el.style.fontSize=fs+"px";
   while(el.scrollWidth>el.clientWidth+1&&fs>20){ fs-=1; el.style.fontSize=fs+"px"; } }
 /* Photo de profil : recadrée en carré 192 px et compressée (≈ 20 Ko), pour ne jamais alourdir l'app ni la synchro */
 const okPhoto=x=>typeof x==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x)&&x.length<120000;
