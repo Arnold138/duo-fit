@@ -79,6 +79,15 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - Toute la progression (rotation, cycles, e1RM) est **recalculée à partir du journal**, donc deux appareils ne peuvent pas se contredire.
 - Déploiement : GitHub Pages, branche `main`, dossier racine.
 
+## v1.9 — notifications, fil commun, trophées rangés
+
+- **Notifications iPhone** (iOS 16.4+, app ajoutée à l'écran d'accueil, compte connecté) : Profil → Notifications.
+  Rappel du soir si rien n'est noté (heure réglable, 20 h 30 par défaut), séance du binôme, bravo et trophées du binôme, dimanche 18 h « plus qu'une séance ».
+  Serveur : fonction Supabase `duofit-push` (web push VAPID, clés générées et gardées côté serveur) + tâche pg_cron toutes les 10 min.
+- **Fil commun** : les nouveaux trophées de chacun apparaissent dans le fil ; bouton **Bravo** sur les séances et trophées du binôme.
+- **Trophées** : rangés derrière l'icône trophée en haut de l'onglet Duo ; la page Duo garde seulement la carte « Cette semaine ».
+- Peaufinage : totaux de la semaine en deux colonnes, grille des trophées alignée, interrupteurs iOS.
+
 ## v1.8 — bilan du jour, variantes, trophées
 
 - **Bulle « i » du jour** (en haut du Journal) : prise de muscle, de force et cardio estimées sur un mois au rythme des 7 derniers jours, avec l'apport de la séance du jour. « Détails avancés » : séries par muscle, force par mouvement, variantes du jour, temps estimés en course (VDOT, Riegel, Tanda), forme sur 4 semaines.

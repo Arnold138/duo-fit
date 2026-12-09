@@ -205,6 +205,39 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
   .device .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
 
+/* v1.9 : trophées rangés, notifications, fil */
+.duo-hr{display:flex;align-items:center;gap:10px}
+.tro-btn{height:40px;border-radius:20px;padding:0 13px;background:var(--surface);border:0;color:var(--accent);display:flex;align-items:center;gap:6px;font:700 14px var(--font);cursor:pointer}
+.tro-btn span{color:var(--fg)}
+.wk-card{display:flex;flex-direction:column;gap:12px}
+.wk-card.two .wk-who+.wk-who{padding-top:12px;border-top:.5px solid var(--sep)}
+.wk-who{display:flex;align-items:center;gap:14px}
+.wk-who b{display:block;font-size:16px}.wk-who span{display:block;font-size:13.5px;color:var(--fg2);margin-top:1px}
+.wk-who .wk-st{display:flex;align-items:center;gap:5px;font-size:12.5px;margin-top:4px}
+.tro-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:4px 4px 6px}
+.tro-head b{display:block;font-size:24px;font-weight:800}.tro-head span{font-size:13px;color:var(--fg2)}
+.tro-lv{flex:1;max-width:150px;text-align:right}.tro-lv .fbar{margin:0 0 5px}
+.tgrid{align-items:start}
+.tro{justify-content:flex-start}
+.tro .nm{margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tro .tr{min-height:14px;display:flex;align-items:center;justify-content:center;margin-top:-4px;white-space:nowrap}
+.tgrid{gap:18px 6px}
+.near{display:flex;align-items:center;gap:12px;padding:10px 0;border:0;border-top:.5px solid var(--sep);background:none;color:var(--fg);width:100%;font-family:inherit;cursor:pointer}
+.near:first-child{border-top:0}
+.nt-row{display:flex;align-items:center;padding:10px 0;border-top:.5px solid var(--sep)}.nt-row:first-child{border-top:0}
+.nt-row .grow{flex:1;min-width:0;padding-right:10px}.nt-row .t{font-size:15px;font-weight:600}.nt-row .s{font-size:12.5px;color:var(--fg2);margin-top:1px}
+.tgl{width:51px;height:31px;border-radius:16px;border:0;background:var(--surface3);position:relative;cursor:pointer;flex:none;transition:background .2s;padding:0}
+.tgl i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.tgl[aria-checked="true"]{background:var(--accent)}.tgl[aria-checked="true"] i{transform:translateX(20px)}
+.fd-k{margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep)}.fd-k:empty{display:none}
+.kudo{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;border:0;background:var(--surface2);color:var(--fg);font:600 14px var(--font);cursor:pointer}
+.kudo:not(.done):active{transform:scale(.96)}
+.kudo.done{color:var(--partner);background:rgba(90,200,250,.12)}
+.kudo.got{background:none;padding:0;height:auto;color:var(--fg2);font-size:13.5px;font-weight:500;cursor:default}.kudo.got svg{color:var(--partner)}
+.fd-tro .fd-trow{display:flex;align-items:center;gap:14px;padding:4px 0}
+.fd-trow .med{width:52px;height:52px}.fd-trow .med svg{width:24px;height:24px}
+.fd-trow b{display:block;font-size:16px;margin-top:1px}
+.fd-tro .kudo{margin-top:10px}
 /* v1.8 : bilan du jour + trophées */
 .jinfo{width:34px;height:34px;border-radius:17px;border:1.5px solid var(--surface3);background:var(--surface);color:var(--fg);font:italic 700 16px Georgia,serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;margin-right:10px}
 .bl-card{background:var(--surface);border-radius:20px;padding:15px 16px;display:flex;align-items:center;gap:14px}
@@ -401,8 +434,9 @@ button.avatar{cursor:pointer}
 .linkbtn{display:block;margin:4px auto 0;background:none;border:0;color:var(--fg2);font-size:14px;padding:10px;cursor:pointer}
 .duo-week{display:flex;align-items:center;gap:16px}
 .duo-ring{animation:dring 1.1s cubic-bezier(.2,.9,.25,1) both}@keyframes dring{from{stroke-dashoffset:var(--c)}}
-.duo-cols{flex:1;display:flex;flex-direction:column;gap:14px}
-.duo-cols div{display:flex;flex-direction:column;gap:1px;font-size:13px;color:var(--fg2)}
+.duo-cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.duo-cols>div+div{border-left:.5px solid var(--sep);padding-left:16px}
+.duo-cols div{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--fg2)}
 .duo-cols b{font-size:16px;color:var(--fg);display:flex;align-items:center;gap:6px}
 .duo-cols .dot{width:8px;height:8px;border-radius:4px;display:inline-block;margin-bottom:2px}
 .avatar.sm{width:34px;height:34px;font-size:14px}
@@ -705,7 +739,7 @@ button.avatar{cursor:pointer}
 
     <!-- DUO -->
     <section class="screen" id="s-duo" aria-label="Duo" hidden>
-      <div class="largehead"><div><div class="eyebrow">À deux</div><h1 class="ltitle">Duo</h1></div><div class="avatar" id="duo-av" style="border-color:var(--partner)">?</div></div>
+      <div class="largehead"><div><div class="eyebrow">À deux</div><h1 class="ltitle">Duo</h1></div><div class="duo-hr"><button type="button" class="tro-btn" id="tro-open" aria-label="Trophées"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 17h5"/></svg><span id="tro-count" class="num"></span></button><div class="avatar" id="duo-av" style="border-color:var(--partner)">?</div></div></div>
       <div class="stack" id="tro-wrap"></div>
       <div class="stack" id="duo-body"></div>
     </section>
@@ -749,6 +783,8 @@ button.avatar{cursor:pointer}
         </div>
         <div class="section-h"><h2>Synchronisation</h2><span id="sync-badge"></span></div>
         <div class="card" id="sync-card"></div>
+        <div class="section-h"><h2>Notifications</h2><span id="nt-badge"></span></div>
+        <div class="card" id="nt-card"></div>
         <div class="section-h"><h2>Sauvegarde</h2></div>
         <div class="card" style="display:flex;flex-direction:column;gap:10px">
           <div class="muted" style="font-size:14px;line-height:1.45">Un fichier avec tout ton journal. À garder avant une grosse mise à jour.</div>
@@ -858,6 +894,11 @@ button.avatar{cursor:pointer}
       <div class="grabber"></div>
       <div class="sheet-nav"><span style="min-width:64px"></span><span class="ttl" id="bl-ttl">Ton bilan</span><button type="button" data-close>Fermer</button></div>
       <div class="sheet-body" id="bl-body"></div>
+    </div>
+    <div class="sheet" id="sh-trophies" role="dialog" aria-label="Trophées" aria-modal="true">
+      <div class="grabber"></div>
+      <div class="sheet-nav"><span style="min-width:64px"></span><span class="ttl">Trophées</span><button type="button" data-close>Fermer</button></div>
+      <div class="sheet-body" id="trs-body"></div>
     </div>
     <div class="sheet" id="sh-tro" role="dialog" aria-label="Trophée" aria-modal="true">
       <div class="grabber"></div>
@@ -1802,7 +1843,7 @@ document.addEventListener("focusout",e=>{ if(isField(e.target)) setTimeout(()=>{
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") setTimeout(healVH,300); });
 addEventListener("pageshow",()=>setTimeout(healVH,300));
 /* ===== Synchro : écran ===== */
-function renderSync(){ const c=$("sync-card"); if(!c) return;
+function renderSync(){ const c=$("sync-card"); if(!c) return; try{ renderNotif(); if(SYNC.status!=="off"&&!NT.loaded) ntLoad(); }catch(e){}
   const lab={off:"Hors ligne",syncing:"Synchro…",ok:"Synchronisé",error:"Erreur"}[SYNC.status];
   $("sync-badge").textContent=lab;
   if(SYNC.status==="off"){ c.innerHTML=`<div class="muted" style="font-size:14px;line-height:1.45;margin-bottom:10px">Connecte-toi pour retrouver tes séances sur iPhone et sur PC. Arnold : <b style="color:var(--fg)">le même compte que Kioku</b>. Sinon, crée ton compte.</div>
@@ -2114,34 +2155,95 @@ function medal(t,big){ const cls=t.got?(t.tiers?"t"+Math.min(4,t.tier):"t1"):"t0
   return `<span class="med ${cls}${t.duo?" duo":""}">${!t.got&&t.hidden?tIcon("q"):tIcon(t.ic)}${t.got&&t.rep>1&&!big?`<span class="cnt">×${t.rep}</span>`:""}</span>`; }
 const tVal=(t,v)=>t.fmtv?t.fmtv(v):(t.dec?(Math.round(v*100)/100).toString().replace(".",","):fmt1(v))+(t.unit||"");
 let TRO=[];
+let TROBACK=false;
+function weekRing(n,gl,col){ const C=2*Math.PI*23, f=Math.min(1,n/gl); return `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex:none"><circle cx="28" cy="28" r="23" fill="none" stroke="var(--surface2)" stroke-width="6"/><circle cx="28" cy="28" r="23" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-size="14" font-weight="800" fill="var(--fg)" font-family="var(--font)">${f>=1?"✓":n+"/"+gl}</text></svg>`; }
 function renderTrophies(){ const w=$("tro-wrap"); if(!w) return; const me=stStats(myP()), pa=DUO.partner?stStats(DUO.partner):null; TRO=troList(me,pa);
-  const ring=(n,gl,col)=>{ const C=2*Math.PI*24, f=Math.min(1,n/gl); return `<svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="var(--surface2)" stroke-width="7"/><circle cx="30" cy="30" r="24" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" font-size="15" font-weight="800" fill="var(--fg)" font-family="var(--font)">${f>=1?"✓":n+"/"+gl}</text></svg>`; };
-  const left=Math.max(0,me.goal-me.cur.n), pts=TRO.reduce((a,t)=>a+tPts(t),0), lvl=TLV.filter(x=>pts>=x).length, nx=TLV[lvl];
-  let h=`<div class="section-h"><h2>Cette semaine</h2><span>Niveau ${lvl}${nx?` · ${pts}/${nx} pts`:""}</span></div>
-    <div class="card"><div class="tw">${ring(me.cur.n,me.goal,"var(--accent)")}${pa?ring(pa.cur.n,pa.goal,"var(--partner)"):""}<div class="tw-txt"><b>${me.cur.ok?"Semaine faite ✓":left===1?"Plus qu'une séance":`Plus que ${left} séances`}</b>
-      <span>${pa?`${esc(pName(DUO.partner))} : ${pa.cur.ok?"semaine faite ✓":`${pa.cur.n}/${pa.goal}`}`:`Objectif : ${me.goal} séances (Profil)`}</span></div></div>
-      <div class="tw-pills"><span>${tIcon("flame").replace('<svg','<svg width="14" height="14"')} Série ${me.streak} sem.</span>${me.jok?`<span>${'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5AC8FA" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>'.repeat(me.jok)} ${me.jok} joker${me.jok>1?"s":""}</span>`:""}${pa&&me.cur.ok&&pa.cur.ok?`<span style="background:linear-gradient(90deg,rgba(198,255,61,.25),rgba(90,200,250,.25))">Semaine Duo ✓</span>`:""}<span>Record ${me.bestS} sem.</span></div></div>`;
+  const left=Math.max(0,me.goal-me.cur.n), got=TRO.filter(t=>t.got).length;
+  $("tro-count").textContent=`${got}/${TRO.length}`;
+  const flame=tIcon("flame").replace("<svg",'<svg width="14" height="14"'), snow='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5AC8FA" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>';
+  const who=(nm,st,col)=>`<div class="wk-who">${weekRing(st.cur.n,st.goal,col)}<div><b>${esc(nm)}</b><span>${st.cur.ok?"Semaine faite ✓":st.goal-st.cur.n===1?"Plus qu'une séance":`Plus que ${st.goal-st.cur.n} séances`}</span><span class="wk-st">${flame} ${st.streak} sem.${st.jok?` · ${snow.repeat(st.jok)}`:""}</span></div></div>`;
+  w.innerHTML=`<div class="section-h"><h2>Cette semaine</h2><span>${pa&&me.cur.ok&&pa.cur.ok?"Semaine Duo ✓":`objectif ${me.goal} séances`}</span></div>
+    <div class="card wk-card${pa?" two":""}">${who(pa?S.me.name:"Toi",me,"var(--accent)")}${pa?who(pName(DUO.partner),pa,"var(--partner)"):""}</div>`;
+  if(openSheet==="sh-trophies") renderTroSheet(); troCheck(); }
+function renderTroSheet(){ const pts=TRO.reduce((a,t)=>a+tPts(t),0), lvl=TLV.filter(x=>pts>=x).length, nx=TLV[lvl], got=TRO.filter(t=>t.got).length;
   const near=TRO.filter(t=>t.tiers&&t.tier<t.tiers.length&&t.prog>=.5&&!(t.hidden&&!t.got)).sort((a,b)=>b.prog-a.prog).slice(0,3);
-  if(near.length) h+=`<div class="section-h"><h2>Presque !</h2></div><div class="card">${near.map(t=>`<button type="button" class="near tro" data-tro="${t.id}" style="flex-direction:row;width:100%;text-align:left;gap:12px">${medal(t)}<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">${esc(t.name)} · ${TIERN[t.tier]}</div><div class="fbar" style="margin-top:6px"><b style="width:${Math.round(t.prog*100)}%;background:var(--accent)"></b></div><div class="note" style="padding:4px 0 0">${tVal(t,t.val)} / ${tVal(t,t.tiers[t.tier])}</div></div></button>`).join("")}</div>`;
-  const fams=[...new Set(TRO.map(t=>t.fam))];
-  h+=`<div class="section-h"><h2>Trophées</h2><span>${TRO.filter(t=>t.got).length}/${TRO.length}</span></div><div class="card">`+fams.map(f=>`<div class="label" style="padding:6px 0 10px">${f}</div><div class="tgrid" style="margin-bottom:12px">${TRO.filter(t=>t.fam===f).map(t=>`<button type="button" class="tro" data-tro="${t.id}">${medal(t)}<span class="nm">${!t.got&&t.hidden?"???":esc(t.name)}</span>${t.tiers&&!(t.hidden&&!t.got)?(t.got?`<span class="tr">${TIERN[t.tier-1]}</span>`:`<span class="pb"><b style="width:${Math.round(t.prog*100)}%"></b></span>`):""}</button>`).join("")}</div>`).join("")+`</div>`;
-  w.innerHTML=h; troCheck(); }
+  let h=`<div class="tro-head"><div><b>Niveau ${lvl}</b><span>${got} trophées sur ${TRO.length}</span></div>${nx?`<div class="tro-lv"><div class="fbar"><b style="width:${Math.round((pts-TLV[lvl-1])/(nx-TLV[lvl-1])*100)}%;background:var(--accent)"></b></div><span class="num">${pts}/${nx} pts</span></div>`:""}</div>`;
+  if(near.length) h+=`<div class="section-h"><h2>Presque !</h2></div><div class="card">${near.map(t=>`<button type="button" class="near" data-tro="${t.id}">${medal(t)}<div style="flex:1;min-width:0;text-align:left"><div style="font-size:15px;font-weight:600">${esc(t.name)} · ${TIERN[t.tier]}</div><div class="fbar" style="margin-top:6px"><b style="width:${Math.round(t.prog*100)}%;background:var(--accent)"></b></div><div class="note" style="padding:4px 0 0">${tVal(t,t.val)} / ${tVal(t,t.tiers[t.tier])}</div></div></button>`).join("")}</div>`;
+  [...new Set(TRO.map(t=>t.fam))].forEach(f=>{ const L=TRO.filter(t=>t.fam===f);
+    h+=`<div class="section-h"><h2>${f}</h2><span>${L.filter(t=>t.got).length}/${L.length}</span></div><div class="card"><div class="tgrid">${L.map(t=>{ const hid=t.hidden&&!t.got;
+      const sub=hid?"Secret":t.tiers?(t.got?TIERN[t.tier-1]:`<span class="pb"><b style="width:${Math.round(t.prog*100)}%"></b></span>`):(t.got?`×${t.rep}`:"À gagner");
+      return `<button type="button" class="tro" data-tro="${t.id}">${medal(t,1)}<span class="nm">${hid?"???":esc(t.name)}</span><span class="tr">${sub}</span></button>`; }).join("")}</div></div>`; });
+  $("trs-body").innerHTML=h; }
+function openTrophies(){ tap(); renderTroSheet(); sheet("sh-trophies"); $("trs-body").scrollTop=0; }
 function openTro(id){ const t=TRO.find(x=>x.id===id); if(!t) return; const hid=t.hidden&&!t.got;
   $("tro-body").innerHTML=`<div class="tro-big">${medal(t,1)}<div style="font-size:22px;font-weight:800">${hid?"Trophée secret":esc(t.name)}</div>
     <div class="note" style="padding:0;font-size:14.5px;line-height:1.4">${hid?"Continue de t'entraîner, il se débloque par surprise.":esc(t.how)}</div>
     ${t.tiers&&!hid?`<div class="tiers">${t.tiers.map((x,i)=>`<div class="${i<t.tier?"on":""}">${TIERN[i]}<b>${tVal(t,x)}</b></div>`).join("")}</div><div class="note" style="padding:6px 0 0">Toi : <b style="color:var(--fg)">${tVal(t,t.val)}</b></div>`:""}
     ${t.rep!=null&&!hid?`<div class="note" style="padding:6px 0 0">Obtenu <b style="color:var(--fg)">${t.rep} fois</b></div>`:""}</div>`;
-  sheet("sh-tro"); }
-$("tro-wrap").addEventListener("click",e=>{ const b=e.target.closest("[data-tro]"); if(b){ tap(); openTro(b.dataset.tro); } });
+  TROBACK=openSheet==="sh-trophies"; sheet("sh-tro"); }
+$("tro-open").addEventListener("click",openTrophies);
+$("trs-body").addEventListener("click",e=>{ const b=e.target.closest("[data-tro]"); if(b){ tap(); openTro(b.dataset.tro); } });
 let TT; function troCheck(){ const keys=TRO.filter(t=>t.got).map(t=>t.id+":"+(t.tiers?t.tier:t.rep)), seen=D.profile.troSeen;
   if(!Array.isArray(seen)){ D.profile.troSeen=keys; persist(); return; }
   if(DUO.st==="linked"&&!DUO.partner) return;
   const fresh=TRO.filter(t=>t.got&&!seen.includes(t.id+":"+(t.tiers?t.tier:t.rep)));
-  if(!fresh.length) return; D.profile.troSeen=keys; persist();
+  if(!fresh.length) return; D.profile.troSeen=keys;
+  const lbl=t=>t.tiers?TIERN[t.tier-1]:t.rep>1?"×"+t.rep:"";
+  D.profile.troLog=[...(D.profile.troLog||[]),...fresh.map(t=>({k:t.id+":"+(t.tiers?t.tier:t.rep),id:t.id,name:t.name,lbl:lbl(t),ic:t.ic,tier:t.tiers?t.tier:0,duo:t.duo?1:0,d:TD}))].slice(-80);
+  D.profile.t=Date.now(); persist();
   const t=fresh.sort((a,b)=>tPts(b)-tPts(a))[0], el=$("tro-toast");
-  el.innerHTML=`${medal(t,1)}<div><b>${esc(t.name)}${t.tiers?" · "+TIERN[t.tier-1]:t.rep>1?" ×"+t.rep:""}</b><span>${fresh.length>1?`+ ${fresh.length-1} autre${fresh.length>2?"s":""} trophée${fresh.length>2?"s":""}`:"Nouveau trophée"}</span></div>`;
-  el.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate([12,40,18]); }catch(e){} clearTimeout(TT); TT=setTimeout(()=>el.classList.remove("on"),3200); }
-$("tro-toast").addEventListener("click",()=>{ $("tro-toast").classList.remove("on"); showTab("duo"); });
+  el.innerHTML=`${medal(t,1)}<div><b>${esc(t.name)}${lbl(t)?" · "+lbl(t):""}</b><span>${fresh.length>1?`+ ${fresh.length-1} autre${fresh.length>2?"s":""} trophée${fresh.length>2?"s":""}`:"Nouveau trophée"}</span></div>`;
+  el.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate([12,40,18]); }catch(e){} clearTimeout(TT); TT=setTimeout(()=>el.classList.remove("on"),3200);
+  if(DUO.partner) pushFn("trophy",`a débloqué « ${t.name}${lbl(t)?" · "+lbl(t):""} »`); }
+$("tro-toast").addEventListener("click",()=>{ $("tro-toast").classList.remove("on"); location.hash="duo"; setTimeout(openTrophies,250); });
+
+/* ===== v1.9 : notifications push (iOS 16.4+ : app ajoutée à l'écran d'accueil) ===== */
+const FN=SB_URL+"/functions/v1/duofit-push";
+const NT={on:false,remind:"20:30",prefs:{evening:true,partner:true,social:true,sunday:true},loaded:false,busy:false};
+try{ Object.assign(NT,JSON.parse(localStorage.getItem("duofit:ntf")||"{}")); }catch(e){}
+const ntSave=()=>{ try{ localStorage.setItem("duofit:ntf",JSON.stringify({on:NT.on,remind:NT.remind,prefs:NT.prefs})); }catch(e){} };
+async function pushFn(type,text){ try{ const c=client(); if(!c||SYNC.status==="off") return null; const {data}=await c.auth.getSession(); const tk=data&&data.session&&data.session.access_token; if(!tk) return null;
+  const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk,apikey:SB_KEY},body:JSON.stringify({type,text})}); return await r.json(); }catch(e){ return null; } }
+function notifyOnce(key,type,text){ const n=D.profile.ntf||{}; if(n[key]) return; Object.keys(n).forEach(k=>{ if(Date.now()-n[k]>14*864e5) delete n[k]; }); n[key]=Date.now(); D.profile.ntf=n; D.profile.t=Date.now(); persist(); pushFn(type,text); }
+const b64key=s=>{ const p="=".repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
+async function ntUpsert(sub){ const c=client(), {data:{user}}=await c.auth.getUser(); if(!user) throw new Error("connecte-toi d'abord");
+  const row={user_id:user.id,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris",remind:NT.remind,prefs:NT.prefs,updated_at:new Date().toISOString()}; if(sub) row.sub=sub;
+  const {error}=sub?await c.from("duofit_push").upsert(row):await c.from("duofit_push").update(row).eq("user_id",user.id); if(error) throw error; }
+async function ntEnable(){ if(NT.busy) return; NT.busy=true; renderNotif();
+  try{ const perm=await Notification.requestPermission(); if(perm!=="granted") throw new Error("autorisation refusée (Réglages → Notifications → Duo Fit)");
+    const reg=await navigator.serviceWorker.ready, k=await (await fetch(FN+"?keys")).json();
+    let sub=await reg.pushManager.getSubscription(); if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64key(k.publicKey)});
+    await ntUpsert(sub.toJSON()); NT.on=true; ntSave(); toast("Notifications activées"); pushFn("test","");
+  }catch(e){ toast("Activation impossible : "+(e.message||e)); } NT.busy=false; renderNotif(); }
+async function ntDisable(){ try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe();
+  const c=client(), {data:{user}}=await c.auth.getUser(); if(user) await c.from("duofit_push").delete().eq("user_id",user.id); }catch(e){} NT.on=false; ntSave(); renderNotif(); }
+async function ntLoad(){ try{ const c=client(); if(!c||SYNC.status==="off") return; const {data:{user}}=await c.auth.getUser(); if(!user) return;
+  const {data}=await c.from("duofit_push").select("remind,prefs").eq("user_id",user.id).maybeSingle(); NT.on=!!data; if(data){ NT.remind=data.remind; NT.prefs={...NT.prefs,...data.prefs}; } NT.loaded=true; ntSave(); renderNotif(); }catch(e){} }
+const NTP=[["evening","Rappel du soir","Seulement si tu n'as rien noté ce jour-là"],["partner","Séance de ton binôme","« Léa s'entraîne : Squat »"],["social","Bravo et trophées","Quand ton binôme te félicite ou gagne un trophée"],["sunday","Dimanche 18 h","S'il ne te manque qu'une séance pour valider ta semaine"]];
+function renderNotif(){ const c=$("nt-card"); if(!c) return; const ios=/iP(hone|ad|od)/.test(navigator.userAgent), ok="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  $("nt-badge").textContent=NT.on?"Activées":"";
+  if(ios&&!IS_APP){ c.innerHTML=`<div class="note" style="padding:0;font-size:14px;line-height:1.45">Sur iPhone, les notifications marchent seulement depuis l'icône : Safari → Partager → <b style="color:var(--fg)">Sur l'écran d'accueil</b>, puis ouvre Duo Fit depuis l'écran d'accueil.</div>`; return; }
+  if(!ok){ c.innerHTML=`<div class="note" style="padding:0;font-size:14px">Ce navigateur ne gère pas les notifications. Sur iPhone, il faut iOS 16.4 ou plus récent.</div>`; return; }
+  if(SYNC.status==="off"){ c.innerHTML=`<div class="note" style="padding:0;font-size:14px;line-height:1.45">Connecte-toi dans <b style="color:var(--fg)">Synchronisation</b> pour activer les notifications.</div>`; return; }
+  if(!NT.on){ c.innerHTML=`<div class="note" style="padding:0 0 12px;font-size:14px;line-height:1.45">Un rappel le soir si tu as oublié de noter, les séances de ton binôme, ses bravos et ses trophées.</div><button class="btn-primary" type="button" id="nt-on" style="width:100%"${NT.busy?" disabled":""}>${NT.busy?"Activation…":"Activer les notifications"}</button>`; return; }
+  c.innerHTML=NTP.map(([k,t,s])=>`<div class="nt-row"><div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div>${k==="evening"&&NT.prefs.evening?`<input type="time" id="nt-time" class="sinp" value="${esc(NT.remind)}" style="width:96px;margin-right:10px">`:""}<button type="button" class="tgl" role="switch" aria-checked="${NT.prefs[k]!==false}" data-ntp="${k}" aria-label="${t}"><i></i></button></div>`).join("")
+    +`<div style="display:flex;gap:8px;margin-top:12px"><button class="pill-btn" type="button" id="nt-test">Envoyer un test</button><button class="pill-btn" type="button" id="nt-off" style="background:var(--surface2);color:var(--fg2)">Désactiver</button></div>`; }
+$("nt-card").addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="nt-on") return ntEnable(); if(b.id==="nt-off") return ntDisable();
+  if(b.id==="nt-test"){ const r=await pushFn("test",""); toast(r&&r.ok?"Notification envoyée":"Envoi impossible, réactive les notifications"); return; }
+  if(b.dataset.ntp){ const k=b.dataset.ntp; NT.prefs[k]=NT.prefs[k]===false; ntSave(); renderNotif(); tap(); try{ await ntUpsert(null); }catch(err){ toast("Réglage non enregistré"); } } });
+$("nt-card").addEventListener("change",async e=>{ if(e.target.id!=="nt-time"||!/^\d\d:\d\d$/.test(e.target.value)) return; NT.remind=e.target.value; ntSave(); try{ await ntUpsert(null); toast(`Rappel à ${NT.remind.replace(":"," h ")}`); }catch(err){ toast("Réglage non enregistré"); } });
+
+/* ===== v1.9 : fil commun — trophées et « Bravo » ===== */
+function sendKudo(k,txt){ const ku=D.profile.kudos||{}; if(ku[k]) return; ku[k]=Date.now(); D.profile.kudos=ku; D.profile.t=Date.now(); persist(); tap(); pushFn("kudos",txt); renderDuo(); toast("Bravo envoyé"); }
+function kudoBar(p,key,txt){ const pa=DUO.partner, mine=p.log===D.log;
+  if(mine){ const k=pa&&pa.profile.kudos&&pa.profile.kudos[key]; return k?`<div class="kudo got">${KICO} <b>${esc(pName(pa))}</b>&nbsp;te félicite</div>`:""; }
+  const done=(D.profile.kudos||{})[key]; return `<button type="button" class="kudo${done?" done":""}" data-kudo="${esc(key)}" data-kt="${esc(txt)}"${done?" disabled":""}>${KICO} ${done?"Bravo envoyé":"Bravo"}</button>`; }
+const KICO='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/></svg>';
+function troFeedCard(p,x,col){ const t={got:true,tiers:x.tier?[1,2,3,4]:null,tier:x.tier,ic:x.ic,duo:x.duo,rep:1}, ago=diffDays(dayStart(todayISO()),dayStart(x.d)), when=ago===0?"Aujourd'hui":ago===1?"Hier":longDate(x.d);
+  return `<div class="card fd fd-tro"><div class="fd-h"><span class="avatar sm" style="border-color:${col}">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div></div>
+    <div class="fd-trow">${medal(t,1)}<div><span class="note" style="padding:0">Nouveau trophée</span><b>${esc(x.name)}${x.lbl?" · "+esc(x.lbl):""}</b></div></div>${kudoBar(p,"t:"+x.k,`te félicite pour ton trophée « ${x.name} »`)}</div>`; }
+$("duo-body").addEventListener("click",e=>{ const b=e.target.closest("[data-kudo]"); if(b) sendKudo(b.dataset.kudo,b.dataset.kt); });
 function syncExtra(){ [...(D.profile.ex||[]),...(D.profile.xtra||[])].forEach(x=>{ if(!EX.some(e=>e.id===x.id)) EX.push({id:x.id,name:x.name,group:x.group||"Autre",key:null}); }); }
 const addD=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -2296,6 +2398,7 @@ function saveEntry(){ readEntry(); if(!(E.n>0&&E.r>0)){ toast("Indique les séri
   for(let i=0;i<E.n;i++){ const s=[E.r,E.w,E.opt.rpe?E.rpe:null]; if(E.opt.rest) s.push(E.rest); it.sets.push(s); }
   e.t=Date.now(); D.profile.jopt={...E.opt};
   persist(); rebuild(); sheet(null); renderAll(); tap(); checkRecord(E.ex,_prev);
+  if(SEL===TD&&DUO.partner) notifyOnce("m"+TD,"session",`s'entraîne : ${E.v||exById(E.ex).name}`);
   toast(`${E.v||exById(E.ex).name} · ${E.n} × ${E.r} · ${showW(E.ex,E.w)}`); }
 $("e-save").addEventListener("click",saveEntry); $("e-save2").addEventListener("click",saveEntry);
 
@@ -2362,7 +2465,7 @@ $("rq-save").addEventListener("click",()=>{ const {km,sec}=readRunQ(); if(km<=0|
   const run={km,sec,rpe:o.rpe?RN.rpe:null,type:o.type?RN.type:null,terrain:o.terrain?RN.terr:null,elev:o.terrain?num("rq-elev"):null,
     hr:o.hr?num("rq-hr"):(x0(RN.id).hr??null),hrmax:o.hr?num("rq-hrmax"):(x0(RN.id).hrmax??null),note:o.note&&note?note:null};
   const x=RN.id?D.log.find(y=>y.id===RN.id):null;
-  if(x){ x.run={...x.run,...run}; x.t=Date.now(); } else D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run});
+  if(x){ x.run={...x.run,...run}; x.t=Date.now(); } else { D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run}); if(SEL===TD&&DUO.partner) notifyOnce("r"+TD,"session",`a couru ${fmt1(km)} km à ${paceStr(sec,km)} /km`); }
   D.profile.jopt={...(D.profile.jopt||{}),runOpt:{...RN.opt}}; persist(); rebuild(); sheet(null); renderAll(); tap(); toast(`Course · ${fmt1(km)} km à ${paceStr(sec,km)} /km`); });
 
 /* Résumé de séance */
@@ -2406,7 +2509,7 @@ const LV={id:null,v:null,tab:0,run:null,back:null};
 const lvBack=()=>openSheet==="sh-entry"||openSheet==="sh-runq"?openSheet:null;
 function openLevel(id,v,tab){ [id,v]=toPar(id,v); LV.back=lvBack(); LV.id=id; LV.v=v; LV.run=null; LV.tab=tab||0; renderLevel(); sheet("sh-lvl"); }
 function openLevelRun(km,sec,tab){ LV.back=lvBack(); LV.run={km,sec}; LV.id=null; LV.tab=tab||0; renderLevel(); sheet("sh-lvl"); }
-function closeSheet(){ if(openSheet==="sh-lvl"&&LV.back){ const bk=LV.back; LV.back=null; sheet(bk); } else sheet(null); }
+function closeSheet(){ if(openSheet==="sh-tro"&&TROBACK){ TROBACK=false; renderTroSheet(); sheet("sh-trophies"); return; } if(openSheet==="sh-lvl"&&LV.back){ const bk=LV.back; LV.back=null; sheet(bk); } else sheet(null); }
 /* Comparaison rapide : salle / compétition / record (mêmes calculs que la bulle i) */
 function compPct(id,v){ const key=exById(id).key; if(!COMP[key]) return null; const g=S.me.gender, bw=S.me.bw, p=COMP[key][g][ipfClass(g,bw)], adjv=v*AGEC();
   return interp(adjv,[[p[0]*0.6,0],[p[0],10],[p[1],50],[p[2],75],[p[3],90],[p[4],95],[p[5],99],[p[5]*1.12,100]]); }
@@ -2652,12 +2755,13 @@ function feedCard(p,date,entries,col){ col=col||"var(--partner)"; const bw=p.pro
       const ad=pAdded(p,it.ex), sw=w=>ad?(w>0?`+${fmt1(w)}`:w<0?`−${fmt1(-w)}`:"PDC"):fmt1(w);
       items.push(`<div class="fd-l"><span class="fd-n">${esc(it.var||pExName(p,it.ex))}</span><span class="num">${gs.map(g=>`${g.n}×${g.r} ${sw(g.w)}${ad&&g.w===0?"":" kg"}`).join(" · ")}${b!=null&&!it.var?` · <b style="color:var(--accent)">${ad?(b>=0?"+":"−")+fmt(Math.abs(b)):fmt(b)} kg</b>`:""}</span></div>`); }); });
   const ton=entries.reduce((a,e)=>a+(e.items||[]).reduce((b,it)=>b+(it.sets||[]).reduce((c,s)=>c+s[0]*(pAdded(p,it.ex)?bw+s[1]:s[1]),0),0),0);
-  return `<div class="card fd"><div class="fd-h"><span class="avatar sm" style="border-color:${col}">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div>${ton?`<span class="num fd-t">${fmt(ton)} kg</span>`:""}</div>${items.join("")}</div>`; }
+  const _k=`<div class="fd-k">${kudoBar(p,"s:"+date,`te félicite pour ta séance ${ago===0?"d'aujourd'hui":ago===1?"d'hier":"du "+shortDate(date)}`)}</div>`;
+  return `<div class="card fd"><div class="fd-h"><span class="avatar sm" style="border-color:${col}">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div>${ton?`<span class="num fd-t">${fmt(ton)} kg</span>`:""}</div>${items.join("")}${_k}</div>`; }
 const myP=()=>({profile:{...D.profile,name:D.profile.name||S.me.name},log:D.log});
 function feedGroups(p,col){ const by={}; p.log.filter(e=>!e.del&&e.kind!=="pain"&&e.date<=TD&&(e.kind==="run"?e.run:(e.items||[]).some(it=>it.sets&&it.sets.length))).forEach(e=>{ (by[e.date]=by[e.date]||[]).push(e); });
-  return Object.keys(by).map(d=>({p,col,date:d,entries:by[d]})); }
-function feedHTML(groups,n){ const gs=groups.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,n||12);
-  return gs.length?gs.map(g=>feedCard(g.p,g.date,g.entries,g.col)).join(""):`<div class="card muted">Pas encore de séance.</div>`; }
+  return [...Object.keys(by).map(d=>({p,col,date:d,entries:by[d]})),...(p.profile.troLog||[]).filter(x=>x&&x.d&&x.d<=TD).map(x=>({p,col,date:x.d,tro:x}))]; }
+function feedHTML(groups,n){ const gs=groups.sort((a,b)=>(b.date+(b.tro?"1":"0")).localeCompare(a.date+(a.tro?"1":"0"))).slice(0,n||12);
+  return gs.length?gs.map(g=>g.tro?troFeedCard(g.p,g.tro,g.col):feedCard(g.p,g.date,g.entries,g.col)).join(""):`<div class="card muted">Pas encore de séance.</div>`; }
 function ownFeedHTML(){ return `<div class="section-h"><h2>Ton fil</h2><span>tes dernières séances</span></div>${feedHTML(feedGroups(myP(),"var(--accent)"),10)}`; }
 function renderDuo(){ try{ renderTrophies(); }catch(err){ console.error(err); } renderDuo0(); const st=DUO.st; if(st!=="init"&&st!=="err"&&!(st==="linked"&&DUO.partner)) $("duo-body").insertAdjacentHTML("beforeend",ownFeedHTML()); }
 function renderDuo0(){ const body=$("duo-body"); if(!body) return; if(DUO.partner) setAv($("duo-av"),pName(DUO.partner),DUO.partner.profile.photo); else $("duo-av").textContent="?";
@@ -2676,7 +2780,7 @@ function renderDuo0(){ const body=$("duo-body"); if(!body) return; if(DUO.partne
   const rg=(r,w,f,c)=>{ const C=2*Math.PI*r; return `<circle cx="80" cy="80" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="${w}"/><circle class="duo-ring" cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,f))).toFixed(1)}" transform="rotate(-90 80 80)" style="--c:${C.toFixed(1)}"/>`; };
   const lv=pLevels(p).slice(0,5), byDate={}; p.log.filter(e=>!e.del&&e.kind!=="pain").forEach(e=>{ (byDate[e.date]=byDate[e.date]||[]).push(e); });
   const dates=Object.keys(byDate).sort().reverse().slice(0,10);
-  body.innerHTML=`<div class="card duo-week">
+  body.innerHTML=`<div class="section-h"><h2>Totaux de la semaine</h2></div><div class="card duo-week">
       <div class="duo-cols"><div><span class="dot" style="background:var(--accent)"></span><b>${esc(S.me.name||"Moi")}</b><span class="num">${me.sessions} séance${me.sessions>1?"s":""}</span><span class="num">${fmt(me.ton)} kg</span><span class="num">${fmt1(me.km)} km</span></div>
         <div><span class="dot" style="background:var(--partner)"></span><b>${esc(nm)}</b><span class="num">${pw.sessions} séance${pw.sessions>1?"s":""}</span><span class="num">${fmt(pw.ton)} kg</span><span class="num">${fmt1(pw.km)} km</span></div></div></div>
     ${lv.length?`<div class="section-h"><h2>Ses niveaux</h2><span>4 derniers mois</span></div><div class="card">${lv.map(x=>`<div class="row"><div class="grow"><div class="t">${esc(pExName(p,x.ex))}</div><div class="s num">1RM ≈ ${pAdded(p,x.ex)?(x.ev.value>=0?"+":"−")+fmt(Math.abs(x.ev.value)):fmt(x.ev.value)} kg · plus fort${p.profile.gender==="female"?"e":""} que ~${Math.round(x.ev.score)} %</div></div>${badge(levelOf(x.ev.score))}</div>`).join("")}</div>`:""}
