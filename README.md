@@ -116,3 +116,8 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Photo de profil** (Profil → Photo) : recadrée en carré 192 px et compressée (≈ 20–40 Ko), 15 Mo max à l'import. Visible dans la bulle et par le binôme (onglet Duo).
 - **Jour de course** : tracé de parcours animé dans l'anneau, distance + durée ; l'anneau se remplit par rapport à ta sortie moyenne.
 
+
+## v1.11 — Carte du corps et récap du mois
+- **Stats → Carte du corps** : silhouette face/dos (homme ou femme selon le profil) qui s'allume selon les séries efficaces par muscle, sur 7 jours ou en moyenne par semaine sur 30 jours. Bascule Moi / binôme (en bleu). Les muscles défilent dans une seule barre et la bulle suit le muscle affiché ; toucher un muscle le sélectionne. En dessous : estimations muscle / force / cardio sur un mois.
+- Silhouette : `react-native-body-highlighter` (MIT, © Hicham ELABBASSI), coordonnées arrondies.
+- **Récap du mois** (bouton « Ton mois » dans Stats, ou « Récap » sur chaque mois du calendrier) : tonnage, séances, séries, course, calendrier à points, progression du 1RM estimé, records, meilleure allure, semaines Duo. Le mois en cours est comparé au mois précédent au même jour.
