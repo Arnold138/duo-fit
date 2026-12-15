@@ -205,6 +205,27 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
   .device .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
 
+/* v1.10 : calendrier du mois */
+.cal-opts{display:flex;align-items:center;gap:10px;padding:2px 2px 6px}
+.cal-opts .seg{display:flex;width:auto}.cal-opts .seg button{flex:none;padding:0 13px;white-space:nowrap}
+.cal-pl{font-size:14px;color:var(--partner);font-weight:600}
+.cal-m{padding:14px 0 6px;border-bottom:.5px solid var(--sep)}
+.cal-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.cal-h h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}.cal-h span{font-size:12.5px;color:var(--fg2)}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}
+.cal-w{text-align:center;font-size:11px;font-weight:700;color:var(--fg2);padding-bottom:4px}
+.cal-d{background:none;border:0;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;cursor:pointer;font-family:inherit;min-height:52px}
+.cal-d .n{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500}
+.cal-d.act .n{font-weight:700}
+.cal-d.fut .n{color:#48484A}
+.cal-d.td .n{background:var(--accent);color:#0A0F00;font-weight:800}
+.cal-d.sel:not(.td) .n{background:var(--fg);color:var(--bg);font-weight:800}
+.cal-d .mk{display:flex;align-items:center;justify-content:center;gap:3px;height:15px}
+.cal-d .cm{display:flex;color:var(--accent)}
+.cal-d .cd{width:6px;height:6px;border-radius:3px}.cal-d .cd.mu{background:var(--accent)}.cal-d .cd.ru{background:var(--partner)}
+.cal-d .cd.pa{background:transparent;box-shadow:inset 0 0 0 1.5px var(--partner);width:7px;height:7px;border-radius:4px}
+.cal-d:active .n{transform:scale(.92)}
+#cal-today{color:var(--accent)}
 /* v1.9.1 : pastille bilan animée */
 .tick{display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);margin:4px auto 0;height:38px;padding:0 16px 0 7px;border-radius:19px;background:var(--surface);border:.5px solid rgba(255,255,255,.09);color:var(--fg);font:600 14.5px var(--font);cursor:pointer}
 .tick:active{transform:scale(.97)}
@@ -916,6 +937,11 @@ button.avatar{cursor:pointer}
       <div class="grabber"></div>
       <div class="sheet-nav"><span style="min-width:64px"></span><span class="ttl" id="bl-ttl">Ton bilan</span><button type="button" data-close>Fermer</button></div>
       <div class="sheet-body" id="bl-body"></div>
+    </div>
+    <div class="sheet" id="sh-cal" role="dialog" aria-label="Calendrier" aria-modal="true">
+      <div class="grabber"></div>
+      <div class="sheet-nav"><button type="button" id="cal-today">Aujourd'hui</button><span class="ttl">Calendrier</span><button type="button" data-close>Fermer</button></div>
+      <div class="sheet-body" id="cal-body"></div>
     </div>
     <div class="sheet" id="sh-trophies" role="dialog" aria-label="Trophées" aria-modal="true">
       <div class="grabber"></div>
@@ -2230,6 +2256,32 @@ let TT; function troCheck(){ const keys=TRO.filter(t=>t.got).map(t=>t.id+":"+(t.
   if(DUO.partner) pushFn("trophy",`a débloqué « ${t.name}${lbl(t)?" · "+lbl(t):""} »`); }
 $("tro-toast").addEventListener("click",()=>{ $("tro-toast").classList.remove("on"); location.hash="duo"; setTimeout(openTrophies,250); });
 
+/* ===== v1.10 : calendrier du mois (comme Calendrier sur iPhone) ===== */
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const CAL_DB='<svg width="20" height="15" viewBox="2 4 20 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 10v4M20.5 10v4M6.5 12h11"/></svg>';
+function dayMap(log){ const m={}; (log||[]).forEach(e=>{ if(e.del||e.kind==="pain") return; const o=m[e.date]=m[e.date]||{mu:false,ru:false,ton:0,km:0};
+  if(e.kind==="run"&&e.run){ o.ru=true; o.km+=e.run.km||0; } else if((e.items||[]).some(it=>it.sets&&it.sets.length)){ o.mu=true; } }); return m; }
+function openMonth(){ tap(); renderMonth(); sheet("sh-cal"); requestAnimationFrame(()=>{ const t=$("cal-body").querySelector(`[data-mk="${SEL.slice(0,7)}"]`); if(t) $("cal-body").scrollTop=t.offsetTop-8; }); }
+function renderMonth(){ const mark=D.profile.calMark||"db", showP=!!(D.profile.calPartner&&DUO.partner), me=dayMap(D.log), pa=showP?dayMap(DUO.partner.log):{};
+  const first=dayStart(isoDay(STRIP0)), last=dayStart(isoDay(STRIP1)); let h="";
+  h+=`<div class="cal-opts"><div class="seg" id="cal-mark" style="width:auto">${[["db","Haltère"],["dot","Point"],["none","Rien"]].map(([k,l])=>`<button type="button" data-cm="${k}" aria-pressed="${mark===k}">${l}</button>`).join("")}</div>
+    ${DUO.partner?`<button type="button" class="tgl" role="switch" id="cal-p" aria-checked="${showP}" aria-label="Afficher les séances de ${esc(pName(DUO.partner))}"><i></i></button><span class="cal-pl">${esc(pName(DUO.partner))}</span>`:""}</div>`;
+  for(let y=first.getFullYear(), mo=first.getMonth(); y<last.getFullYear()||(y===last.getFullYear()&&mo<=last.getMonth()); mo++,(mo>11&&(mo=0,y++))){
+    const mk=`${y}-${String(mo+1).padStart(2,"0")}`, nDays=new Date(y,mo+1,0).getDate(), lead=(new Date(y,mo,1).getDay()+6)%7;
+    let ses=0,ton=0,km=0; for(let d=1;d<=nDays;d++){ const k=`${mk}-${String(d).padStart(2,"0")}`, o=me[k]; if(!o) continue; if(o.mu||o.ru) ses++; if(o.mu) ton+=dayTot(k).ton; km+=o.km; }
+    h+=`<section class="cal-m" data-mk="${mk}"><div class="cal-h"><h3>${cap(MOIS[mo])}${y!==new Date().getFullYear()?" "+y:""}</h3><span class="num">${ses?`${ses} séance${ses>1?"s":""}${ton?` · ${fmt1(ton/1000)} t`:""}${km?` · ${fmt1(km)} km`:""}`:""}</span></div>
+      <div class="cal-g">${["L","M","M","J","V","S","D"].map(x=>`<span class="cal-w">${x}</span>`).join("")}${"<span></span>".repeat(lead)}`;
+    for(let d=1;d<=nDays;d++){ const k=`${mk}-${String(d).padStart(2,"0")}`, o=me[k], p=pa[k], cls=[k===TD?"td":"",k===SEL?"sel":"",k>TD?"fut":"",(o&&(o.mu||o.ru))?"act":""].join(" ");
+      const mks=mark==="none"?"":`${o&&o.mu?(mark==="db"?`<b class="cm mu">${CAL_DB}</b>`:`<b class="cd mu"></b>`):""}${o&&o.ru?`<b class="cd ru"></b>`:""}${p&&(p.mu||p.ru)?`<b class="cd pa"></b>`:""}`;
+      h+=`<button type="button" class="cal-d ${cls}" data-ck="${k}" aria-label="${longDate(k)}${o&&o.mu?", muscu":""}${o&&o.ru?", course":""}"><span class="n num">${d}</span><span class="mk">${mks}</span></button>`; }
+    h+=`</div></section>`; }
+  $("cal-body").innerHTML=h; }
+$("cal-body").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.ck){ const k=b.dataset.ck; sheet(null); if(k!==SEL) select(k); else tap(); return; }
+  if(b.dataset.cm){ D.profile.calMark=b.dataset.cm; D.profile.t=Date.now(); persist(); tap(); const y=$("cal-body").scrollTop; renderMonth(); $("cal-body").scrollTop=y; return; }
+  if(b.id==="cal-p"){ D.profile.calPartner=!D.profile.calPartner; D.profile.t=Date.now(); persist(); tap(); const y=$("cal-body").scrollTop; renderMonth(); $("cal-body").scrollTop=y; } });
+$("cal-today").addEventListener("click",()=>{ sheet(null); if(SEL!==TD) select(TD); });
+
 /* ===== v1.9 : notifications push (iOS 16.4+ : app ajoutée à l'écran d'accueil) ===== */
 const FN=SB_URL+"/functions/v1/duofit-push";
 const NT={on:false,remind:"20:30",prefs:{evening:true,partner:true,social:true,sunday:true},loaded:false,busy:false};
@@ -2320,7 +2372,7 @@ function lastUse(id,upto){ const L=live().filter(e=>e.date<=upto&&e.kind!=="run"
     if(it){ const gs=groupsOf(it.sets.map(s=>({s}))); return {k:L[i].date,g:gs[gs.length-1]}; } } return null; }
 
 /* Bandeau de dates */
-const TD=todayISO(), STRIP0=addD(monday(),-7*26), STRIP1=addD(monday(),13);
+const TD=todayISO(), STRIP1=addD(monday(),13), STRIP0=(()=>{ const a=addD(monday(),-7*26), f=D.log.filter(e=>!e.del&&e.date).map(e=>e.date).sort()[0]; return f&&f<isoDay(a)?monday(dayStart(f)):a; })();
 function buildStrip(){ let h=""; for(let d=new Date(STRIP0); d<=STRIP1; d=addD(d,1)){ const k=isoDay(d), first=d.getDate()===1;
     h+=`<button class="sd${first?" first":""}" type="button" data-k="${k}" aria-label="${longDate(k)}"><span class="w">${first?d.toLocaleDateString("fr-FR",{month:"short"}).replace(".",""):JL[d.getDay()]}</span><span class="n num">${d.getDate()}</span><span class="dot"></span></button>`; }
   $("strip").innerHTML=h; }
@@ -2333,7 +2385,7 @@ function select(k){ if(k<isoDay(STRIP0)||k>isoDay(STRIP1)||k===SEL) return; cons
   const el=$("j-day"); el.classList.remove("slL","slR"); void el.offsetWidth; el.classList.add(dir>0?"slL":"slR"); }
 
 let OPEN=null;
-$("strip").addEventListener("click",e=>{ const b=e.target.closest(".sd"); if(b) select(b.dataset.k); });
+$("strip").addEventListener("click",e=>{ const b=e.target.closest(".sd"); if(!b) return; if(b.dataset.k===SEL) openMonth(); else select(b.dataset.k); });
 $("j-title").addEventListener("click",()=>{ if(SEL!==TD) select(TD); });
 $("j-av").addEventListener("click",()=>showTab("profil"));
 $("j-sum").addEventListener("click",()=>{ tap(); renderSummary(); sheet("sh-sum"); });

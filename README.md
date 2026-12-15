@@ -79,6 +79,11 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - Toute la progression (rotation, cycles, e1RM) est **recalculée à partir du journal**, donc deux appareils ne peuvent pas se contredire.
 - Déploiement : GitHub Pages, branche `main`, dossier racine.
 
+## v1.10 — calendrier du mois
+
+- Toucher le jour entouré dans la barre des jours ouvre le **calendrier par mois** (comme Calendrier sur iPhone), du premier mois noté jusqu'au mois prochain.
+- Jours de muscu marqués d'une **haltère** (ou d'un point, ou rien), course en point bleu, séances du binôme en anneau bleu (interrupteur), totaux du mois. Toucher un jour l'ouvre dans le Journal.
+
 ## v1.9 — notifications, fil commun, trophées rangés
 
 - **Notifications iPhone** (iOS 16.4+, app ajoutée à l'écran d'accueil, compte connecté) : Profil → Notifications.
