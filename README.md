@@ -121,3 +121,15 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Stats → Carte du corps** : silhouette face/dos (homme ou femme selon le profil) qui s'allume selon les séries efficaces par muscle, sur 7 jours ou en moyenne par semaine sur 30 jours. Bascule Moi / binôme (en bleu). Les muscles défilent dans une seule barre et la bulle suit le muscle affiché ; toucher un muscle le sélectionne. En dessous : estimations muscle / force / cardio sur un mois.
 - Silhouette : `react-native-body-highlighter` (MIT, © Hicham ELABBASSI), coordonnées arrondies.
 - **Récap du mois** (bouton « Ton mois » dans Stats, ou « Récap » sur chaque mois du calendrier) : tonnage, séances, séries, course, calendrier à points, progression du 1RM estimé, records, meilleure allure, semaines Duo. Le mois en cours est comparé au mois précédent au même jour.
+
+## v1.13 — Coach v2
+- Séance du jour selon la forme (5 niveaux) et la douleur par zone, même interface Programme pour tous les profils.
+
+## v1.14 — Vitesse par vidéo
+- **Bouton « + » à côté du « i »** dans un exercice du Journal : choix de la série, vidéo, point d'ancrage libre (mains, épaules, poids : seul ce carré est suivi), échelle (disque de 45 cm ou longueur connue), puis suivi image par image avec vitesse, hauteur et décalage en cm.
+- Donne par répétition : vitesse moyenne et pic, course, montée, descente, pause, trajectoire ; pour la série : perte de vitesse. RPE estimé après 5 séries filmées avec un RPE noté (droite personnelle).
+- Tractions et dips : échelle par longueur connue (taille du profil par défaut).
+- **Point perdu** : l'analyse se met en pause, on replace le carré, elle reprend. Zoom à deux doigts pour poser le point.
+- **Résumé** en 3 lignes : vitesse et perte, régularité et trajectoire, comparaison à charge égale.
+- **Onglet Vélocité** (avec « + ») : par exercice, vitesse par charge, blocage habituel (dès 5 reps), RPE personnel (dès 5 séries notées).
+- **La vidéo n'est ni envoyée ni enregistrée** : lecture locale (blob), libérée à la fermeture. Seuls les chiffres vont dans la série, en 5e position : `[reps, charge, rpe, repos, {t:2,fps,q,cal,cm,r:[…]}]`, environ 80 octets par rep (`VBT.pack` / `VBT.unpack`).
