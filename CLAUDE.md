@@ -4,6 +4,23 @@ Appli web de musculation et course (PWA iPhone), en français. Toute l'appli tie
 
 **Fusionner dans `main` met en ligne aussitôt** (GitHub Pages). Travailler sur une branche, ouvrir une pull request, laisser Arnold fusionner.
 
+## Cadrer la demande avant de coder
+
+Les demandes d'Arnold sont souvent dictées et courtes. Les reformuler soi-même en quatre lignes et les lui montrer, sans lui demander de les écrire :
+
+- **Aujourd'hui :** ce qui se passe.
+- **Voulu :** ce qui doit se passer.
+- **Ne pas toucher :** ce qui doit rester pareil.
+- **Vérifié par :** le test ou l'essai qui le prouve.
+
+## Garde-fous
+
+- Bug : écrire d'abord un test qui échoue à cause du bug, puis corriger.
+- Même vérification ratée 3 fois : s'arrêter et dire où ça bloque.
+- Ne jamais affaiblir ni supprimer un test pour qu'il passe. Signaler tout test existant modifié.
+- Nouvel outil ou nouvelle dépendance : vérifier qu'il existe vraiment, qu'il est sûr et nécessaire avant de l'installer.
+- Finir par : ce qui a changé, le résultat des tests, ce qui n'a pas pu être vérifié.
+
 ## Tester
 
 - `npm install` une fois, puis `npm test` (quelques secondes). Lancé aussi sur chaque pull request.
@@ -16,7 +33,7 @@ Appli web de musculation et course (PWA iPhone), en français. Toute l'appli tie
 - Le format reste `v:1`. On ajoute des champs optionnels, on n'en renomme ni n'en retire aucun.
 - Supprimer = `e.del=true` et `e.t=Date.now()`. Ne jamais retirer une entrée de `D.log`, sinon l'autre appareil la fait revenir.
 - Toute modification d'une entrée ou du profil met `t` à jour : la fusion (`mergeStates`) garde le `t` le plus récent. Ensuite `persist(); rebuild(); renderAll();`.
-- Une série : `[reps, charge, rpe, repos, vitesse]`. Pour tractions et dips, la charge est le lest, sans le poids du corps.
+- Une série : `[reps, charge, rpe, repos, vitesse]`. Pour les mouvements lestés (`isAdded()` : tractions, dips, muscle-up…), la charge est le lest, sans le poids du corps.
 - Charges, rotation, forme et trophées sont recalculés depuis le journal (`rebuild`). Ne pas les stocker.
 
 ## Repères
