@@ -1,0 +1,11 @@
+{
+  "name": "duo-fit",
+  "private": true,
+  "description": "Outils de test uniquement : l'application reste index.html, sans compilation.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
