@@ -149,3 +149,6 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Fatigue** : « Fatigué » baisse la charge (≈ −6 à −7 %) en plus du RPE, « Épuisé » ≈ −11 %. Toujours au moins un palier de moins. Marche aussi en touchant le ressenti pendant la séance, pour les séries pas encore faites.
 - **Types de séance** : force, hypertrophie, mixte. Le type suit la dernière séance faite sur le mouvement (Journal ou Programme) et n'est jamais le même deux séances de suite ; on peut le changer. Durée estimée affichée, 45 min au plus.
 - Champ optionnel ajouté : `style` sur une séance du Programme.
+- **Suivi réel, pour tous les profils** : le 1RM du Programme est la moyenne des 3 dernières séances notées (Journal ou Programme) ; la base du profil ne sert qu'avant la première séance. Les variantes proches comptent avec leur coefficient. Une série sans RPE ne fait jamais baisser le 1RM (`calib`). La rotation propose le mouvement fait il y a le plus longtemps.
+- **Vidéo enregistrée automatiquement** dès la fin de l'analyse (`vbPut`). Charge, RPE, jour et échelle corrigés ensuite mettent à jour la même série. « Ne pas garder » l'enlève. Une mesure douteuse est gardée mais marquée « à vérifier » et exclue des comparaisons.
+- Champs optionnels ajoutés dans s[4] : `id`, `o`, `p`, `k`.
