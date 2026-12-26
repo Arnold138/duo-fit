@@ -754,8 +754,9 @@ button.avatar{cursor:pointer}
 .vbe{display:flex;justify-content:space-between;align-items:center;gap:14px}.vbe .muted{font-size:13px;margin-top:3px}.vbe b{font-size:26px;font-weight:800}
 .vbt{display:block;width:100%;margin-top:8px}.vbk{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--fg2);justify-content:center}.vbk i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .vbd summary{font-size:15px;font-weight:600;cursor:pointer}.vbtb{display:grid;grid-template-columns:28px repeat(5,1fr);gap:8px 4px;font-size:13px;margin:12px 0}.vbtb>span:nth-child(-n+6){color:var(--fg2);font-size:12px}
-.vbu{align-self:center}
-.vbsu{display:flex;flex-direction:column;gap:6px}.vbsu p{margin:0;font-size:15px;line-height:1.4}.vbsu b{color:var(--accent)}
+
+.vbsu{border-left:4px solid var(--accent);display:flex;flex-direction:column;gap:5px}.vbsu.mid,.vbsu.chk{border-left-color:var(--warn)}.vbsu>b{font-size:19px;line-height:1.25;letter-spacing:-.2px}.vbsu p{margin:0;font-size:15.5px;line-height:1.42;color:var(--fg)}
+.vec .vbsu{background:var(--surface2);padding:12px 14px;border-radius:14px}.vec .vbsu>b{font-size:16px}.vec .vbsu p{font-size:14px}
 .vbx{padding-block:4px}.vbx button{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-bottom:.5px solid var(--sep);padding:12px 0;color:var(--fg);text-align:left;cursor:pointer}.vbx button:last-child{border-bottom:0}.vbx b{display:block;font-size:16px}.vbx span span{font-size:13px;color:var(--fg2)}.vbx em{font-style:normal;color:var(--fg2);font-size:20px}
 .ve-add{width:44px;height:44px;border-radius:22px;border:0;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.ve-add:active{transform:scale(.94)}
 .ve0{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:34px 24px}.ve0 b{font-size:18px}.ve0 span{font-size:14px;color:var(--fg2);line-height:1.45}
@@ -763,6 +764,10 @@ button.avatar{cursor:pointer}
 .ver{display:grid;grid-template-columns:62px 1fr 40px 44px;gap:8px;align-items:center;font-size:14px;min-height:26px}.ver i{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden}.ver u{display:block;height:100%;border-radius:4px;background:var(--accent)}.ver em{font-style:normal;color:var(--fg2);text-align:right;font-size:13px}.ver em.up{color:var(--accent)}
 .vep{display:flex;flex-direction:column;gap:10px;border-top:.5px solid var(--sep);padding-top:12px;margin-top:2px}.vep span{display:block;font-size:13px;color:var(--fg2)}.vep b{font-size:15px;font-weight:600}
 .tabbar{grid-template-columns:repeat(6,minmax(0,1fr))}.tabbar .tab{min-width:0;font-size:10px;letter-spacing:-.1px}
+.vbw{display:flex;align-items:center;gap:10px;padding-block:10px;font-size:16px}.vbw>span{flex:1;color:var(--fg2)}.vbw button{width:44px;height:44px;border-radius:22px;border:0;background:var(--surface3);color:var(--fg);font:500 22px/1 var(--font);cursor:pointer}.vbw em{font-style:normal;color:var(--fg2)}.vbw .vbi{width:86px;background:var(--surface2);border:0;border-radius:10px;color:var(--fg);font:800 22px var(--font);text-align:center;padding:8px 2px}
+.vbd1{background:var(--surface2);border:0;border-radius:10px;color:var(--fg);font:600 16px var(--font);padding:10px 12px;color-scheme:dark}
+.vbo{position:relative;box-sizing:border-box;height:36px;min-height:0;margin:0;overflow:hidden;display:inline-flex;align-items:center}.vbc{align-items:center}.vbo select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.vbp2{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}.vbp2 .chip{padding:0;min-height:44px;justify-content:center;text-align:center}
 </style>
 
 </head><body>
@@ -1143,6 +1148,7 @@ const EX=[
   {id:"deadlift",name:"Soulevé de terre",group:"Dos",g2:"Jambes",key:"deadlift"},
   {id:"pull",name:"Traction lestée",group:"Dos",g2:"Bras",key:"pull"},
   {id:"dip",name:"Dips lestés",group:"Pecs",g2:"Bras",key:"dip"},
+  {id:"muscleup",name:"Muscle-up lesté",group:"Dos",g2:"Bras",key:null},
   {id:"row",name:"Rowing barre",group:"Dos",key:null},
   {id:"ohp",name:"Développé militaire",group:"Épaules",key:null},
   {id:"rdl",name:"RDL",group:"Jambes",g2:"Dos",key:null},
@@ -1478,7 +1484,7 @@ const CATALOG=[
   {id:"ohp",name:"Développé militaire",type:"bar"},
   {id:"row",name:"Rowing barre",type:"bar"}
 ];
-const isAdded=id=>{ const pe=EX.find(x=>x.id===id&&x.parent); if(pe) return isAdded(pe.parent); const c=(D.profile.ex||[]).find(x=>x.id===id)||CATALOG.find(x=>x.id===id); return c?c.type==="added":(id==="pull"||id==="dip"); };
+const isAdded=id=>{ if(id==="muscleup") return true; const pe=EX.find(x=>x.id===id&&x.parent); if(pe) return isAdded(pe.parent); const c=(D.profile.ex||[]).find(x=>x.id===id)||CATALOG.find(x=>x.id===id); return c?c.type==="added":(id==="pull"||id==="dip"); };
 
 /* ===== Séance personnalisée : N exercices (min → max), chacun en cycle de 4 ===== */
 const CYC2=[{sets:3,reps:6,rpe:7,lbl:"sem. 1/4"},{sets:3,reps:5,rpe:7.5,lbl:"sem. 2/4"},{sets:4,reps:5,rpe:8,lbl:"sem. 3/4"},{sets:2,reps:6,rpe:6.5,lbl:"sem. 4/4 · allégée"}];
@@ -2206,7 +2212,7 @@ $("bk-import").addEventListener("change",async ev=>{ const f=ev.target.files[0];
    Les séances du Programme, les séances libres et les courses du même jour s'affichent ensemble. */
 [["incline","Développé incliné haltères","Pecs"],["latpull","Tirage vertical","Dos"],["legpress","Presse à cuisses","Jambes"],["legcurl","Leg curl","Jambes"],
  ["lateral","Élévations latérales","Épaules"],["curl","Curl biceps","Bras"],["triceps","Extension triceps","Bras"]].forEach(([id,name,group])=>{ if(!EX.some(e=>e.id===id)) EX.push({id,name,group,key:null}); });
-const KW={squat:"back squat barre",bench:"bench press dc",deadlift:"deadlift sdt",pull:"tractions pull up pullup",dip:"dips",rdl:"roumain souleve",row:"row tirage horizontal",ohp:"overhead press militaire",latpull:"lat pulldown poulie",legpress:"leg press",hipthrust:"fessiers",legcurl:"ischios",lateral:"lateral raise",curl:"biceps",triceps:"poulie"};
+const KW={muscleup:"muscle up mu streetlifting",squat:"back squat barre",bench:"bench press dc",deadlift:"deadlift sdt",pull:"tractions pull up pullup",dip:"dips",rdl:"roumain souleve",row:"row tirage horizontal",ohp:"overhead press militaire",latpull:"lat pulldown poulie",legpress:"leg press",hipthrust:"fessiers",legcurl:"ischios",lateral:"lateral raise",curl:"biceps",triceps:"poulie"};
 const GROUPS=["Jambes","Dos","Pecs","Épaules","Bras","Abdos","Autre"];
 /* ===== v1.8 : variantes des gros mouvements =====
    Coefficient = 1RM de la variante / 1RM du mouvement de compétition (données de coachs PRS/DeNovi,
@@ -3351,59 +3357,89 @@ const VB={view:null,mpp:0,step:"",url:null,ex:null,vr:null,day:null,set:0,c:null
 const vbV=()=>$("vb-v"), vbO=()=>$("vb-o"), vbSets=()=>{ const it=dayItems(VB.day).find(i=>i.ex===VB.ex&&(i.var||null)===VB.vr); return it?it.sets:[]; };
 const vbS=n=>n.toFixed(2).replace(".",","), vbSetTxt=s=>`${s[0]} × ${showW(VB.ex,s[1])}`;
 function vbWipe(){ VB.run++; const v=vbV(); v.pause(); v.onerror=v.onended=null; if(VB.url){ v.removeAttribute("src"); v.load(); URL.revokeObjectURL(VB.url); VB.url=null; } $("vb-file").value=""; VB.pts=[]; $("vb-stage").hidden=true; v.style.transform=""; const o=vbO(); o.width=o.height=0; }
-/* Séries récentes, pour le « + » de l'onglet Vélocité */
-function vbRecent(){ const out=[]; for(let i=0;i<14&&out.length<12;i++){ const k=isoDay(addD(dayStart(todayISO()),-i)); dayItems(k).forEach(it=>out.push({k,ex:it.ex,vr:it.var,n:it.sets.length,top:it.groups.reduce((m,g)=>Math.max(m,g.w),-1e9),f:it.sets.filter(x=>x.s[4]).length})); } return out; }
-function vbChoose(){ vbWipe(); VB.ex=null; VB.saved=null; VB.step="choose"; vbRender(); sheet("sh-vbt"); $("vb-body").scrollTop=0; }
-function vbOpen(ex,vr,set,day){ VB.ex=ex; VB.vr=vr||null; VB.day=day||SEL; const L=vbSets(); if(!L.length) return; vbWipe();
-  if(set!=null&&L[set]&&L[set].s[4]){ VB.set=set; VB.saved=L[set].s[4]; VB.step="saved"; }
-  else { const f=L.findIndex(x=>!x.s[4]); VB.set=f<0?L.length-1:f; VB.saved=null; VB.step="pick"; }
-  VB.cm=45; VB.mode="disc"; VB.len=isAdded(ex)&&D.profile.height?D.profile.height:100; vbRender(); sheet("sh-vbt"); $("vb-body").scrollTop=0; }
+/* Nouvelle analyse : exercice et charge, la série se crée à la fin si on veut */
+function vbLoad(){ const it=dayItems(VB.day).find(i=>i.ex===VB.ex&&(i.var||null)===VB.vr), l=lastUse(VB.ex,"9999"); return it?Math.max(...it.sets.map(x=>x.s[1])):l?l.g.w:({squat:100,bench:80,deadlift:140,pull:0,dip:0,muscleup:0}[VB.ex]??20); }
+function vbExos(){ const L=[], add=(ex,vr)=>{ if(!L.some(x=>x.ex===ex&&x.vr===(vr||null))) L.push({ex,vr:vr||null}); }; add(VB.ex,VB.vr); ["squat","bench","deadlift","pull","dip","muscleup"].forEach(x=>add(x)); dayItems(VB.day).forEach(i=>add(i.ex,i.var)); return L.slice(0,9); }
+function vbNew(ex,vr,day){ vbWipe(); VB.day=day; VB.saved=null; VB.rpe=null; VB.fix=false; VB.cm=45; if(!ex){ const d=dayItems(day), l=d[d.length-1]; ex=l?l.ex:recents()[0]||"bench"; vr=l?l.var:null; } VB.ex=ex; VB.vr=vr||null; VB.w=vbLoad(); VB.list=vbExos(); VB.step="pick"; vbRender(); sheet("sh-vbt"); $("vb-body").scrollTop=0; }
+const vbChoose=()=>vbNew(null,null,todayISO());
+function vbOpen(ex,vr,set,day){ if(set==null){ vbNew(ex,vr,day||SEL); return; } vbWipe(); VB.ex=ex; VB.vr=vr||null; VB.day=day||SEL; const L=vbSets(); if(!L[set]||!L[set].s[4]) return; VB.set=set; VB.saved=L[set].s[4]; VB.step="saved"; vbRender(); sheet("sh-vbt"); $("vb-body").scrollTop=0; }
 /* Ligne sous l'exercice dans le Journal */
 function vbRow(it,idx){ const L=it.sets.map((x,i)=>[x.s[4],i]).filter(x=>x[0]); if(!L.length) return "";
   return `<div class="vbr">${L.map(([d,i])=>{ const vs=d.r.map(r=>VBT.unpack(r).v); return `<button type="button" data-vbt="${idx}" data-set="${i}"><span>Vitesse · série ${i+1}</span><b class="num">${vbS(Math.max(...vs))} m/s</b><span class="num">${vs.length>1?`perte ${Math.round(VBT.loss(vs))} %`:""}</span></button>`; }).join("")}</div>`; }
 const vbPlus=idx=>`<button class="ibtn vbp" type="button" data-vbt="${idx}" aria-label="Analyser une vidéo">+</button>`;
 /* Séries filmées déjà enregistrées pour cet exercice */
-function vbHist(){ const cur=vbSets()[VB.set], out=[]; live().forEach(e=>(e.items||[]).forEach(it=>{ if(it.ex!==VB.ex||(it.var||null)!==VB.vr) return; (it.sets||[]).forEach(s=>{ if(s[4]&&s[4].r&&s[4].r.length&&!(cur&&s===cur.s)) out.push({date:e.date,s,vs:s[4].r.map(r=>VBT.unpack(r).v)}); }); })); return out; }
-/* Résumé en 3 lignes : vitesse, régularité, comparaison */
-function vbSum(reps,pv){ const n=reps.length, vs=reps.map(r=>r.v), b=Math.max(...vs), l=Math.round(VBT.loss(vs)), A=reps[0], Z=reps[n-1], L=[], N=[];
-  L.push(n===1?`<b>${vbS(b)} m/s</b> de moyenne sur ta montée.`:`<b>${vbS(b)} m/s</b> sur ta meilleure rep, ${l<=5?"presque sans ralentir":`${l} % de perte à la dernière`}.`);
+function vbHist(){ const cur=VB.step==="saved"?vbSets()[VB.set]:null, out=[]; live().forEach(e=>(e.items||[]).forEach(it=>{ if(it.ex!==VB.ex||(it.var||null)!==VB.vr) return; (it.sets||[]).forEach(s=>{ if(s[4]&&s[4].r&&s[4].r.length&&!(cur&&s===cur.s)) out.push({date:e.date,s,vs:s[4].r.map(r=>VBT.unpack(r).v)}); }); })); return out; }
+/* Verdict en phrases simples. Une mesure douteuse ne donne jamais d'avis sur la technique.
+   Marge restante : RPE noté d'abord, sinon % du max déduit de la vitesse de la dernière rep. */
+const VROM={bench:[12,50],squat:[25,85],deadlift:[25,80],pull:[20,85],dip:[12,60],muscleup:[45,170]};
+/* Max du jour, en kg de barre (ou de lest) : vitesse de la meilleure rep + table RPE. Formules de groupe, erreur type 3 à 4 %.
+   % du max selon la vitesse, barre libre : bench (Sci Rep 2025, s41598-025-12166-5, ±3,4 %), squat (Biol Sport 2023, PMC9806758, ±4,8 %),
+   soulevé de terre (Benavides-Ubric, JSSM 2020, ±5,6 %), traction, charge = corps + lest (Sánchez-Moreno 2017, ±3,2 %). */
+const VP={bench:v=>110.893-64.187*v,squat:v=>125.43-85.638*v,deadlift:v=>124.929-80.188*v,pull:v=>110.68-53.472*v};
+/* Variantes assez proches pour garder la formule du mouvement principal */
+const VSAME={bench_tng:"bench",bench_cg:"bench",bench_wide:"bench",squat_hb:"squat",squat_belt:"squat",dl_sumo:"deadlift",dl_belt:"deadlift",pull_chin:"pull"};
+/* Formule personnelle, tous mouvements (dips et muscle-up compris) : dès 5 séries filmées avec RPE, à des vitesses assez différentes */
+function vbPers(ex,vr){ const P=[]; live().forEach(e=>(e.items||[]).forEach(it=>{ if(it.ex!==ex||(it.var||null)!==(vr||null)) return; (it.sets||[]).forEach(s=>{ if(s[4]&&s[4].r&&s[4].r.length&&s[2]>=6&&s[0]<=8) P.push([Math.max(...s[4].r.map(r=>VBT.unpack(r).v)),pctRTS(s[0],s[2])]); }); }));
+  const n=P.length; if(n<5) return {n}; const mx=P.reduce((a,p)=>a+p[0],0)/n, my=P.reduce((a,p)=>a+p[1],0)/n, sx=P.reduce((a,p)=>a+(p[0]-mx)**2,0), k=P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/(sx||1); if(Math.sqrt(sx/n)<.03||k>-15) return {n}; return {n,at:v=>my+k*(v-mx)}; }
+function vbPct(ex,vr,v){ const p=vbPers(ex,vr), g=!vr&&VP[VSAME[ex]||ex]; return p.at?p.at(v):g?g(v):0; }
+function vbMax(ex,vr,b,s){ const L=effL(ex,s[1]), E=[], add=L-s[1]; if(!(L>0)) return null; const p=vbPct(ex,vr,b); if(p>=55) E.push(L/Math.min(100,p)*100); if(s[2]!=null&&s[2]>=6&&s[0]>=1&&s[0]<=8) E.push(L/pctRTS(s[0],s[2])*100);
+  if(!E.length) return null; if(Math.max(...E)>1.08*Math.min(...E)) E.splice(0,2,Math.min(...E)); // trop d'écart : la plus prudente
+  const a=Math.round(Math.min(...E)-add), z=Math.round(Math.max(...E)-add); return z<=s[1]?null:{a:Math.max(a,Math.ceil(s[1])),z,add:isAdded(ex)}; }
+const vbMaxTxt=m=>{ const g=m.add?"+":""; return m.z-m.a<=1?`${g}${Math.round((m.a+m.z)/2)} kg`:`${g}${m.a} à ${g}${m.z} kg`; };
+function vbSay(ex,vr,R0,s,pv,day,q){ const R=R0.filter(r=>!r.g), n=R.length, N=s[0], chk=(h,t)=>({k:"chk",h,t});
+  if(!n) return chk("Mesure à refaire.","Le point était caché pendant tes répétitions. Pose-le sur le disque.");
+  const vs=R.map(r=>r.v), b=Math.max(...vs), m=VBT.med(R.map(r=>r.a)), [lo,hi]=(!vr&&VROM[VSAME[ex]||ex])||[10,110];
+  if(m>hi||m<lo) return chk("Mesure à refaire.",`${Math.round(m)} cm de montée, ce n'est pas possible ici. ${VB.step==="result"&&VB.mode==="seg"?"La longueur est mal réglée : mets les points bleus pile aux deux bouts, et vérifie les centimètres.":m>hi?"Tu as sûrement visé un petit disque : mets les points bleus en haut et en bas du plus grand.":"Les points bleus sont trop écartés : mets-les pile en haut et en bas du plus grand disque."}`);
+  if(b<.1) return chk("Mesure à refaire.","Le mouvement paraît beaucoup trop lent. Prends une vidéo normale, pas un ralenti.");
+  if(R0.length<N*.6||R0.length>N*1.5+.6) return chk("Mesure à vérifier.",`L'app a compté ${R0.length} rep${R0.length>1?"s":""}, tu en as noté ${N}. Vérifie la série choisie et l'endroit du point.`);
+  const A=R[0], Z=R[n-1], l=n>1?VBT.loss(vs):0, F=[]; // défauts, du plus parlant au moins parlant
   const at=(p,h)=>{ for(let i=3;i<p.length;i+=2) if(p[i]>=h){ const a=p[i-2], f=(h-a)/((p[i]-a)||1); return p[i-3]+(p[i-1]-p[i-3])*f; } return p[p.length-2]; };
-  if(n>1){ const H=Math.min(A.a,Z.a); let d=0; for(let h=.15;h<=.95;h+=.1) d=Math.max(d,Math.abs(at(A.p,h*H)-at(Z.p,h*H))); if(d>=4) N.push(`ta dernière rep s'écarte de ${Math.round(d)} cm de la 1re`);
-    const m=VBT.med(reps.map(r=>r.a)); if(m-Z.a>=Math.max(3,.08*m)) N.push(`elle est plus courte de ${Math.round(m-Z.a)} cm`); }
-  const st=reps.filter(r=>r.sh!=null); if(st.length) N.push(n===1?`la barre ralentit à ${st[0].sh} cm de montée`:`ralentissement vers ${Math.round(VBT.med(st.map(r=>r.sh)))} cm de montée (rep ${st.map(r=>reps.indexOf(r)+1).join(", ")})`);
-  L.push(N.length?cap(N.join(", "))+".":n>1?"Reps régulières : même trajectoire, même course.":"Pas de point de blocage net.");
-  if(pv){ const o=Math.max(...pv.vs), d=b-o, dj=pv.date===VB.day; L.push(Math.abs(d)<.02?`Même vitesse que ${dj?"ton autre série du jour":"le "+shortDate(pv.date)} à cette charge.`:`${d>0?"Plus rapide":"Plus lent"} que ${dj?"ton autre série du jour":"le "+shortDate(pv.date)} à cette charge (${d>0?"+":"−"}${vbS(Math.abs(d))}).`); } else L.push("Première vidéo à cette charge : elle sert de repère.");
-  return `<div class="card vbsu num">${L.map(x=>`<p>${x}</p>`).join("")}</div>`; }
-function vbResult(reps,q){ const s=(vbSets()[VB.set]||{}).s||[0,0], vs=reps.map(r=>r.v), b=Math.max(...vs), last=vs[vs.length-1], H=vbHist();
-  const cal=H.filter(h=>h.s[2]!=null).map(h=>[h.vs[h.vs.length-1],h.s[2]]), M=VBT.rpeModel(cal), est=M.at?M.at(last):null;
+  if(n>1){ if(m-Z.a>=Math.max(4,.1*m)) F.push(["amplitude",`Ta dernière rep est plus courte de ${Math.round(m-Z.a)} cm : garde la même amplitude jusqu'au bout.`]);
+    const H=Math.min(A.a,Z.a); let d=0; for(let h=.15;h<=.95;h+=.1) d=Math.max(d,Math.abs(at(A.p,h*H)-at(Z.p,h*H))); if(d>=5) F.push(["trajectoire",`En fin de série, tu ne montes plus au même endroit : ${Math.round(d)} cm d'écart avec ta 1re rep.`]); }
+  if((ex==="squat"||ex==="deadlift")&&!F.length){ const x=Math.max(...R.map(r=>r.x)); if(x>=12) F.push(["trajectoire",`Ça se décale de ${Math.round(x)} cm pendant la montée : cherche à monter plus droit.`]); }
+  const st=R.filter(r=>r.sh!=null); if(st.length&&st.length>=n*.3){ const c=Math.round(VBT.med(st.map(r=>r.sh))), pc=c/m; F.push(["blocage",`Tu ralentis nettement ${pc<.35?"juste après le départ":pc>.7?"près de la fin de la montée":"à mi-montée"} (vers ${c} cm) : c'est ton point faible du jour.`]); }
+  const h=F.length>1?"Série à reprendre : la technique lâche.":F.length?(n>1?"Bonne série, un point à corriger.":"Rep validée, un point à corriger."):n===1?"Rep bien exécutée.":l>40?"Série propre, mais poussée très loin.":l>20?"Bonne série, propre jusqu'au bout.":"Série très bien exécutée.";
+  const T=[]; if(F.length) T.push(F[0][1]); else { const k=vs.findIndex((v,i)=>i>vs.indexOf(b)&&v<.8*b); T.push(n===1?"Montée fluide, sans point faible visible.":l>20&&k>0?`Pas de point faible visible, la fatigue arrive à la rep ${R0.indexOf(R[k])+1}.`:"Pas de point faible visible, toutes tes reps se ressemblent."); }
+  const mx=vbMax(ex,vr,b,s);
+  // force du jour : comparaison à charge égale, sinon marge restante
+  if(pv){ const o=Math.max(...pv.vs), d=b-o, w=Math.max(.03,.08*o), dj=pv.date===day, q0=dj?"ton autre série du jour":"le "+shortDate(pv.date);
+    T.push(d>w?(dj?`Plus rapide que ${q0} à la même charge.`:`La force est là aujourd'hui : plus rapide que ${q0} à la même charge.`):d<-w?(dj?`Plus lent que ${q0} : la fatigue s'installe.`:`Un peu moins de force que ${q0} à la même charge.`):`Même niveau que ${q0} à la même charge.`); if(mx) T.push(`Max du jour : environ ${vbMaxTxt(mx)}.`); }
+  else { const e=s[2], p=vbPct(ex,vr,Z.v), w=e!=null?(e>=9.5?"Tu étais à ta limite":e>=8.5?"Il te restait environ une rep":"Tu avais encore de la marge"):p>=96.5?"Tu étais sans doute proche de ta limite":p>=92?"Il te restait sans doute une rep":p>0?"Tu avais encore de la marge":""; T.push(w?w+(mx?` : ton max du jour serait autour de ${vbMaxTxt(mx)}.`:"."):`Première vidéo à cette charge, elle servira de repère.${mx?` Max du jour : environ ${vbMaxTxt(mx)}.`:""}`); }
+  if(!mx&&s[2]==null) T.push(`Note ton RPE pour avoir ton max du jour.`);
+  return {k:F.length?"mid":"good",h,t:T.join(" ")}; }
+const vbSayHTML=o=>`<div class="card vbsu ${o.k}"><b>${o.h}</b><p>${o.t}</p></div>`;
+/* RPE par la vitesse de la dernière rep, sans historique : % du max (formules de groupe) lu dans la table RPE */
+function vbGen(ex,vr,v){ const p=vbPct(ex,vr,v); if(!p) return null; if(p<88.5) return "< 7"; let k=0; RTS.slice(0,7).forEach((x,i)=>{ if(Math.abs(x-p)<Math.abs(RTS[k]-p)) k=i; }); return "≈ "+fmt1(10-k/2); }
+function vbResult(reps,q){ const s=VB.step==="saved"?vbSets()[VB.set].s:[reps.length,VB.w,VB.rpe], vs=reps.map(r=>r.v), b=Math.max(...vs), last=vs[vs.length-1], H=vbHist();
+  const cal=H.filter(h=>h.s[2]!=null).map(h=>[h.vs[h.vs.length-1],h.s[2]]), M=VBT.rpeModel(cal), est=M.at?M.at(last):null, gen=est==null?vbGen(VB.ex,VB.vr,last):null;
   const same=H.filter(h=>h.date<=VB.day&&Math.abs(effL(VB.ex,h.s[1])-effL(VB.ex,s[1]))<=.01*effL(VB.ex,s[1])), pv=same.filter(h=>h.date<VB.day).pop()||same.pop();
   const warn=[]; if(q.fps&&q.fps<45) warn.push(`Vidéo lue à ${Math.round(q.fps)} i/s : filme en 60 i/s pour une mesure plus fine.`);
-  { const G=reps.map((x,i)=>x.g?i+1:0).filter(Boolean); if(G.length) warn.push(`Point caché pendant la rep ${G.join(", ")} : vitesse approximative.`); } if(b<.12) warn.push("Vitesse très basse : si c'est un ralenti, refilme en vidéo normale.");
-  const am=VBT.med(reps.map(r=>r.a)); if(am>95) warn.push(`Montée de ${Math.round(am)} cm : l'échelle est sûrement mal réglée. Reprends l'échelle.`);
-  if(reps.length!==s[0]) warn.push(`${reps.length} rep${reps.length>1?"s":""} détectée${reps.length>1?"s":""}, ${s[0]} notée${s[0]>1?"s":""}.`);
+  { const G=reps.map((x,i)=>x.g?i+1:0).filter(Boolean); if(G.length) warn.push(`Point caché pendant la rep ${G.join(", ")} : vitesse approximative.`); }
+  if(VB.step==="saved"&&reps.length!==s[0]) warn.push(`${reps.length} rep${reps.length>1?"s":""} détectée${reps.length>1?"s":""}, ${s[0]} notée${s[0]>1?"s":""}.`);
   VB.est=est;
   const col=i=>["#C6FF3D","#5AC8FA","#FFFFFF","#BF5AF2","#FF9F0A","#FF6482"][i%6], P=reps.map(r=>r.p), xs=P.flatMap(p=>p.filter((_,i)=>i%2===0)), ys=P.flatMap(p=>p.filter((_,i)=>i%2)), H0=Math.max(10,...ys), mx=Math.max(8,...xs.map(Math.abs)), k=150/H0;
-  return `<div class="grid3"><div class="tile"><div class="label">Meilleure rep</div><div class="cv-s num">${vbS(b)}<small> m/s</small></div></div><div class="tile"><div class="label">Dernière rep</div><div class="cv-s num">${vbS(last)}<small> m/s</small></div></div><div class="tile"><div class="label">Perte</div><div class="cv-s num">${vs.length>1?Math.round(VBT.loss(vs)):"–"}<small> %</small></div></div></div>
-    ${vbSum(reps,pv)}
+  const say=vbSay(VB.ex,VB.vr,reps,s,pv,VB.day,q); VB.sk=say.k;
+  if(say.k==="chk"&&VB.step==="result") return vbSayHTML(say);
+  return `${vbSayHTML(say)}${say.k==="chk"?"":(m=>{ const T=(l,v,x)=>`<div class="tile"><div class="label">${l}</div><div class="cv-s num">${v}<small> ${x}</small></div></div>`; const L=effL(VB.ex,s[1]), W=Math.round(L*9.81*b), mid=m?(m.a+m.z)/2+(L-s[1]):0; return `<div class="grid3">${T(reps.length>1?"Meilleure rep":"Vitesse",vbS(b),"m/s")}${T("Puissance",W,"W")}${T("Max du jour",m?vbMaxTxt(m).replace(" kg","").replace(" à ","-"):"–","kg")}${reps.length>1?T("Perte de vitesse",Math.round(VBT.loss(vs)),"%"):T("Montée",Math.round(reps[0].a),"cm")}${T("Décalage",Math.round(Math.max(...reps.map(r=>r.x))),"cm")}${T("Charge",mid?Math.min(100,Math.round(L/mid*100)):"–","% du max")}</div>`; })(vbMax(VB.ex,VB.vr,b,s))}
     ${warn.length?`<div class="alert">${warn.join("<br>")}</div>`:""}
     <div class="card vbb"><div class="label">Vitesse par répétition</div>${reps.map((r,i)=>`<div><span class="num">${i+1}</span><i><u style="width:${(r.v/b*100).toFixed(1)}%"></u></i><b class="num">${vbS(r.v)}</b>${VB.step==="result"&&reps.length>1?`<button type="button" data-vboff="${r.k}" aria-label="Retirer la répétition ${i+1}">✕</button>`:""}</div>`).join("")}</div>
-    <div class="card vbe"><div><div class="label">RPE estimé</div><div class="muted">${est!=null?`d'après tes ${M.n} séries filmées, à ± ${fmt1(Math.max(.5,M.err))}`:M.flat?"Il faut des séries filmées à des RPE plus variés":`Après 5 séries filmées avec un RPE noté (${M.n}/5)`}</div></div><b class="num">${est!=null?fmt1(est):"–"}</b></div>
+    ${say.k==="chk"||(est==null&&!gen)?"":`<div class="card vbe"><div><div class="label">RPE estimé par la vitesse</div><div class="muted">${est!=null?`d'après tes ${M.n} séries filmées, à ± ${fmt1(Math.max(.5,M.err))}`:vbPers(VB.ex,VB.vr).at?"Réglé sur tes séries filmées":`Formule générale. Il se réglera sur toi après 5 séries avec ton RPE (${M.n}/5)`}</div></div><b class="num">${est!=null?fmt1(est):gen}</b></div>`}
     <div class="card"><div class="label">Trajectoire de la montée</div><svg class="vbt" viewBox="0 0 300 178" role="img" aria-label="Trajectoire du point vue de profil"><line x1="150" x2="150" y1="8" y2="170" stroke="var(--sep)" stroke-dasharray="3 5"/>${P.map((p,i)=>{ let d=""; for(let j=0;j<p.length;j+=2) d+=`${j?"L":"M"}${(150+p[j]*k).toFixed(1)},${(166-p[j+1]*k).toFixed(1)}`; return `<path d="${d}" fill="none" stroke="${col(i)}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="${i===0||i===P.length-1?1:.45}"/>`; }).join("")}</svg>
       <div class="vbk num">${P.length>1?`<span><i style="background:${col(0)}"></i>rep 1</span><span><i style="background:${col(P.length-1)}"></i>rep ${P.length}</span>`:""}<span>écart max ${fmt1(Math.max(...reps.map(r=>r.x)))} cm</span></div></div>
     <details class="card vbd"><summary>Détails avancés</summary><div class="vbtb num"><span>Rep</span><span>Pic</span><span>Course</span><span>Montée</span><span>Descente</span><span>Pause</span>${reps.map((r,i)=>`<b>${i+1}</b><span>${vbS(r.pk)}</span><span>${Math.round(r.a)} cm</span><span>${fmt1(r.c)} s</span><span>${r.e!=null?fmt1(r.e)+" s":"–"}</span><span>${r.w!=null?fmt1(r.w)+" s":"–"}</span>`).join("")}</div>
-      <div class="muted vbn">${q.fps?Math.round(q.fps)+" i/s · ":""}${q.q!=null?`point suivi sur ${Math.round(q.q*100)} % du temps · `:""}pic en m/s. La vidéo mesure le mouvement du point, pas la tension du muscle : la fatigue se lit dans la perte de vitesse.</div></details>`; }
-function vbRender(){ const st=VB.step, B=$("vb-panel"), L=st==="choose"?[]:vbSets(); $("vb-ttl").textContent=st==="choose"?"Quelle série ?":VB.vr||exById(VB.ex).name; $("vb-stage").hidden=!["anchor","run","lost","result"].includes(st);
-  if(st==="choose"){ const Q=VB.rec=vbRecent(); B.innerHTML=(Q.length?`<div class="card vbx">${Q.map((x,i)=>`<button type="button" data-vbrec="${i}"><span><b>${esc(x.vr||exById(x.ex).name)}</b><span class="num">${x.k===todayISO()?"Aujourd'hui":shortDate(x.k)} · ${x.n} série${x.n>1?"s":""} · ${showW(x.ex,x.top)}${x.f?` · ${x.f} filmée${x.f>1?"s":""}`:""}</span></span><em>›</em></button>`).join("")}</div>`:`<div class="muted" style="text-align:center;padding:20px 0">Note d'abord ta série, puis ajoute sa vidéo.</div>`)+`<button class="jlink" type="button" data-vblog style="color:var(--accent)">Noter une nouvelle série</button>`; }
-  else if(st==="pick") B.innerHTML=`${L.length>1?`<div class="label" style="padding:0">Quelle série ?</div><div class="chips vbc">${L.map((x,i)=>`<button class="chip sm num" type="button" data-vbset="${i}" aria-pressed="${i===VB.set}">${i+1} · ${vbSetTxt(x.s)}${x.s[4]?" ✓":""}</button>`).join("")}</div>`:`<div class="vbh num">${vbSetTxt(L[0].s)}</div>`}
-      <div class="card vbl"><div><b>De profil</b><span>téléphone posé, à environ 3 m, à hauteur de la barre</span></div><div><b>Vidéo 60 i/s</b><span>objectif 1×, pas de ralenti</span></div><div><b>Point visible</b><span>${isAdded(VB.ex)?"épaules, ceinture ou lest, du début à la fin":"tes mains, tes épaules ou les poids, du début à la fin"}</span></div></div>
-      <button class="btn-primary" type="button" data-vbfile>Choisir la vidéo</button><div class="muted vbn" style="text-align:center">La vidéo reste sur ton téléphone. Duo Fit ne garde que les chiffres.</div>`;
+      <div class="muted vbn">${q.fps?Math.round(q.fps)+" i/s · ":""}${q.q!=null?`point suivi sur ${Math.round(q.q*100)} % du temps · `:""}pic en m/s. Puissance moyenne appliquée à la charge pendant la meilleure montée (charge × 9,81 × vitesse). La vidéo mesure le mouvement du point, pas la tension du muscle : la fatigue se lit dans la perte de vitesse. Le max du jour est une estimation, à 5 % près environ : il suppose que tu pousses le plus vite possible, et bouge avec ta forme et ta technique.</div></details>`; }
+const vbLoadRow=()=>`<div class="card vbw"><span>${isAdded(VB.ex)?"Lest":"Charge"}</span><button type="button" data-vbw="-2.5" aria-label="Moins 2,5 kg">−</button><input class="vbi num" id="vb-w" type="text" inputmode="decimal" value="${String(VB.w).replace(".",",")}" aria-label="Charge en kg"><em>kg</em><button type="button" data-vbw="2.5" aria-label="Plus 2,5 kg">+</button></div>`;
+function vbRender(){ const st=VB.step, B=$("vb-panel"), L=st==="saved"?vbSets():[]; $("vb-ttl").textContent=st==="pick"?"Nouvelle vidéo":VB.vr||exById(VB.ex).name; $("vb-stage").hidden=!["anchor","run","lost","result"].includes(st);
+  if(st==="pick"){ const O=VB.list, on=x=>x.ex===VB.ex&&x.vr===VB.vr; B.innerHTML=`<div class="chips vbc">${O.map((x,i)=>`<button class="chip" type="button" data-vbex="${i}" aria-pressed="${on(x)}">${esc(x.vr||exById(x.ex).name)}</button>`).join("")}<label class="chip vbo">Autre…<select id="vb-ex" aria-label="Autre exercice"><option value="">Autre exercice</option>${EX.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label></div>
+      ${vbLoadRow()}
+      <button class="btn-primary" type="button" data-vbfile>Choisir la vidéo</button><div class="muted vbn" style="text-align:center">Filme de profil, téléphone posé à 3 m, en 60 i/s et en 1×.<br>La vidéo n'est jamais enregistrée.</div>`; }
   else if(st==="load") B.innerHTML=`<div class="muted" style="text-align:center;padding:60px 0">Ouverture de la vidéo…</div>`;
-  else if(st==="anchor"){ const v=vbV(), sg=VB.mode==="seg", sc=VB.sub==="sc"; B.innerHTML=sc?`<div class="vbq">${sg?"Place les deux points sur une longueur connue":"Place les deux points en haut et en bas du disque"}</div>
+  else if(st==="anchor"){ const v=vbV(), sg=VB.mode==="seg", sc=VB.sub==="sc"; B.innerHTML=sc?`<div class="vbq">${sg?"Étape 2 sur 2 · Mets les points bleus aux deux bouts d'une longueur connue":"Étape 2 sur 2 · Mets les points bleus en haut et en bas du plus grand disque"}</div>
       <div class="seg3 vb2"><button type="button" data-vbm="disc" aria-pressed="${!sg}">Disque</button><button type="button" data-vbm="seg" aria-pressed="${sg}">Autre longueur</button></div>
       <label class="vbs"><span>${sg?"Longueur réelle":"Diamètre réel"}</span><input class="vbi num" id="vb-cm" type="text" inputmode="decimal" value="${String(sg?VB.len:VB.cm).replace(".",",")}"><em>cm</em></label>
-      <div class="muted vbn">${sg?"Ta taille debout, ou une distance mesurée sur la cage.":"45 cm pour un disque olympique de 20 kg."} L'échelle sert à compter en centimètres. Prends-la à la même distance de la caméra que ton point.</div>
-      <button class="btn-primary" type="button" data-vbgo>Analyser</button><button class="jlink" type="button" data-vbpt>Revenir au point</button>`
-      :`<div class="vbq">${VB.c?"Seul ce carré est suivi":"Touche le point à suivre"}</div>${VB.c?"":`<div class="muted vbn" style="text-align:center">Écarte deux doigts pour zoomer</div>`}${VB.c?"":`<div class="muted vbn" style="text-align:center">${({bench:"Tes mains, ou le bout de la barre",squat:"Tes épaules, ou les poids",deadlift:"Les poids, ou tes mains"})[VB.ex]||(isAdded(VB.ex)?"Tes épaules, ta ceinture ou le lest":"Tes mains, ou les poids")}</div>`}
+      <div class="muted vbn">${sg?"Ta taille debout, ou une distance mesurée sur la cage.":"Le plus grand disque, celui de 20 kg : 45 cm. Pas le petit devant, sinon la vitesse est fausse."}</div>${VB.fix?`<div class="vbq num" id="vb-live"></div>`:""}
+      <button class="btn-primary" type="button" data-vbgo>${VB.fix?"Recalculer":"Analyser"}</button>${VB.fix?"":`<button class="jlink" type="button" data-vbpt>Revenir au point</button>`}`
+      :`<div class="vbq">${VB.c?"Étape 1 sur 2 · L'app va suivre ce carré":"Étape 1 sur 2 · Touche la barre ou le disque"}</div>${VB.c?"":`<div class="muted vbn" style="text-align:center">Écarte deux doigts pour zoomer</div>`}${VB.c?"":`<div class="muted vbn" style="text-align:center">${({bench:"Tes mains, ou le bout de la barre",squat:"Tes épaules, ou les poids",deadlift:"Les poids, ou tes mains"})[VB.ex]||(isAdded(VB.ex)?"Tes épaules, ta ceinture ou le lest":"Tes mains, ou les poids")}</div>`}
       <label class="vbs"><span>Début</span><input type="range" id="vb-time" min="0" max="${Math.max(0,v.duration-.5).toFixed(2)}" step="0.03" value="${v.currentTime}"></label>
       ${VB.c?`<label class="vbs"><span>Carré</span><input type="range" id="vb-size" min="10" max="${Math.round(Math.min(v.videoWidth,v.videoHeight)*.2)}" step="0.5" value="${VB.c.r}"></label>
       <div class="muted vbn">Fais-le glisser pour l'ajuster. Il doit contenir un détail net : un gant, un logo, le bord d'un disque.</div>
@@ -3414,9 +3450,13 @@ function vbRender(){ const st=VB.step, B=$("vb-panel"), L=st==="choose"?[]:vbSet
       <label class="vbs"><span>Carré</span><input type="range" id="vb-size" min="10" max="${Math.round(Math.min(v.videoWidth,v.videoHeight)*.2)}" step="0.5" value="${VB.c.r}"></label>
       <button class="btn-primary" type="button" data-vbres>Reprendre</button><button class="jlink" type="button" data-vbstop>La série est finie, arrêter ici</button>`; }
   else if(st==="fail") B.innerHTML=`<div class="vbq">${VB.err}</div><button class="btn-primary" type="button" data-vbre>${VB.url?"Replacer le point":"Choisir une autre vidéo"}</button>`;
-  else if(st==="result"){ const R=vbKeep(); B.innerHTML=vbResult(R,VB.q)+(VB.est!=null&&L[VB.set]&&L[VB.set].s[2]==null?`<button class="chip vbu" type="button" data-vbrpe aria-pressed="${!!VB.useRpe}">Noter RPE ${fmt1(VB.est)} dans la série</button>`:"")+`<button class="btn-primary" type="button" data-vbsave>Ajouter à la série ${VB.set+1}</button><button class="jlink" type="button" data-vbre>Replacer le point</button>`; }
-  else if(st==="saved"){ const d=VB.saved; B.innerHTML=`<div class="vbh num">Série ${VB.set+1} · ${vbSetTxt(L[VB.set].s)}</div>`+vbResult(d.r.map(VBT.unpack),d)+`<button class="jlink" type="button" data-vbnew>Refaire avec une autre vidéo</button><button class="jlink" type="button" data-vbdel style="color:var(--bad);margin-top:-8px">Supprimer cette analyse</button>`; }
-  vbDraw(); }
+  else if(st==="result"){ const h=vbResult(vbKeep(),VB.q), n=vbKeep().length; B.innerHTML=h+(VB.sk==="chk"?`<button class="btn-primary" type="button" data-vbfix>Corriger les points bleus</button><button class="jlink" type="button" data-vbre>Replacer le point rouge</button>`:`<div class="label" style="padding:0">Garder ces données</div>${vbLoadRow()}
+      <div class="card"><div class="label">Ton ressenti (RPE), facultatif</div><div class="chips vbp2">${[6,7,7.5,8,8.5,9,9.5,10].map(x=>`<button class="chip sm num" type="button" data-vbp="${x}" aria-pressed="${VB.rpe===x}">${fmt1(x)}</button>`).join("")}</div></div>
+      <label class="card vbw"><span>Journée</span><input class="vbd1" id="vb-day" type="date" max="${todayISO()}" value="${VB.day}"></label>
+      <button class="btn-primary" type="button" data-vbsave>Ajouter ${n} rep${n>1?"s":""} à ${VB.day===todayISO()?"aujourd'hui":"ce jour"}</button><button class="jlink" type="button" data-vbx>Fermer sans ajouter</button><button class="jlink" type="button" data-vbfix style="margin-top:-8px">Corriger les points bleus</button>`); }
+  else if(st==="saved"){ const d=VB.saved; B.innerHTML=`<div class="vbh num">Série ${VB.set+1} · ${vbSetTxt(L[VB.set].s)}</div>`+vbResult(d.r.map(VBT.unpack),d)+`<button class="jlink" type="button" data-vbdel style="color:var(--bad)">Supprimer cette analyse</button>`; }
+  vbDraw(); vbLive(); }
+function vbLive(){ const e=$("vb-live"); if(!e||!VB.fix||!VB.reps.length) return; const [a,b]=VB.seg, cm=VB.mode==="seg"?VB.len:VB.cm, m=VBT.med(VB.reps.map(r=>r.rom))/VB.mpp*cm/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)); e.textContent=`Montée : ${Math.round(m)||"–"} cm`; }
 const vbR1=(n,d)=>Math.round(n*10**d)/10**d;
 const vbKeep=()=>VB.reps.map((r,k)=>({k,v:vbR1(r.v,3),pk:vbR1(r.pv,2),a:vbR1(r.rom*100,1),c:vbR1(r.tc,2),e:r.te==null?null:vbR1(r.te,2),w:r.tp==null?null:vbR1(r.tp,2),x:vbR1(r.dx*100,1),p:r.path,sh:r.sh==null?null:Math.round(r.sh),g:r.gap>.25})).filter(r=>!VB.off.has(r.k));
 /* Cadrage : z = zoom, x/y = centre visé en pixels vidéo ; renvoie échelle et décalage écran */
@@ -3457,13 +3497,13 @@ const vbEd=()=>VB.step==="anchor"||VB.step==="lost";
   o.addEventListener("pointermove",e=>{ if(!A.has(e.pointerId)) return; const p=css(e); A.set(e.pointerId,p); const v=vbV(), k0=v.clientWidth/v.videoWidth;
     if(pin){ if(A.size<2) return; const [a,b]=[...A.values()], z=Math.max(1,Math.min(6,pin.z*Math.hypot(a.x-b.x,a.y-b.y)/pin.d)); look(z,pin.X+(v.clientWidth/2-(a.x+b.x)/2)/(k0*z),pin.Y+(v.clientHeight/2-(a.y+b.y)/2)/(k0*z)); return; }
     if(one){ const dx=p.x-one.p.x, dy=p.y-one.p.y; if(Math.hypot(dx,dy)>8) one.mv=true; if(one.mv&&one.v) look(one.v.z,one.v.x-dx/(k0*one.v.z),one.v.y-dy/(k0*one.v.z)); return; }
-    if(!VB.drag) return; const q=vid(p); VB.drag.L.forEach(([t,dx,dy])=>{ t.x=Math.max(0,Math.min(v.videoWidth,q.x+dx)); t.y=Math.max(0,Math.min(v.videoHeight,q.y+dy)); }); vbDraw(); });
+    if(!VB.drag) return; const q=vid(p); VB.drag.L.forEach(([t,dx,dy])=>{ t.x=Math.max(0,Math.min(v.videoWidth,q.x+dx)); t.y=Math.max(0,Math.min(v.videoHeight,q.y+dy)); }); vbDraw(); vbLive(); });
   const up=e=>{ A.delete(e.pointerId); if(pin){ if(!A.size) pin=null; return; } if(one){ const t=one; one=null; if(!t.mv&&e.type==="pointerup"){ vbFit(t.q); tap(); vbRender(); } return; } if(VB.drag){ VB.drag=null; vbDraw(); } }; o.addEventListener("pointerup",up); o.addEventListener("pointercancel",up); }
 function vbFit(q){ const v=vbV(); VB.c={x:q.x,y:q.y,r:Math.min(v.videoWidth,v.videoHeight)*.04}; }
 function vbSeg(){ const v=vbV(), m=Math.min(v.videoWidth,v.videoHeight), d=VB.mode==="disc", h=d?m*.13:v.videoHeight*.25, x=d?VB.c.x:Math.min(v.videoWidth*.85,VB.c.x+v.videoWidth*.18), y=d?Math.max(h,Math.min(v.videoHeight-h,VB.c.y)):v.videoHeight/2; VB.seg=[{x,y:y-h},{x,y:y+h}]; }
 /* Suivi image par image, à vitesse réduite pour ne sauter aucune image */
 function vbRun(){ const len=Math.hypot(VB.seg[0].x-VB.seg[1].x,VB.seg[0].y-VB.seg[1].y), cm=VB.mode==="seg"?VB.len:VB.cm; if(!(cm>=5&&cm<=300)||len<10){ toast("Indique une longueur réelle entre 5 et 300 cm"); return; }
-  VB.mpp=cm/100/len; VB.pts=[]; VB.off=new Set(); VB.useRpe=false; VB.t0=vbV().currentTime; VB.c0={...VB.c}; VB.T={last:-1}; vbTrack(); }
+  VB.mpp=cm/100/len; if(VB.fix){ VB.fix=false; vbCalc(); return; } VB.pts=[]; VB.off=new Set(); VB.useRpe=false; VB.t0=vbV().currentTime; VB.c0={...VB.c}; VB.T={last:-1}; vbTrack(); }
 function vbTrack(){ const v=vbV(), my=++VB.run, k=VBT.RW/VB.c.r, cv=document.createElement("canvas"), g=cv.getContext("2d",{willReadFrequently:true}); let n=0, bad=0, tr=null, idle; v.onseeked=null;
   const grab=(x0,y0,s)=>{ if(cv.width!==s){ cv.width=cv.height=s; } g.fillStyle="#777"; g.fillRect(0,0,s,s); g.imageSmoothingEnabled=true; g.imageSmoothingQuality="medium"; const X0=Math.max(0,x0/k), Y0=Math.max(0,y0/k), X1=Math.min(v.videoWidth,(x0+s)/k), Y1=Math.min(v.videoHeight,(y0+s)/k);
     if(X1>X0&&Y1>Y0) g.drawImage(v,X0,Y0,X1-X0,Y1-Y0,X0*k-x0,Y0*k-y0,(X1-X0)*k,(Y1-Y0)*k); const d=g.getImageData(0,0,s,s).data, G=new Uint8Array(s*s); for(let i=0,j=0;i<G.length;i++,j+=4) G[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8; return G; };
@@ -3475,7 +3515,8 @@ function vbTrack(){ const v=vbV(), my=++VB.run, k=VBT.RW/VB.c.r, cv=document.cre
   v.playbackRate=.5; v.requestVideoFrameCallback(f); guard(); v.play().catch(()=>{ if(my===VB.run) vbFail("La lecture n'a pas pu démarrer. Réessaie."); }); }
 /* Suivi interrompu : on s'arrête sur l'image et on laisse replacer le carré */
 function vbLost(){ VB.run++; const v=vbV(), p=VB.pts[VB.pts.length-1]; v.pause(); v.onended=null; VB.stop=vbEnd; if(p){ VB.c.x=p.x; VB.c.y=p.y; if(VB.view) VB.view={z:VB.view.z,x:p.x,y:p.y}; } VB.sub="pt"; VB.step="lost"; v.onseeked=()=>vbDraw(); tap(); vbRender(); }
-function vbEnd(){ if(VB.step!=="run"&&VB.step!=="lost") return; VB.run++; const v=vbV(); v.pause(); v.onended=v.onseeked=null; VB.stop=null; const P=VB.pts, A=VBT.analyse(P,VB.mpp), dt=P.slice(1).map((p,i)=>p.t-P[i].t), span=P.length>1?P[P.length-1].t-P[0].t:0;
+function vbEnd(){ if(VB.step!=="run"&&VB.step!=="lost") return; VB.run++; const v=vbV(); v.pause(); v.onended=v.onseeked=null; VB.stop=null; vbCalc(); }
+function vbCalc(){ const P=VB.pts, A=VBT.analyse(P,VB.mpp), dt=P.slice(1).map((p,i)=>p.t-P[i].t), span=P.length>1?P[P.length-1].t-P[0].t:0;
   VB.reps=A.reps; VB.q={fps:dt.length>5?1/(dt.reduce((a,b)=>a+Math.min(b,.12),0)/dt.length):0,q:span?1-dt.filter(d=>d>.12).reduce((a,b)=>a+b,0)/span:0};
   if(!A.reps.length){ vbFail(span<1?"Le point a été perdu tout de suite. Choisis un détail plus net.":"Aucune répétition trouvée (il faut au moins 10 cm de montée)."); return; }
   if(A.reps.every(r=>r.gap>.5)){ vbFail("Le point est caché pendant la montée, la vitesse serait fausse. Place-le ailleurs, par exemple sur le disque."); return; }
@@ -3494,7 +3535,7 @@ function renderVelo(){ const B=$("ve-body"); if(!B) return; const M=new Map();
     const rows=[...W.entries()].sort((a,b)=>b[0]-a[0]).slice(0,6), mx=Math.max(...rows.map(r=>r[1][r[1].length-1].b)), cal=x.L.filter(q=>q.s[2]!=null).map(q=>[q.last,q.s[2]]), Q=VBT.rpeModel(cal);
     const sh=x.L.flatMap(q=>q.R.map(r=>r.sh)).filter(h=>h!=null), nr=x.L.reduce((a,q)=>a+q.R.length,0), at=r=>vbS(Math.max(.05,(r-Q.a)/Q.b));
     return `<div class="card vec"><button type="button" class="veh" data-veo="${esc(x.k)}" aria-expanded="${op}"><span><b>${esc(x.vr||exById(x.ex).name)}</b><span class="num">${x.L.length} série${x.L.length>1?"s":""} filmée${x.L.length>1?"s":""} · ${shortDate(l.date)}</span></span><span class="vev num"><b>${vbS(l.b)}<small> m/s</small></b><span>à ${showW(x.ex,l.s[1])}</span></span></button>
-      ${op?`<div class="label">Vitesse par charge</div>${rows.map(([w,q])=>{ const n=q[q.length-1].b, d=n-q[0].b; return `<div class="ver num"><span>${showW(x.ex,w)}</span><i><u style="width:${(n/mx*100).toFixed(1)}%"></u></i><b>${vbS(n)}</b><em class="${d>=.02?"up":""}">${q.length>1?(Math.abs(d)<.02?"=":(d>0?"+":"−")+vbS(Math.abs(d))):""}</em></div>`; }).join("")}
+      ${op?`${vbSayHTML(vbSay(x.ex,x.vr,l.R,l.s,(P=>P.filter(p=>p.date<l.date).pop()||P.pop())(x.L.slice(0,-1).filter(p=>Math.abs(effL(x.ex,p.s[1])-effL(x.ex,l.s[1]))<=.01*effL(x.ex,l.s[1])).map(p=>({date:p.date,vs:p.R.map(r=>r.v)}))),l.date))}<div class="label">Vitesse par charge</div>${rows.map(([w,q])=>{ const n=q[q.length-1].b, d=n-q[0].b; return `<div class="ver num"><span>${showW(x.ex,w)}</span><i><u style="width:${(n/mx*100).toFixed(1)}%"></u></i><b>${vbS(n)}</b><em class="${d>=.02?"up":""}">${q.length>1?(Math.abs(d)<.02?"=":(d>0?"+":"−")+vbS(Math.abs(d))):""}</em></div>`; }).join("")}
       <div class="vep"><div><span>Blocage habituel</span><b class="num">${nr<5?`après 5 reps filmées (${nr}/5)`:sh.length>=Math.max(2,nr*.3)?`vers ${Math.round(VBT.med(sh))} cm de montée`:"aucun net"}</b></div>
         <div><span>Ton RPE par la vitesse</span><b class="num">${Q.at?`RPE 7 ≈ ${at(7)} · 8 ≈ ${at(8)} · 9 ≈ ${at(9)}`:Q.flat?"varie les RPE filmés":`après 5 séries notées (${Q.n}/5)`}</b></div></div>
       <button class="jlink" type="button" data-vela="${esc(x.k)}">Voir la dernière analyse</button>`:""}</div>`; }).join(""); }
@@ -3504,25 +3545,34 @@ $("ve-body").addEventListener("click",e=>{ const b=e.target.closest("button"); i
   else if(b.dataset.vela!=null){ const [ex,vr]=b.dataset.vela.split("|"); const E=live().filter(e=>(e.items||[]).some(i=>i.ex===ex&&(i.var||"")===vr&&(i.sets||[]).some(s=>s[4]))).pop(); if(!E) return; const S0=dayItems(E.date).find(i=>i.ex===ex&&(i.var||"")===vr); let n=-1; S0&&S0.sets.forEach((x,i)=>{ if(x.s[4]) n=i; }); if(n>=0) vbOpen(ex,vr||null,n,E.date); } });
 addEventListener("resize",()=>{ if(openSheet==="sh-vbt") vbDraw(); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&openSheet==="sh-vbt"&&VB.step==="run") vbV().play().catch(()=>{}); });
-$("vb-panel").addEventListener("input",e=>{ const id=e.target.id, x=parseFloat(String(e.target.value).replace(",",".")); if(id==="vb-time"){ vbV().currentTime=x; } else if(id==="vb-size"){ VB.c.r=x; vbDraw(); } else if(id==="vb-cm"){ if(VB.mode==="seg") VB.len=x; else VB.cm=x; } });
+$("vb-panel").addEventListener("input",e=>{ const id=e.target.id, x=parseFloat(String(e.target.value).replace(",",".")); if(id==="vb-time"){ vbV().currentTime=x; } else if(id==="vb-size"){ VB.c.r=x; vbDraw(); } else if(id==="vb-cm"){ if(VB.mode==="seg") VB.len=x; else VB.cm=x; vbLive(); } else if(id==="vb-w"&&isFinite(x)) VB.w=x; });
 $("vb-panel").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset, has=k=>b.hasAttribute("data-"+k);
-  if(d.vbset){ VB.set=+d.vbset; tap(); vbRender(); }
+  if(d.vbex){ const x=VB.list[+d.vbex]; VB.ex=x.ex; VB.vr=x.vr; VB.w=vbLoad(); tap(); vbRender(); }
+  else if(d.vbw){ VB.w=Math.max(isAdded(VB.ex)?-100:0,(+VB.w||0)+(+d.vbw)); tap(); vbRender(); }
+  else if(d.vbp){ VB.rpe=VB.rpe===+d.vbp?null:+d.vbp; tap(); vbRender(); }
+  else if(has("vbfix")){ VB.run++; const v=vbV(); v.pause(); v.onended=null; VB.fix=true; VB.sub="sc"; VB.step="anchor"; if(VB.c0) VB.c={...VB.c0}; v.onseeked=()=>vbDraw(); v.currentTime=VB.t0||.01; tap(); vbRender(); $("vb-body").scrollTop=0; }
+  else if(has("vbx")) sheet(null);
   else if(has("vbfile")) $("vb-file").click();
   else if(d.vbm){ VB.mode=d.vbm; vbSeg(); tap(); vbRender(); }
   else if(has("vbsc")){ if(!VB.seg) vbSeg(); VB.sub="sc"; tap(); vbRender(); }
   else if(has("vbpt")){ VB.sub="pt"; tap(); vbRender(); }
   else if(has("vbgo")){ tap(); vbRun(); }
   else if(has("vbres")){ tap(); vbTrack(); }
-  else if(d.vbrec){ const x=VB.rec[+d.vbrec]; tap(); if(x) vbOpen(x.ex,x.vr,null,x.k); }
-  else if(has("vblog")){ sheet(null); showTab("journal"); if(SEL!==todayISO()) select(todayISO()); setTimeout(()=>openSearch(),350); }
   else if(has("vbstop")) VB.stop&&VB.stop();
   else if(d.vboff){ if(vbKeep().length>1) VB.off.add(+d.vboff); tap(); vbRender(); }
-  else if(has("vbrpe")){ VB.useRpe=!VB.useRpe; tap(); vbRender(); }
-  else if(has("vbre")){ if(!VB.url){ VB.step="pick"; vbRender(); return; } VB.run++; const v=vbV(); v.onended=null; v.pause(); VB.pts=[]; if(VB.c0) VB.c={...VB.c0}; VB.sub="pt"; VB.step="anchor"; v.onseeked=()=>vbDraw(); v.currentTime=VB.t0||.01; vbRender(); }
-  else if(has("vbnew")){ VB.saved=null; VB.step="pick"; vbRender(); }
-  else if(has("vbsave")||has("vbdel")){ const x=vbSets()[VB.set]; if(!x){ toast("Cette série n'existe plus"); return; }
-    if(has("vbdel")) x.s.length=x.s[3]==null?3:4; else { if(VB.useRpe&&VB.est!=null&&x.s[2]==null) x.s[2]=VB.est; x.s[2]=x.s[2]??null; x.s[3]=x.s[3]??null; x.s[4]={t:2,fps:vbR1(VB.q.fps,1),q:vbR1(VB.q.q,2),cal:VB.mode,cm:VB.mode==="seg"?VB.len:VB.cm,r:vbKeep().map(VBT.pack)}; }
-    x.e.t=Date.now(); persist(); rebuild(); sheet(null); renderAll(); tap(); toast(has("vbdel")?"Analyse supprimée":`Vitesse ajoutée à la série ${VB.set+1}`); } });
+  else if(has("vbre")){ if(!VB.url){ VB.step="pick"; vbRender(); return; } VB.run++; const v=vbV(); VB.fix=false; v.onended=null; v.pause(); VB.pts=[]; if(VB.c0) VB.c={...VB.c0}; VB.sub="pt"; VB.step="anchor"; v.onseeked=()=>vbDraw(); v.currentTime=VB.t0||.01; vbRender(); }
+  else if(has("vbdel")){ const x=vbSets()[VB.set]; if(!x){ toast("Cette série n'existe plus"); return; } x.s.length=x.s[3]==null?3:4; x.e.t=Date.now(); vbDone("Analyse supprimée"); }
+  else if(has("vbsave")) vbSave(); });
+$("vb-panel").addEventListener("change",e=>{ const id=e.target.id; if(id==="vb-ex"&&e.target.value){ VB.ex=e.target.value; VB.vr=null; VB.w=vbLoad(); VB.list=vbExos(); vbRender(); } else if(id==="vb-day"&&e.target.value){ VB.day=e.target.value; vbRender(); } else if(id==="vb-w") vbRender(); });
+function vbDone(m){ persist(); rebuild(); sheet(null); renderAll(); tap(); toast(m); }
+/* Ajoute la série au jour choisi ; si la même série y est déjà notée, la vitesse se met dessus (pas de doublon) */
+function vbSave(){ const R=vbKeep(), n=R.length, w=+VB.w; if(!isFinite(w)){ toast("Indique la charge"); return; }
+  const V={t:2,fps:vbR1(VB.q.fps,1),q:vbR1(VB.q.q,2),cal:VB.mode,cm:VB.mode==="seg"?VB.len:VB.cm,r:R.map(VBT.pack)}, x=vbSets().find(x=>!x.s[4]&&x.s[0]===n&&Math.abs(x.s[1]-w)<.01&&(VB.rpe==null||x.s[2]==null||x.s[2]===VB.rpe));
+  if(x){ x.s[2]=x.s[2]??VB.rpe; x.s[3]=x.s[3]??null; x.s[4]=V; x.e.t=Date.now(); vbDone("Série déjà notée : vitesse ajoutée"); return; }
+  const s=[n,w,VB.rpe,null,V]; let e=live().find(e=>e.date===VB.day&&e.kind==="free"&&e.j);
+  if(!e){ e={id:uid(),t:Date.now(),date:VB.day,kind:"free",j:1,title:"Séance",items:[]}; D.log.push(e); }
+  let it=e.items.find(i=>i.ex===VB.ex&&(i.var||null)===VB.vr); if(!it){ it={ex:VB.ex,sets:[]}; if(VB.vr) it.var=VB.vr; e.items.push(it); } it.sets.push(s); e.t=Date.now(); vbDone(VB.day===todayISO()?"Ajouté à aujourd'hui":`Ajouté au ${shortDate(VB.day)}`); }
+
 
 buildStrip(); rebuild(); renderAll(); renderSync(); showTab(location.hash.slice(1)); centerSel(false);
 setTimeout(loadDuo,1500);
