@@ -776,7 +776,7 @@ button.avatar{cursor:pointer}
     <h1>Duo Fit</h1>
     <p>L'app d'entraînement d'Arnold et de sa copine. <b>Chacun son profil, chacun son compte.</b></p>
     <p><b>Journal</b> façon Santé : glisse sur la barre de dates, touche la barre de recherche, note poids, séries et reps. Le résumé donne ton 1RM estimé.</p>
-    <p><b>Programme</b> : la séance du jour calculée par le coach : ta forme, ta fatigue des 7 derniers jours, tes RPE et tes douleurs ajustent la charge et le nombre de séries. Touche <b>Pourquoi cette séance ?</b> pour voir le détail.</p>
+    <p><b>Programme</b> : la séance du jour calculée par le coach : ta forme, ta fatigue des 7 derniers jours, tes RPE et tes douleurs ajustent la charge et le nombre de séries. Les séances alternent <b>force</b>, <b>hypertrophie</b> et <b>mixte</b>, en 45 min au plus ; tu peux changer le type. Touche <b>Pourquoi cette séance ?</b> pour voir le détail.</p>
     <p>Une fois la séance faite, elle laisse place au <b>récap</b> : e1RM du jour, comparaison avec la dernière fois, une barre par série colorée selon le RPE.</p>
     <p><b>Stats</b> : courbe de force, records, régularité sur 12 semaines, volume par mouvement.</p>
     <p class="hint">Sur iPhone : ouvre le lien dans Safari, puis Partager › <b>Sur l'écran d'accueil</b>.</p>
@@ -1322,8 +1322,9 @@ function fiveKFor(target){ let lo=600,hi=3600; for(let i=0;i<40;i++){ const m=(l
 /* ===== Plan d'Arnold : un mouvement par séance, en rotation =====
    Base : e1RM calculé depuis l'historique (SBD4EVER 2023-2025 + streetlifting début 2026),
    puis recalé à chaque séance saisie (moyenne des 3 dernières estimations). */
-const RTS=[100,97.8,95.5,93.9,92.2,90.7,89.2,87.8,86.3,85,83.7,82.4,81.1,79.9,78.6,77.4,76.2,75.1,73.9,72.3,70.7,69.4,68,66.7,65.3,64,62.6];
-function pctRTS(reps,rpe){ const i=Math.round((10-rpe)*2)+(reps-1); return RTS[Math.min(RTS.length-1,Math.max(0,i))]; }
+const RTS=[100,97.8,95.5,93.9,92.2,90.7,89.2,87.8,86.3,85,83.7,82.4,81.1,79.9,78.6,77.4,76.2,75.1,73.9,72.3,70.7,69.4,68,66.7,65.3,64,62.6,61.3,59.9,58.6,57.4];
+/* Une répétition de plus = un RPE de plus = deux demi-pas dans le tableau (3 × @7 = 1 × @5 = 83,7 %). */
+function pctRTS(reps,rpe){ const i=Math.round((10-rpe)*2)+(reps-1)*2; return RTS[Math.min(RTS.length-1,Math.max(0,i))]; }
 const ROT=["dip","pull","squat","bench"];
 const CYCLE=[{rpe:7,lbl:"semaine 1/4"},{rpe:7.5,lbl:"semaine 2/4"},{rpe:8,lbl:"semaine 3/4"},{rpe:6.5,lbl:"semaine 4/4 · allégée"}];
 const WARMUP="Respiration 90/90, dead bug, coiffe des rotateurs, glute bridge";
@@ -1399,21 +1400,31 @@ function renderPlanOld(){ if(kind()==="custom"){ renderPlanCustom(); return; }
 }
 $("plan").addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
   if(b.dataset.pmode){ PK.mode=b.dataset.pmode; tap(); renderPlan(); return; }
-  if(b.dataset.pick){ const id=b.dataset.pick; if(PK.mode==="add"){ if(!PK.add.includes(id)&&PK.add.length<3) PK.add.push(id); } else { PK.pick=id; PK.add=PK.add.filter(x=>x!==id); } tap(); renderPlan(); return; }
+  if(b.dataset.pstyle){ PK.style=b.dataset.pstyle; tap(); renderPlan(); return; }
+  if(b.dataset.pick){ const id=b.dataset.pick; if(PK.mode==="add"){ if(!PK.add.includes(id)&&PK.add.length<3) PK.add.push(id); } else { PK.pick=id; PK.style=null; PK.add=PK.add.filter(x=>x!==id); } tap(); renderPlan(); return; }
   if(b.dataset.rmadd){ PK.add=PK.add.filter(x=>x!==b.dataset.rmadd); tap(); renderPlan(); return; }
-  if(b.hasAttribute("data-preset")){ PK.pick=null; PK.add=[]; tap(); renderPlan(); return; }
+  if(b.hasAttribute("data-preset")){ PK.pick=null; PK.add=[]; PK.style=null; tap(); renderPlan(); return; }
   if(b.id==="plan-go"){ tap(); openPlanSheet(); } });
 
 let CUR=null;
 const FEEL=["Au top","Frais","Normal","Fatigué","Épuisé","Douleur"];
+function mkRows(list){ const rows=[], mus=list.filter(B=>!B.block&&!B.run), multi=mus.length>1;
+  mus.forEach(B=>{ const base={exId:B.id,grp:multi?B.nm:null,done:false,style:B.style};
+    for(let i=0;i<B.top.sets;i++) rows.push({...base,nm:B.tol?`Test ${i+1}`:"Top set",reps:B.top.reps,load:B.top.load,tl:B.top.load,rpe:B.top.rpe,target:B.top.rpe,top:!B.tol&&i===0});
+    if(B.bo) for(let i=0;i<B.bo.sets;i++) rows.push({...base,nm:`Back-off ${i+1}`,reps:B.bo.reps,load:B.bo.load,tl:B.bo.load,rpe:B.bo.rpe,target:B.bo.rpe,bo:true,bf:B.bo.f,bonusOk:!!B.bonus});
+    if(B.ex) for(let i=0;i<B.ex.sets;i++) rows.push({...base,nm:`${B.ex.n} ${i+1}`,reps:B.ex.reps,load:B.ex.load,tl:B.ex.load,rpe:B.ex.rpe,target:B.ex.rpe,extra:true,exn:B.ex.n}); });
+  return rows; }
+/* Ressenti changé pendant la séance : les séries pas encore faites suivent (charge et RPE). Une charge changée à la main est gardée. */
+function setSheetFeel(f){ CUR.feel=f; if(f==="Douleur") return; const l=feelLvl(f); if(l===CUR.plvl) return;
+  const M={}, plan=lv=>M[lv]=M[lv]||CUR.mk(lv), b=plan(l), kd=r=>r.top?"t":r.bo?"b":r.extra?"x":"o", get=(L,r)=>L.find(x=>x.exId===r.exId&&kd(x)===kd(r)); let n=0;
+  CUR.rows.forEach(r=>{ if(r.done||r.edited) return; if(r.b0==null){ r.b0=r.load; r.p0=r.rpe; r.l0=CUR.plvl; }
+    const p=get(plan(r.l0),r), q=get(b,r); if(!p||!q) return;
+    const m=isAdded(r.exId)?S.me.bw:0; r.load=l===r.l0?r.b0:r.b0===p.load?q.load:round((r.b0+m)*(q.load+m)/(p.load+m)-m,stepOf(r.exId)); r.tl=r.load; r.rpe=r.target=l===r.l0?r.p0:q.rpe; n++; });
+  CUR.plvl=l; CUR.msg=n?[`Ressenti « ${f} » : charge et RPE des séries restantes recalculés`]:[]; }
 function openPlanSheet(){ const R=planBlocks(), L=R.list.filter(B=>!B.block), mus=L.filter(B=>!B.run);
   if(!mus.length){ if(L.some(B=>B.run)){ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null); } return; }
-  const rows=[], multi=mus.length>1;
-  mus.forEach(B=>{ const base={exId:B.id,grp:multi?B.nm:null,done:false};
-    for(let i=0;i<B.top.sets;i++) rows.push({...base,nm:B.tol?`Test ${i+1}`:"Top set",reps:B.top.reps,load:B.top.load,tl:B.top.load,rpe:B.top.rpe,target:B.top.rpe,top:!B.tol&&i===0});
-    if(B.bo) for(let i=0;i<B.bo.sets;i++) rows.push({...base,nm:`Back-off ${i+1}`,reps:B.bo.reps,load:B.bo.load,tl:B.bo.load,rpe:B.bo.rpe,target:B.bo.rpe,bo:true,bonusOk:!!B.bonus});
-    if(B.ex) for(let i=0;i<B.ex.sets;i++) rows.push({...base,nm:`${B.ex.n} ${i+1}`,reps:B.ex.reps,load:B.ex.load,tl:B.ex.load,rpe:B.ex.rpe,target:B.ex.rpe,extra:true,exn:B.ex.n}); });
-  CUR={rows,run:L.some(B=>B.run),feel:FEELN[R.F.lvl],lvl:R.F.lvl,note:"",msg:[]};
+  const multi=mus.length>1, rows=mkRows(R.list), B0=lv=>planBlocks({lvl:lv,t:FT[lv],why:[]}).list;
+  CUR={rows,run:L.some(B=>B.run),feel:FEELN[R.F.lvl],lvl:R.F.lvl,plvl:R.F.lvl,mk:lv=>mkRows(B0(lv)),note:"",msg:[]};
   $("pl-ttl").textContent=multi?"Séance du jour":mus[0].nm; renderPlanSheet(); sheet("sh-plan"); }
 const rowAdded=r=>isAdded(r.exId);
 const rowShow=(r,l)=>showAny(r.exId,l);
@@ -1453,7 +1464,7 @@ $("pl-body").addEventListener("click",ev=>{ const b=ev.target.closest("button");
   else if(b.dataset.spz){ CUR.pain={zone:b.dataset.spz,lvl:(CUR.pain&&CUR.pain.lvl)||3}; tap(); }
   else if(b.dataset.del){ CUR.rows.splice(+b.dataset.del,1); tap(); }
   else if(b.dataset.delg){ CUR.rows=CUR.rows.filter(r=>r.exId!==b.dataset.delg); tap(); }
-  else if(b.dataset.feel){ CUR.feel=b.dataset.feel; tap(); }
+  else if(b.dataset.feel){ setSheetFeel(b.dataset.feel); tap(); }
   renderPlanSheet(); });
 $("pl-save").addEventListener("click",()=>{ readRows(); saveSession(); return;
   if(CUR.custom){ saveCustom(); return; }
@@ -1494,8 +1505,10 @@ const cInfo=id=>cEx().find(x=>x.id===id);
 const cE1=id=>{ const a=(Q.est[id]||[0]).slice(-3); return a.reduce((x,y)=>x+y,0)/a.length; };
 function e1For(type,load,reps,rpe){ if(!(reps>=1)||isNaN(load)) return null; const bw=S.me.bw, tl=type==="added"?bw+load:load;
   const tot=(reps<=12&&rpe!=null)?tl/(pctRTS(reps,rpe)/100):tl*(1+(reps+Math.max(0,10-(rpe??8)))/30); return type==="added"?tot-bw:tot; }
+/* La base se relit depuis la série de référence : le 1RM enregistré à la création venait de l'ancien tableau. */
+const baseE1=x=>{ const r=x.ref, e=r&&r[0]>1?e1For(x.type,r[1],r[0],r[2]):null; return e!=null?Math.round(e*10)/10:x.e1; };
 function replayCustom(){ Q.est={}; Q.count={}; Q.adj={}; Q.last={};
-  cEx().forEach(x=>{ Q.est[x.id]=[x.e1]; Q.count[x.id]=0; });
+  cEx().forEach(x=>{ Q.est[x.id]=[baseE1(x)]; Q.count[x.id]=0; });
   D.log.filter(e=>!e.del&&e.kind==="plan2").forEach(e=>(e.ex||[]).forEach(r=>{ const x=cInfo(r.id); if(!x) return;
     const est=(r.sets||[]).map(([re,l,p])=>e1For(x.type,l,re,p)).filter(v=>v!=null).sort((a,b)=>b-a)[0];
     if(est!=null&&!(tiredE(e,r.peff)&&est<cE1(r.id))) Q.est[r.id].push(Math.round(est*10)/10);
@@ -1684,7 +1697,7 @@ function exHist(id){ const out=[];
 function exBase(id){
   if(kind()==="arnold"){ if(SEED[id]) return {e1:SEED[id].v,base:true};
     let b=null; REFS.forEach(r=>r.items.forEach(it=>{ if(it.ex!==id) return; it.sets.forEach(([re,l,p])=>{ const v=e1Any(id,l,re,p); if(v!=null&&(!b||v>b.e1)) b={e1:v,base:true}; }); })); return b; }
-  const x=cInfo(id); return x?{e1:x.e1,base:true}:null; }
+  const x=cInfo(id); return x?{e1:baseE1(x),base:true}:null; }
 function curE1(id){ if(kind()==="arnold"&&MOVES[id]) return e1Of(id); if(kind()==="custom"&&cInfo(id)) return cE1(id);
   const h=exHist(id); if(h.length) return h.slice(-3).reduce((a,x)=>a+x.e1,0)/Math.min(3,h.length); const b=exBase(id); return b?b.e1:0; }
 function profileMoves(){ const ids=kind()==="arnold"?[...ROT,"deadlift"]:cEx().map(x=>x.id);
@@ -1771,16 +1784,16 @@ function reasonArnoldOld(m){ const last=live().filter(e=>e.kind==="plan"&&e.m===
   if(d!=null&&d<=-1) return `Plus facile que prévu (RPE ${fmt1(last.topRpe)} pour ${fmt1(last.target)}) : ton e1RM monte`;
   return d!=null?`Dans la cible la dernière fois (RPE ${fmt1(last.topRpe)}) : progression normale`:"e1RM = moyenne de tes 3 dernières séances"; }
 /* ===== v1.13 : coach v2 — séance du jour selon la forme (5 niveaux) et les douleurs (0-10 par zone), même interface pour tous les profils =====
-   Forme (Helms 2018, RTS/Tuchscherer, décharges Bell 2022) : Au top ×1,02 ; Fatigué RPE −1, −1 back-off, volume −25 % ;
-   Épuisé ×0,95, RPE −1 (7,5 max), 2 back-offs max, volume −50 %.
+   Forme (Helms 2018, RTS/Tuchscherer, décharges Bell 2022) : Au top ×1,02 ; Fatigué ×0,97 et RPE −1 (≈ −6 à −7 % au total), −1 back-off, volume −25 % ;
+   Épuisé ×0,92, RPE −1 (7,5 max), 2 back-offs max, volume −50 %.
    Douleur (Silbernagel 2007, feu tricolore de T. Goom), pondérée par articulation : 3-4 → −7,5 %, RPE 8 max ; 5 → −17,5 %, pas de single, variante ;
    6-7 → test de tolérance ~55 % ; 8-10 → zone non chargée. Seuls les exercices qui sollicitent la zone changent.
    Pendant la séance : back-offs recalculés sur le top set réel, −1 back-off si le top set sort à RPE cible +1, +1 si RPE cible −1. */
 const FT={5:{n:"Au top",f:1.02,dR:0,vol:1,acc:1,rmax:10,t:"Top set +2 %, +1 back-off si le top set sort facile"},
   4:{n:"Frais",f:1,dR:0,vol:1,acc:1,rmax:10,t:"Séance prévue, +1 back-off si le top set sort facile"},
   3:{n:"Normal",f:1,dR:0,vol:1,acc:1,rmax:10,t:"Séance prévue, sans changement"},
-  2:{n:"Fatigué",f:1,dR:-1,vol:.75,acc:.75,rmax:9,t:"RPE −1 (≈ −3 à −4 % de charge), 1 back-off de moins, volume −25 %"},
-  1:{n:"Épuisé",f:.95,dR:-1,vol:.5,acc:.5,rmax:7.5,t:"Récupération : charge ≈ −10 %, RPE 7,5 max, 2 back-offs max, volume −50 %"}};
+  2:{n:"Fatigué",f:.97,dR:-1,vol:.75,acc:.75,rmax:9,t:"Charge ≈ −6 à −7 %, RPE −1, 1 back-off de moins, volume −25 %"},
+  1:{n:"Épuisé",f:.92,dR:-1,vol:.5,acc:.5,rmax:7.5,t:"Récupération : charge ≈ −11 %, RPE 7,5 max, 2 back-offs max, volume −50 %"}};
 const FEELN={5:"Au top",4:"Frais",3:"Normal",2:"Fatigué",1:"Épuisé"};
 const feelLvl=f=>({"Au top":5,"Frais":4,"Normal":3,"Fatigué":2,"Épuisé":1})[f]||3;
 try{ const o=JSON.parse(localStorage.getItem("duofit:feel")||"null"); if(o&&o.d===isoDay(new Date())&&o.l>=1&&o.l<=5) TODAY.lvl=o.l; }catch(e){}
@@ -1827,9 +1840,34 @@ const isAdv=()=>kind()!=="custom"||yrsIdx()>=2;
 const massL=(id,tot)=>isAdded(id)?tot-S.me.bw:tot;
 const warmOf=id=>MOVES[id]?MOVES[id].warm:"Mobilité 5 min, puis 3 à 4 séries de montée jusqu'au top set";
 function cycCounts(){ const c={}; live().forEach(e=>{ if(e.kind==="plan"&&e.m) c[e.m]=(c[e.m]||0)+1; else if(e.kind==="plan2") (e.ex||[]).forEach(r=>{ c[r.id]=(c[r.id]||0)+1; }); }); return c; }
+/* v1.16 : types de séance, 45 min au plus.
+   Force : 1 à 3 rép. lourdes, repos longs. Hypertrophie : 8 à 12 rép., plus près de l'échec (Robinson 2024), repos plus courts. Mixte : top set lourd puis volume.
+   Le type du jour suit la dernière séance réellement faite sur le mouvement (Journal ou Programme), sans répéter celui de la dernière séance. */
+const STYLES=["force","hyper","mixte"];
+const STY={force:{n:"Force",dR:0,warm:8,rest:[3,3,2]},hyper:{n:"Hypertrophie",dR:.5,warm:7,rest:[2,2,1.5]},mixte:{n:"Mixte",dR:0,warm:8,rest:[3,2,2]}};
+const MAXMIN=45;
+const famOf=id=>{ const p=exParent(id); return p?p.parent:id; };
+function styleOfSets(sets){ const r=(sets||[]).map(x=>x[0]).filter(x=>x>=1); if(!r.length) return null; return Math.max(...r)<=5?"force":Math.min(...r)>=7?"hyper":"mixte"; }
+function styleHist(){ const out=[]; live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; const by={};
+    (e.items||[]).forEach(it=>{ if(it.var) return; const f=famOf(it.ex); (by[f]=by[f]||[]).push(...(it.sets||[])); });
+    Object.entries(by).forEach(([f,sets])=>{ const st=(e.kind==="plan"?e.style:((e.ex||[]).find(r=>famOf(r.id)===f)||{}).style)||styleOfSets(sets); if(st) out.push({f,st}); }); });
+  return out; }
+function nextStyle(id){ const h=styleHist(), f=famOf(id), mine=h.filter(x=>x.f===f).pop(), last=h[h.length-1], nx=s=>STYLES[(STYLES.indexOf(s)+1)%3];
+  let st=mine?nx(mine.st):"force"; if(last&&last.st===st) st=nx(st); return st; }
+/* Répétitions et séries selon le type. top, bo, ex : comme TPL. */
+function shapeOf(T,st,adv,ad,cyc){ const x=T.ex;
+  if(st==="hyper"){ const r=Math.max(8,T.top[0]); return {top:r,bo:[3,ad?r:r+2],ex:x&&{s:x.s,r:Math.min(12,x.r+4),dR:1}}; }
+  if(st==="mixte"){ const r=adv?Math.max(2,Math.min(3,T.top[0]===1?3:T.top[0])):5; return {top:r,bo:[3,adv?6:8],ex:x&&{s:x.s,r:Math.min(10,x.r+2),dR:0}}; }
+  const r=Math.min(6,T.top[cyc%2]); return {top:adv?r:Math.max(5,r),bo:[T.bo[0],adv?Math.min(6,T.bo[1]):Math.max(5,Math.min(6,T.bo[1]))],ex:x&&{s:Math.max(2,x.s-1),r:x.r,dR:0}}; }
+/* Durée estimée : échauffement + séries (4 s par rép. + mise en place) + repos */
+function estMin(B){ const y=STY[B.style], w=r=>(typeof r==="number"?r/15:.5)+.3; let m=y.warm;
+  if(B.top) m+=B.top.sets*(w(B.top.reps)+y.rest[0]); if(B.bo) m+=(B.bo.sets+(B.bonus?1:0))*(w(B.bo.reps)+y.rest[1]); if(B.ex) m+=B.ex.sets*(w(B.ex.reps)+y.rest[2]);
+  B.acc.forEach(a=>{ if(!a.off) m+=a.s*(w(a.r)+1); }); return Math.round(m); }
+function fitMin(B){ while(estMin(B)>MAXMIN){ const a=B.acc.filter(x=>!x.off).sort((x,y)=>y.s-x.s)[0]; if(a&&a.s>1) a.s--; else if(B.ex&&B.ex.sets>1) B.ex.sets--; else if(a){ a.off=true; a.why="45 min max"; } else break; } B.min=estMin(B); return B; }
 function prescribe(id,o){ o=o||{}; const nm=nameOf(id), ad=isAdded(id), bw=S.me.bw, F=o.F||formNow(), T=tplOf(id), cn=(o.cn||cycCounts())[id]||0;
   const pz=painOf(zcOf(id)), PR=painRule(pz.v), why=[], st=stepOf(id), e1=curE1(id), adv=isAdv(), E=ad?e1+bw:e1;
-  const B={id,nm,ad,why,pz,PR,add:!!o.add,acc:[]};
+  const st0=o.style||nextStyle(id), SH=shapeOf(T,st0,adv,ad,Math.floor(cn/4));
+  const B={id,nm,ad,why,pz,PR,add:!!o.add,acc:[],style:st0};
   const deload=F.lvl===1||cn%4===3, wk=CYCLE[cn%4], cyc=Math.floor(cn/4);
   B.lbl=F.lvl===1?"allégée (récupération)":wk.lbl; B.cyc=cyc+1;
   if(PR.m==="bloque"){ B.block=true; why.push(`${pz.zone} ${pz.raw}/10 : ${nm.toLowerCase()} en pause aujourd'hui`); return B; }
@@ -1840,22 +1878,25 @@ function prescribe(id,o){ o=o||{}; const nm=nameOf(id), ad=isAdded(id), bw=S.me.
   if(PR.m==="tolerance"||F.t.f*PR.f<.75){ B.tol=true;
     B.top={sets:3,reps:5,load:ad?Math.min(0,round(massL(id,E*.55),st)):round(E*.55,st),rpe:6,note:ad?"Amplitude partielle. Continue seulement si la douleur reste à 3/10 ou moins":"Continue seulement si la douleur reste à 3/10 ou moins"};
     why.push(`${pz.zone} ${pz.raw}/10 : pas de top set ni de back-offs lourds, test léger à ~55 %`); if(T.ex) B.exOff=T.ex.n; return B; }
-  let rpe=wk.rpe; if(!adv) rpe=Math.min(rpe,8); rpe=Math.min(rpe+F.t.dR,F.t.rmax,PR.rmax); if(o.add) rpe-=1; rpe=Math.max(5.5,Math.round(rpe*2)/2);
-  let reps=T.top[cyc%2]; if(!adv) reps=Math.max(5,reps); if(o.add||PR.m==="variante") reps=Math.max(3,reps);
-  const fac=F.t.f*PR.f, top=round(massL(id,E*fac*pctRTS(reps,rpe)/100),st);
-  B.top={sets:1,reps,load:top,rpe};
+  const rp=(d,mx)=>{ let r=wk.rpe+STY[st0].dR; if(!adv) r=Math.min(r,8); r=Math.min(r+d,mx,PR.rmax); if(o.add) r-=1; return Math.max(5.5,Math.round(r*2)/2); };
+  const rpe=rp(F.t.dR,F.t.rmax), rpe0=rp(0,10);
+  let reps=SH.top; if(o.add||PR.m==="variante") reps=Math.max(3,reps);
+  /* Charge lue dans le tableau RPE. Fatigué ou épuisé : toujours au moins un palier sous la charge prévue, même sur les petites charges. */
+  const ld=(r,p,p0,k)=>{ const at=(q,f)=>round(massL(id,E*f*PR.f*(k||1)*pctRTS(r,q)/100),st), v=at(p,F.t.f); return F.lvl<=2&&(ad||v>20)?Math.min(v,at(p0,1)-st):v; };
+  const top=ld(reps,rpe,rpe0);
+  B.top={sets:1,reps,load:top,rpe}; if(F.lvl<=2){ const w=round(massL(id,E*PR.f*pctRTS(reps,rpe0)/100),st); if(w>top) B.top.was=w; }
   if(PR.m==="variante"){ B.variant=T.v; why.push(`${pz.zone} ${pz.raw}/10 : charge −17 %, pas de single, variante plus courte (${T.v})`); }
   else if(PR.m==="leger") why.push(`${pz.zone} ${pz.raw}/10 : charge −7,5 %, RPE 8 max, 1 back-off de moins`);
-  let bs=T.bo[0]; if(F.lvl===2) bs-=1; if(F.lvl===1||deload) bs=Math.min(bs,2); bs+=PR.bo||0; if(PR.boMax!=null) bs=Math.min(bs,PR.boMax);
-  if(o.add) bs=Math.min(bs,Math.ceil(T.bo[0]*.6)); bs=Math.max(1,bs);
-  const tt=ad?top+bw:top;
-  B.bo={sets:bs,reps:adv?T.bo[1]:Math.max(T.bo[1],reps),load:round(massL(id,tt*.9),st),rpe:Math.min(8,rpe+.5,PR.rmax)};
+  let bs=SH.bo[0]; if(F.lvl===2) bs-=1; if(F.lvl===1||deload) bs=Math.min(bs,2); bs+=PR.bo||0; if(PR.boMax!=null) bs=Math.min(bs,PR.boMax);
+  if(o.add) bs=Math.min(bs,Math.ceil(SH.bo[0]*.6)); bs=Math.max(1,bs);
+  const br=SH.bo[1], bp=Math.max(5.5,rpe-.5), bp0=Math.max(5.5,rpe0-.5);
+  B.bo={sets:bs,reps:br,load:Math.min(top,ld(br,bp,bp0)),rpe:bp,f:pctRTS(br,bp)/pctRTS(reps,rpe)};
   B.bonus=F.lvl>=4&&PR.m==="ok"&&!o.add;
   if(T.ex){ const ep=painRule(painOf(T.ex.z||zcOf(id)).v); let v=Math.min(F.t.vol,ep.vol,PR.vol); if(o.add) v*=o.overlap?.5:.75;
-    let s=Math.round(T.ex.s*v); if(deload) s=Math.min(s,T.ex.s-1);
-    if(s>0){ const er=Math.min(T.ex.rpe,rpe); B.ex={n:T.ex.n,sets:s,reps:T.ex.r,load:round(massL(id,E*fac*T.ex.f*pctRTS(T.ex.r,er)/100),st),rpe:er}; } else B.exOff=T.ex.n; }
+    let s=Math.round(SH.ex.s*v); if(deload) s=Math.min(s,Math.max(1,SH.ex.s-1));
+    if(s>0){ const er=Math.min(T.ex.rpe+SH.ex.dR,rpe), er0=Math.min(T.ex.rpe+SH.ex.dR,rpe0); B.ex={n:T.ex.n,sets:s,reps:SH.ex.r,load:ld(SH.ex.r,er,er0,T.ex.f),rpe:er}; } else B.exOff=T.ex.n; }
   if(o.add) why.push(`${nm} en plus : RPE −1, pas de single, back-offs réduits, volume −${o.overlap?50:25} %${o.overlap?" (mêmes muscles)":""}`);
-  return B; }
+  return fitMin(B); }
 function runPlan(o){ o=o||{}; const F=o.F||formNow(), pz=painOf(ZC.__run), PR=painRule(pz.v), why=[];
   const B={id:"__run",nm:"Course à pied",run:true,why,pz,PR,add:!!o.add,acc:[]};
   if(PR.m==="bloque"||PR.m==="tolerance"){ B.block=true; why.push(`${pz.zone} ${pz.raw}/10 : course déconseillée aujourd'hui (marche ou vélo si c'est sans douleur)`); return B; }
@@ -1865,26 +1906,28 @@ function runPlan(o){ o=o||{}; const F=o.F||formNow(), pz=painOf(ZC.__run), PR=pa
   const vd=bestVdot(TD,90); if(vd&&F.lvl>1){ const p=predT(vd,10)/10; B.pace=[p*1.18,p*1.3]; }
   return B; }
 /* Choix du jour : mouvement prévu (rotation), « à la place » ou « en plus » */
-const PK={pick:null,add:[],mode:"swap"};
+const PK={pick:null,add:[],mode:"swap",style:null};
 function planMoves(){ const cu=kind()==="custom"; return {ids:cu?cEx().map(x=>x.id):[...ROT,"deadlift"],run:cu?D.profile.run!==false:true}; }
 function mainId(){ const {ids,run}=planMoves(); if(PK.pick&&(ids.includes(PK.pick)||(PK.pick==="__run"&&run))) return PK.pick;
   if(kind()==="custom"){ const all=ids.slice().sort((a,b)=>(Q.last[a]||"").localeCompare(Q.last[b]||"")); return all.find(id=>painOf(zcOf(id)).v<6)||all[0]||(run?"__run":null); }
   return todayMove(); }
 function overlaps(a,b){ const A=musOf(a),Bm=musOf(b); return Object.keys(A).some(k=>A[k]>=1&&(Bm[k]||0)>=.5)||Object.keys(Bm).some(k=>Bm[k]>=1&&(A[k]||0)>=.5); }
-function planBlocks(){ const F=formNow(), cn=cycCounts(), m=mainId(); if(!m) return {F,list:[]};
-  const one=(id,add,ov)=>id==="__run"?runPlan({F,add}):prescribe(id,{F,cn,add,overlap:ov});
+function planBlocks(F0){ const F=F0||formNow(), cn=cycCounts(), m=mainId(); if(!m) return {F,list:[]};
+  const sty=PK.style||(m==="__run"?null:nextStyle(m));
+  const one=(id,add,ov)=>id==="__run"?runPlan({F,add}):prescribe(id,{F,cn,add,overlap:ov,style:sty});
   PK.add=PK.add.filter(x=>x!==m); const list=[one(m,false,false)];
   PK.add.forEach(id=>list.push(one(id,true,id!=="__run"&&m!=="__run"&&overlaps(m,id))));
   return {F,list}; }
+const F_TXT={2:"fatigué",1:"épuisé"};
 function blockHTML(B){ const rm=B.add?`<button class="tr" type="button" data-rmadd="${esc(B.id)}" aria-label="Retirer ${esc(B.nm)}">${ICON.trash}</button>`:"";
-  const meta=B.add?"En plus · version réduite":B.run?"Séance de course":B.block?"Pas aujourd'hui":B.tol?"Test de tolérance":`Cible RPE ${fmt1(B.top.rpe)} · ${B.lbl}`;
+  const meta=B.add?`En plus · version réduite${B.min?` · ≈ ${B.min-STY[B.style].warm} min`:""}`:B.run?"Séance de course":B.block?"Pas aujourd'hui":B.tol?"Test de tolérance":`${STY[B.style].n} · RPE ${fmt1(B.top.rpe)} · ≈ ${B.min} min`;
   const head=`<div class="plan-head"><div class="icon-tile ${B.run||B.ad?"it-blue":"it-lime"}">${B.run?ICON.run:ICON.muscu}</div><div style="flex:1;min-width:0"><div class="t">${esc(B.nm)}</div><div class="plan-meta">${esc(meta)}</div></div>${rm}</div>`;
   if(B.block) return head+`<div class="alert">${esc(B.why[0]||"")}. ${B.add?"Retire-le ou choisis":"Choisis"} un autre mouvement ci-dessous.${B.pz&&B.pz.raw>=8?" Si la douleur persiste, est apparue d'un coup ou s'accompagne de gonflement ou de fourmillements, consulte un médecin ou un kiné.":""}</div>`;
   if(B.run) return head+`<div class="plan-lines"><div class="pline"><span class="k">Séance</span><span class="v"><b>${esc(B.txt)}</b></span></div>${B.pace?`<div class="pline"><span class="k">Allure</span><span class="v num">${paceStr(B.pace[0],1)} à ${paceStr(B.pace[1],1)} /km</span></div>`:""}<div class="pline"><span class="k">Repère</span><span class="v">Tu dois pouvoir parler en courant.</span></div></div>`;
   const s=l=>showAny(B.id,l), L=[];
   if(!B.add) L.push(["Échauffement",esc(warmOf(B.id))]);
   L.push(B.tol?["Test",`<b class="num">${B.top.sets} × ${B.top.reps} × ${s(B.top.load)} kg</b> @${fmt1(B.top.rpe)}<br><span class="muted" style="font-size:13px">${esc(B.top.note)}</span>`]
-    :["Top set",`<b class="num">${B.top.reps} × ${s(B.top.load)} kg</b> @${fmt1(B.top.rpe)}${B.variant?`<br><span class="muted" style="font-size:13px">Variante : ${esc(B.variant)}</span>`:""}`]);
+    :["Top set",`<b class="num">${B.top.reps} × ${s(B.top.load)} kg</b> @${fmt1(B.top.rpe)}${B.top.was!=null?`<br><span style="font-size:13px;color:var(--warn)">au lieu de ${s(B.top.was)} kg (${F_TXT[formNow().lvl]})</span>`:""}${B.variant?`<br><span class="muted" style="font-size:13px">Variante : ${esc(B.variant)}</span>`:""}`]);
   if(B.bo) L.push(["Back-offs",`<b class="num">${B.bo.sets} × ${B.bo.reps} × ${s(B.bo.load)} kg</b> @${fmt1(B.bo.rpe)}${B.bonus?` <span class="lime" style="font-size:12.5px">+1 si le top set sort facile</span>`:""}`]);
   if(B.ex) L.push(["Volume",`<b class="num">${B.ex.sets} × ${B.ex.reps} ${esc(B.ex.n)}</b> · ${s(B.ex.load)} kg @${fmt1(B.ex.rpe)}`]);
   else if(B.exOff) L.push(["Volume",`<span class="muted"><s>${esc(B.exOff)}</s> · retiré aujourd'hui</span>`]);
@@ -1904,14 +1947,14 @@ function renderPlan(){ const R=planBlocks(), L=R.list, mv=planMoves(), why=[...C
   $("plan-sub").textContent=M.run?"Course":M.lbl?`Cycle ${M.cyc} · ${M.lbl}`:"";
   const taken=new Set(L.map(B=>B.id)), others=[...mv.ids,...(mv.run?["__run"]:[])].filter(id=>!taken.has(id));
   const chip=id=>{ const p=painOf(id==="__run"?ZC.__run:zcOf(id)), w=p.v>=6; return `<button class="chip sm" type="button" data-pick="${esc(id)}"${w?' style="opacity:.6"':""}>${id==="__run"?"Course à pied":esc(shortNm(id))}${w?" ⚠":""}</button>`; };
-  const can=L.some(B=>!B.block);
-  $("plan").innerHTML=formBlock(why)+L.map((B,i)=>`<div class="stack" style="gap:10px${i?";border-top:.5px solid var(--sep);padding-top:14px":""}">${blockHTML(B)}</div>`).join("")+
+  const can=L.some(B=>!B.block), sty=!M.run&&!M.block&&!M.tol?`<div><div class="label" style="margin-bottom:6px">Type de séance</div><div class="seg3" style="background:var(--surface2)">${STYLES.map(k=>`<button type="button" data-pstyle="${k}" aria-pressed="${M.style===k}">${STY[k].n}</button>`).join("")}</div></div>`:"";
+  $("plan").innerHTML=formBlock(why)+sty+L.map((B,i)=>`<div class="stack" style="gap:10px${i?";border-top:.5px solid var(--sep);padding-top:14px":""}">${blockHTML(B)}</div>`).join("")+
     (!M.run&&!M.block?`<div class="e1"><span>e1RM actuel<br><span style="font-size:12px">${esc(reasonOf(M.id))}</span></span><b class="num">${showAny(M.id,Math.round(curE1(M.id)*2)/2)} kg</b></div>`:"")+
     `<button class="btn-primary" type="button" id="plan-go"${can?"":" disabled"}>${L.every(B=>B.run||B.block)?"Noter ma course":"Commencer la séance"}</button>`+
     (others.length?`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span class="label">Envie d'autre chose ?</span><div class="seg" style="width:184px"><button type="button" data-pmode="swap" aria-pressed="${PK.mode==="swap"}">À la place</button><button type="button" data-pmode="add" aria-pressed="${PK.mode==="add"}">En plus</button></div></div>
       <div class="chips" style="flex-wrap:wrap">${others.map(chip).join("")}</div>
       <div class="note" style="padding:6px 2px 0">${PK.mode==="add"?"Le mouvement s'ajoute après celui du jour, en version réduite.":"Le mouvement remplace celui du jour, qui reste prioritaire la prochaine fois."}</div>
-      ${PK.pick||PK.add.length?`<button class="pill-btn" type="button" data-preset style="margin-top:8px;background:none;padding-left:2px">Revenir à la séance prévue</button>`:""}</div>`:""); }
+      ${PK.pick||PK.add.length||PK.style?`<button class="pill-btn" type="button" data-preset style="margin-top:8px;background:none;padding-left:2px">Revenir à la séance prévue</button>`:""}</div>`:""); }
 function coachFor(id){ return {mul:1,rpeD:0,setD:0,tempo:null,susp:painOf(zcOf(id)).v>=6,why:[],deload:false}; }
 function formBlock(why){ const C=COACH, F=formNow(); why=why||[]; const col=F.lvl===1?"#FF6961":F.lvl===2?"var(--warn)":"var(--accent)", np=Object.keys(C.pain).length;
   return `<div class="form">
@@ -1933,13 +1976,13 @@ function painPicker(){ const active=Object.entries(COACH.pain);
     <div class="note" style="padding:0;color:var(--warn)">Arrête et consulte si : douleur vive et soudaine, claquement, gonflement, fourmillements, douleur qui irradie ou qui réveille la nuit.</div>
     <button class="pill-btn" type="button" id="pn-save" ${PN.zone?"":"disabled"}>Enregistrer</button></div>`; }
 function nextBlock(){ try{ const B=planBlocks().list[0]; if(!B||B.block) return "";
-  const txt=B.run?esc(B.txt):`${esc(B.nm)} · ${B.tol?"test léger":`top set ${B.top.reps} × ${showAny(B.id,B.top.load)} kg @${fmt1(B.top.rpe)}`}`;
+  const txt=B.run?esc(B.txt):`${esc(B.nm)} · ${B.tol?"test léger":`${STY[B.style].n.toLowerCase()} · top set ${B.top.reps} × ${showAny(B.id,B.top.load)} kg @${fmt1(B.top.rpe)}`}`;
   return `<div class="next"><span class="eyebrow">Prochaine séance</span><div style="font-size:15px;font-weight:600">${txt}</div></div>`; }catch(e){ return ""; } }
 /* Pendant la séance : le top set réel règle les back-offs */
 function autoAdj(i){ const r=CUR.rows[i]; if(!r||!r.top||r.adj||!(r.reps>=1)||r.rpe==null||r.target==null) return; r.adj=1;
   const id=r.exId, st=stepOf(id), tot=isAdded(id)?S.me.bw+r.load:r.load, d=r.rpe-r.target, nm=nameOf(id);
   const bos=CUR.rows.filter(x=>x.exId===id&&x.bo&&!x.done); if(!bos.length) return;
-  const f=d<=-1?.925:.9; bos.forEach(x=>{ if(!x.edited){ x.load=round(massL(id,tot*f),st); x.tl=x.load; } });
+  const f=(bos[0].bf||.9)+(d<=-1?.025:0); bos.forEach(x=>{ if(!x.edited){ x.load=round(massL(id,tot*f),st); x.tl=x.load; delete x.b0; } });
   const msg=[`${nm} : back-offs recalculés sur ton top set réel (${showAny(id,bos[0].load)} kg)`];
   if(d>=1){ const cut=d>=1.5?Math.max(1,bos.length-2):1, drop=new Set(bos.slice(-cut)); if(drop.size>=bos.length) drop.delete(bos[0]);
     if(drop.size){ CUR.rows=CUR.rows.filter(x=>!drop.has(x)); msg.push(`Top set plus dur que prévu (RPE ${fmt1(r.rpe)} pour ${fmt1(r.target)}) : ${drop.size} back-off${drop.size>1?"s":""} en moins`); } }
@@ -1954,11 +1997,11 @@ function saveSession(){ const done=CUR.rows.filter(r=>r.done); if(!done.length){
     const main=rs.filter(r=>!r.extra).map(r=>[r.reps,r.load,r.rpe]), ex=rs.filter(r=>r.extra), items=[];
     if(main.length) items.push({ex:id,sets:main}); if(ex.length) items.push({ex:id,var:ex[0].exn,sets:ex.map(r=>[r.reps,r.load,r.rpe])});
     names.push(nameOf(id));
-    if(kind()!=="custom"&&MOVES[id]) D.log.push({id:uid(),t:t++,date,kind:"plan",m:id,title:MOVES[id].name,target:tgt.target,topReps:top?top.reps:null,topRpe:top?top.rpe:null,feel:CUR.feel,form,peff:pe,note:CUR.note,main,items,...pain});
-    else rest.push({id,target:tgt.target,topRpe:top?top.rpe:null,sets:main,peff:pe,items}); });
+    if(kind()!=="custom"&&MOVES[id]) D.log.push({id:uid(),t:t++,date,kind:"plan",m:id,title:MOVES[id].name,target:tgt.target,topReps:top?top.reps:null,topRpe:top?top.rpe:null,feel:CUR.feel,form,peff:pe,note:CUR.note,style:tgt.style,main,items,...pain});
+    else rest.push({id,style:tgt.style,target:tgt.target,topRpe:top?top.rpe:null,sets:main,peff:pe,items}); });
   if(rest.length) D.log.push({id:uid(),t:t++,date,kind:"plan2",title:rest.map(x=>nameOf(x.id)).join(" + "),feel:CUR.feel,form,note:CUR.note,...pain,
-    ex:rest.map(x=>({id:x.id,target:x.target,topRpe:x.topRpe,sets:x.sets,peff:x.peff})),items:rest.flatMap(x=>x.items)});
-  const goRun=CUR.run; PK.pick=null; PK.add=[]; P.pick=null; persist(); rebuild(); sheet(null); renderAll(); showTab("journal");
+    ex:rest.map(x=>({id:x.id,style:x.style,target:x.target,topRpe:x.topRpe,sets:x.sets,peff:x.peff})),items:rest.flatMap(x=>x.items)});
+  const goRun=CUR.run; PK.pick=null; PK.add=[]; PK.style=null; P.pick=null; persist(); rebuild(); sheet(null); renderAll(); showTab("journal");
   toast(`${names.join(" + ")} enregistré · ${done.length} série${done.length>1?"s":""}`); success();
   if(goRun) setTimeout(()=>{ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null); },800); }
 /* ===== Récap du jour : héros + escalier ===== */
