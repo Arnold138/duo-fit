@@ -133,3 +133,12 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Résumé** en 3 lignes : vitesse et perte, régularité et trajectoire, comparaison à charge égale.
 - **Onglet Vélocité** (avec « + ») : par exercice, vitesse par charge, blocage habituel (dès 5 reps), RPE personnel (dès 5 séries notées).
 - **La vidéo n'est ni envoyée ni enregistrée** : lecture locale (blob), libérée à la fermeture. Seuls les chiffres vont dans la série, en 5e position : `[reps, charge, rpe, repos, {t:2,fps,q,cal,cm,r:[…]}]`, environ 80 octets par rep (`VBT.pack` / `VBT.unpack`).
+
+## v1.15 — Verdict en phrases simples
+- Après chaque vidéo, un titre et deux ou trois phrases : exécution, point à corriger (amplitude, trajectoire ou blocage), force du jour (`vbSay`).
+- Une mesure douteuse (échelle impossible, mauvais nombre de reps, ralenti, point caché) donne « Mesure à refaire » et l'action à faire, jamais un avis sur la technique.
+- Pose des points présentée en deux étapes.
+- Max du jour estimé (fourchette) à partir de la vitesse (bench et squat) et du RPE noté : `vbMax`.
+- « + » : on choisit l'exercice et la charge, plus de série à désigner. À la fin, « Ajouter à la journée » crée la série (ou complète la même série déjà notée, sans doublon). RPE et date facultatifs.
+- Puissance moyenne, max du jour, % du max, montée, décalage. Formules vitesse → % du max : bench, squat, soulevé de terre, tractions ; formule personnelle dès 5 séries filmées avec RPE pour tous les mouvements (dips, muscle-up).
+- « Corriger les points bleus » recalcule sans refaire le suivi. Nouvel exercice : muscle-up lesté.
