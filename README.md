@@ -142,3 +142,13 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - « + » : on choisit l'exercice et la charge, plus de série à désigner. À la fin, « Ajouter à la journée » crée la série (ou complète la même série déjà notée, sans doublon). RPE et date facultatifs.
 - Puissance moyenne, max du jour, % du max, montée, décalage. Formules vitesse → % du max : bench, squat, soulevé de terre, tractions ; formule personnelle dès 5 séries filmées avec RPE pour tous les mouvements (dips, muscle-up).
 - « Corriger les points bleus » recalcule sans refaire le suivi. Nouvel exercice : muscle-up lesté.
+
+## v1.16 — Tableau RPE corrigé, fatigue et types de séance
+- **Tableau RPE** : une répétition compte maintenant pour un RPE entier (3 rép. @7 = 83,7 %, et non 86,3 %). Vérifié case par case de 1 à 12 rép. et de RPE 10 à 6. Les 1RM estimés sont recalculés à l'affichage, les séances enregistrées ne changent pas.
+- **Back-offs** : charge lue dans le tableau (RPE du top set − 0,5) au lieu d'un −10 % fixe.
+- **Fatigue** : « Fatigué » baisse la charge (≈ −6 à −7 %) en plus du RPE, « Épuisé » ≈ −11 %. Toujours au moins un palier de moins. Marche aussi en touchant le ressenti pendant la séance, pour les séries pas encore faites.
+- **Types de séance** : force, hypertrophie, mixte. Le type suit la dernière séance faite sur le mouvement (Journal ou Programme) et n'est jamais le même deux séances de suite ; on peut le changer. Durée estimée affichée, 45 min au plus.
+- Champ optionnel ajouté : `style` sur une séance du Programme.
+- **Suivi réel, pour tous les profils** : le 1RM du Programme est la moyenne des 3 dernières séances notées (Journal ou Programme) ; la base du profil ne sert qu'avant la première séance. Les variantes proches comptent avec leur coefficient. Une série sans RPE ne fait jamais baisser le 1RM (`calib`). La rotation propose le mouvement fait il y a le plus longtemps.
+- **Vidéo enregistrée automatiquement** dès la fin de l'analyse (`vbPut`). Charge, RPE, jour et échelle corrigés ensuite mettent à jour la même série. « Ne pas garder » l'enlève. Une mesure douteuse est gardée mais marquée « à vérifier » et exclue des comparaisons.
+- Champs optionnels ajoutés dans s[4] : `id`, `o`, `p`, `k`.
