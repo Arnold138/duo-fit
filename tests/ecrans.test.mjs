@@ -98,3 +98,22 @@ test('hors ligne : les fichiers mis en cache existent et la version de Supabase 
   const icons = JSON.parse(readFileSync(new URL('manifest.webmanifest', ROOT), 'utf8')).icons;
   for (const i of icons) assert.ok(existsSync(new URL(i.src, ROOT)), `${i.src} manque`);
 });
+
+test('barre d’onglets : cachée quand la page bouge, de retour à l’arrêt, rangée sans contact', async t => {
+  const app = openApp({ state: state(LOG) }); t.after(app.close);
+  const w = app.window, bar = w.document.querySelector('.tabbar'), page = app.$('s-journal');
+  const hid = () => bar.classList.contains('hid'), wait = ms => new Promise(r => setTimeout(r, ms));
+  const move = y => { page.scrollTop = y; page.dispatchEvent(new w.Event('scroll')); };
+  app.run('(BAR.rest=40, BAR.idle=250, 0)');
+  assert.equal(hid(), false);
+  move(0); move(80);
+  assert.equal(hid(), true);
+  await wait(120);
+  assert.equal(hid(), false);
+  await wait(350);
+  assert.equal(hid(), true);
+  w.dispatchEvent(new w.Event('touchend'));
+  await wait(120);
+  assert.equal(hid(), false);
+  assert.deepEqual(app.errors, []);
+});

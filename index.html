@@ -201,8 +201,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 @media (max-width:520px){
   .stage{position:fixed;inset:0;height:auto}
   .device{position:absolute;inset:0;width:auto;height:auto}
-  .device .tabbar{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+  .device .tabbar{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 20px))}
+  html.short .device .tabbar{bottom:4px}
   .device .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+}
+
+/* v1.17 : bug iOS (WebKit 301108). Ouverte depuis l'écran d'accueil, l'app reçoit une fenêtre trop courte, de la hauteur de la barre de l'heure.
+   iOS lui rend tout l'écran seulement si la page elle-même (html) est aussi haute que l'écran : agir sur .stage ou .device ne sert à rien. */
+@media (display-mode:standalone) and (max-width:520px),(display-mode:fullscreen) and (max-width:520px){
+  html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
+  html,body{overflow:visible;overscroll-behavior:none}
+  .screen,.sheet-body{overscroll-behavior:contain}
 }
 
 /* v1.10 : calendrier du mois */
@@ -541,9 +550,11 @@ button.avatar{cursor:pointer}
 .tabbar{position:absolute;left:16px;right:16px;bottom:24px;height:64px;border-radius:32px;background:rgba(44,44,46,.7);
   -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:.5px solid rgba(255,255,255,.12);
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:30}
-@media (max-width:520px){ .tabbar{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 14px))} }
-.tabbar{transition:transform .38s cubic-bezier(.2,.85,.25,1),opacity .25s}
-.tabbar.hid{transform:translateY(calc(100% + 44px));opacity:0;pointer-events:none}
+.device .tabbar{height:60px;border-radius:30px;padding:0 6px;background:rgba(28,28,30,.93);border-color:rgba(255,255,255,.09);box-shadow:0 10px 32px rgba(0,0,0,.5)}
+.tabbar{transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .3s ease-out;will-change:transform}
+.tabbar.hid{transform:translateY(calc(100% + 44px));opacity:0;pointer-events:none;transition:transform .34s cubic-bezier(.4,0,.7,.2),opacity .3s ease-in}
+.tabbar .tab{border-radius:24px;transition:color .2s,background .25s}
+.tabbar .tab[aria-current="page"]{background:rgba(198,255,61,.12)}
 @media (prefers-reduced-motion:reduce){.tabbar{transition:opacity .2s}.tabbar.hid{transform:none}}
 .tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--fg2);cursor:pointer;min-height:48px;justify-content:center}
 .tab[aria-current="page"]{color:var(--accent)}
@@ -2155,7 +2166,7 @@ function renderAll(){ try{ renderVelo(); }catch(e){} renderPlan(); renderToday()
 
 /* ===== Navigation ===== */
 const TABS=["journal","stats","prog","velo","duo","profil"];
-function showTab(t){ if(!TABS.includes(t)) t="journal"; document.querySelector(".tabbar")?.classList.remove("hid");
+function showTab(t){ if(!TABS.includes(t)) t="journal"; if(typeof BAR!=="undefined"&&BAR.show) BAR.show();
   TABS.forEach(x=>$("s-"+x).hidden=x!==t);
   document.querySelectorAll(".tab[data-tab]").forEach(b=>{ if(b.dataset.tab===t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   $("s-"+t).scrollTop=0; if(t==="journal") requestAnimationFrame(()=>centerSel(false)); if(t==="duo") loadDuo(); if(t==="stats") requestAnimationFrame(()=>{ try{ bmPop(); }catch(e){} }); }
@@ -2214,6 +2225,9 @@ addEventListener("resize",fit); addEventListener("orientationchange",()=>setTime
    barre d'onglets trop haute + bande noire. On force iOS à remesurer la fenêtre en masquant/réaffichant l'app d'un coup. */
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const IS_APP=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+/* Secours : si iOS garde quand même une fenêtre trop courte, la barre se colle au bas de ce qu'il laisse dessiner */
+function shortVH(){ const tall=Math.max(screen.height,screen.width), kb=isField(document.activeElement); if(kb) return; const h=document.documentElement, ko=IS_APP&&innerHeight>innerWidth&&innerWidth<=520&&tall-innerHeight>20; if(ko) h.style.minHeight=tall+"px"; else if(innerHeight<innerWidth) h.style.minHeight=""; h.classList.toggle("short",ko); }
+addEventListener("resize",()=>shortVH()); [900,2500].forEach(t=>setTimeout(()=>shortVH(),t));
 let VH_MAX=IS_APP?Math.max(innerHeight,screen.height):innerHeight;
 addEventListener("resize",()=>{ if(innerHeight>=innerWidth&&innerHeight>VH_MAX) VH_MAX=innerHeight; });
 function healVH(force){ if(!IS_APP||innerHeight<innerWidth||(!force&&innerHeight>=VH_MAX-4)) return; try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; }catch(e){}
@@ -2225,11 +2239,19 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 addEventListener("pageshow",()=>setTimeout(()=>healVH(true),300));
 if(window.visualViewport){ let vvMax=visualViewport.height; visualViewport.addEventListener("resize",()=>{ const h=visualViewport.height; if(h>vvMax-2){ if(!isField(document.activeElement)) setTimeout(()=>healVH(true),120); } vvMax=Math.max(vvMax,h); }); }
 setTimeout(()=>healVH(false),600);
-/* Barre d'onglets : se cache quand on descend dans la page, revient dès qu'on remonte (et en haut / en bas de page) */
-(function(){ const tb=document.querySelector(".tabbar"), last=new WeakMap(); if(!tb) return;
-  document.addEventListener("scroll",e=>{ const el=e.target; if(!el||!el.classList||!el.classList.contains("screen")) return;
-    const y=el.scrollTop, dy=y-(last.has(el)?last.get(el):y), max=el.scrollHeight-el.clientHeight; last.set(el,y);
-    if(y<30||y>=max-6) tb.classList.remove("hid"); else if(dy>5) tb.classList.add("hid"); else if(dy<-5) tb.classList.remove("hid"); },{capture:true,passive:true}); })();
+/* Barre d'onglets, façon barre des tâches Windows masquée automatiquement : elle glisse dehors dès que la page bouge,
+   revient quand on s'arrête, et se range après quelques secondes sans contact. Toucher l'écran n'importe où la rappelle. */
+const BAR={rest:350,idle:4000};
+(function(){ const tb=document.querySelector(".tabbar"), last=new WeakMap(); if(!tb) return; let t=0, down=false;
+  const hide=()=>tb.classList.add("hid"), show=()=>{ tb.classList.remove("hid"); clearTimeout(t); t=setTimeout(()=>{ if(!down&&!tb.contains(document.activeElement?.matches(":focus-visible")?document.activeElement:null)) hide(); },BAR.idle); };
+  const settle=ms=>{ clearTimeout(t); t=setTimeout(()=>{ if(!down) show(); },ms); };
+  BAR.show=show;
+  document.addEventListener("scroll",e=>{ const el=e.target; if(!el||!el.classList||!el.classList.contains("screen")||el.hidden) return;
+    const y=el.scrollTop, dy=Math.abs(y-(last.has(el)?last.get(el):y)); if(dy>3) hide(); if(dy>3||!last.has(el)) last.set(el,y); settle(BAR.rest); },{capture:true,passive:true});
+  addEventListener("touchstart",()=>{ down=true; },{capture:true,passive:true});
+  ["touchend","touchcancel"].forEach(k=>addEventListener(k,e=>{ down=!!(e.touches&&e.touches.length); if(!down) settle(tb.classList.contains("hid")?BAR.rest:0); },{capture:true,passive:true}));
+  addEventListener("pointermove",e=>{ if(e.pointerType==="mouse") show(); },{passive:true});
+  tb.addEventListener("focusin",show); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) show(); }); show(); })();
 /* ===== Synchro : écran ===== */
 function renderSync(){ const c=$("sync-card"); if(!c) return; try{ renderNotif(); if(SYNC.status!=="off"&&!NT.loaded) ntLoad(); }catch(e){}
   const lab={off:"Hors ligne",syncing:"Synchro…",ok:"Synchronisé",error:"Erreur"}[SYNC.status];

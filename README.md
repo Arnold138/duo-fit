@@ -152,3 +152,7 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Suivi réel, pour tous les profils** : le 1RM du Programme est la moyenne des 3 dernières séances notées (Journal ou Programme) ; la base du profil ne sert qu'avant la première séance. Les variantes proches comptent avec leur coefficient. Une série sans RPE ne fait jamais baisser le 1RM (`calib`). La rotation propose le mouvement fait il y a le plus longtemps.
 - **Vidéo enregistrée automatiquement** dès la fin de l'analyse (`vbPut`). Charge, RPE, jour et échelle corrigés ensuite mettent à jour la même série. « Ne pas garder » l'enlève. Une mesure douteuse est gardée mais marquée « à vérifier » et exclue des comparaisons.
 - Champs optionnels ajoutés dans s[4] : `id`, `o`, `p`, `k`.
+
+## v1.17 — Barre d'onglets tout en bas, masquée automatiquement
+- **Bug iOS 26 (WebKit 301108)** : ouverte depuis l'écran d'accueil, l'app recevait une fenêtre trop courte de la hauteur de la barre de l'heure. La page (`html`) demande maintenant toute la hauteur de l'écran, ce qui fait grandir la fenêtre. Secours `html.short` si iOS ne suit pas.
+- **Barre** : plus basse (juste au-dessus du trait d'accueil), plus fine, onglet actif sur fond vert léger. Elle disparaît dès que la page bouge, revient à l'arrêt, et se range après 4 s sans contact ; toucher l'écran la rappelle (`BAR`).
