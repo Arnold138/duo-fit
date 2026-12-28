@@ -157,7 +157,7 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Bug iOS 26 (WebKit 301108)** : ouverte depuis l'écran d'accueil, l'app recevait une fenêtre trop courte de la hauteur de la barre de l'heure. La page (`html`) demande maintenant toute la hauteur de l'écran, ce qui fait grandir la fenêtre. Secours `html.short` si iOS ne suit pas.
 - **Barre** : plus basse (juste au-dessus du trait d'accueil), plus fine, onglet actif sur fond vert léger. Elle disparaît dès que la page bouge, revient à l'arrêt, et se range après 4 s sans contact ; toucher l'écran la rappelle (`BAR`).
 
-## v1.19 — Vélocité : le compteur
+## v1.20 — Vélocité : le compteur
 - **Un seul exercice à l'écran**, celui de la dernière série filmée : compteur de vitesse, une touche par répétition, une phrase, trois chiffres. Toucher le nom de l'exercice pour en changer.
 - **Repères RPE 7, 8 et 9 sur le cadran** (`veMarks`) : réglés sur ses séries filmées dès 5 séries notées, sinon formule générale du mouvement. Sans formule (dips par exemple), cadran neutre.
 - **« Tous les chiffres »** (`sh-velo`) garde le reste : verdict complet, vitesse par charge, blocage habituel, RPE par la vitesse, tracé et détail par rep.
