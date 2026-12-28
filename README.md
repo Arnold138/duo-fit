@@ -173,3 +173,9 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Un seul exercice à l'écran**, celui de la dernière série filmée : compteur de vitesse, une touche par répétition, une phrase, trois chiffres. Toucher le nom de l'exercice pour en changer.
 - **Repères RPE 7, 8 et 9 sur le cadran** (`veMarks`) : réglés sur ses séries filmées dès 5 séries notées, sinon formule générale du mouvement. Sans formule (dips par exemple), cadran neutre.
 - **« Tous les chiffres »** (`sh-velo`) garde le reste : verdict complet, vitesse par charge, blocage habituel, RPE par la vitesse, tracé et détail par rep.
+
+## v1.21 — Programme : le corps qui s'allume
+- **Écran** : le corps (homme ou femme selon le profil) avec les muscles du jour allumés, le mouvement, le top set, et les autres mouvements à toucher en bas. Toucher le corps le retourne (face / dos).
+- **Curseur « Ma forme »** : on glisse d'« Épuisé » à « Au top », le top set et le corps changent en direct, et une phrase dit ce qui change (kilos et séries en moins).
+- **Rangé, rien de supprimé** : les trois points ouvrent « Toute la séance » (échauffement, back-offs, volume, accessoires, e1RM), « Changer la séance » (type, à la place, en plus) et « Forme et douleurs » (douleurs, explications). Un point orange signale une douleur en cours.
+- Les calculs de séance n'ont pas changé.
