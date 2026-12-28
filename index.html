@@ -2064,7 +2064,7 @@ function reasonOf(id){ const ar=kind()!=="custom"&&MOVES[id], c=ar?P.cal[id]:(Q.
 const lcf=t=>t.charAt(0).toLowerCase()+t.slice(1);
 /* Programme : l'écran montre le corps, le mouvement et le top set. Tout le reste est dans la feuille « sh-prog ». */
 const PG={v:"menu",from:false,side:null,key:""};
-const CHEV=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+const PGCHEV=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
 const pgMus=id=>id==="__run"?{Mollets:1,Quadriceps:.5}:musOf(id)||{};
 function pgBody(L){ const W={}; L.filter(B=>!B.block).forEach(B=>Object.entries(pgMus(B.id)).forEach(([m,v])=>{ if(m in MW) W[m]=Math.max(W[m]||0,v); }));
   const main=pgMus(L[0].id), w=k=>Object.entries(main).reduce((a,[m,v])=>a+(v>=1&&!!BM_BACK[m]===k?v:0),0), back=PG.side!=null?PG.side:w(true)>w(false);
@@ -2116,7 +2116,7 @@ function pgMove(id){ PK.pick=null; PK.style=null; PK.add=PK.add.filter(x=>x!==id
 function openProg(v,from){ PG.v=v; PG.from=!!from; renderProg(); if(openSheet!=="sh-prog") sheet("sh-prog"); $("pg-body").scrollTop=0; }
 function renderProg(R){ R=R||planBlocks(); const L=R.list, M=L[0], v=PG.v, why=[...COACH.why,...R.F.why]; L.forEach(B=>B.why.forEach(w=>{ if(!why.includes(w)) why.push(w); }));
   $("pg-ttl").textContent={menu:"Programme",all:"Toute la séance",chg:"Changer la séance",form:"Forme et douleurs"}[v]; $("pg-back").style.visibility=PG.from?"visible":"hidden";
-  if(v==="menu"){ $("pg-body").innerHTML=[["all","Toute la séance"],["chg","Changer de type ou de mouvement"],["form","Mes douleurs et le pourquoi"]].map(([k,t])=>`<button type="button" class="pg-row" data-pgo="${k}">${t}${CHEV}</button>`).join(""); return; }
+  if(v==="menu"){ $("pg-body").innerHTML=[["all","Toute la séance"],["chg","Changer de type ou de mouvement"],["form","Mes douleurs et le pourquoi"]].map(([k,t])=>`<button type="button" class="pg-row" data-pgo="${k}">${t}${PGCHEV}</button>`).join(""); return; }
   if(v==="form"){ $("pg-body").innerHTML=formBlock(why); return; }
   if(!M){ $("pg-body").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
   if(v==="all"){ $("pg-body").innerHTML=(M.lbl?`<div class="label">Cycle ${M.cyc} · ${esc(M.lbl)}</div>`:"")+L.map((B,i)=>`<div class="stack" style="gap:10px${i?";border-top:.5px solid var(--sep);padding-top:14px":""}">${blockHTML(B)}</div>`).join("")+
