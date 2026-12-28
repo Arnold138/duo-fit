@@ -168,3 +168,8 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Rangé, pas supprimé** : totaux, série, jokers et niveaux sont dans la fiche de chacun (toucher son nom) ; synchro et déliaison dans « ⋯ ».
 - **Une seule notification par séance** : `duofit-push` l'envoie 30 min après la dernière série notée, avec les trophées. L'app n'envoie plus rien elle-même au début d'une séance ni à chaque trophée. Colonne ajoutée : `duofit_push.last_partner`.
 - Sans binôme relié, l'écran ne change pas, sauf les trophées, qui rejoignent la carte du jour.
+
+## v1.20 — Vélocité : le compteur
+- **Un seul exercice à l'écran**, celui de la dernière série filmée : compteur de vitesse, une touche par répétition, une phrase, trois chiffres. Toucher le nom de l'exercice pour en changer.
+- **Repères RPE 7, 8 et 9 sur le cadran** (`veMarks`) : réglés sur ses séries filmées dès 5 séries notées, sinon formule générale du mouvement. Sans formule (dips par exemple), cadran neutre.
+- **« Tous les chiffres »** (`sh-velo`) garde le reste : verdict complet, vitesse par charge, blocage habituel, RPE par la vitesse, tracé et détail par rep.
