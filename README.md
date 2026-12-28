@@ -156,3 +156,8 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 ## v1.17 — Barre d'onglets tout en bas, masquée automatiquement
 - **Bug iOS 26 (WebKit 301108)** : ouverte depuis l'écran d'accueil, l'app recevait une fenêtre trop courte de la hauteur de la barre de l'heure. La page (`html`) demande maintenant toute la hauteur de l'écran, ce qui fait grandir la fenêtre. Secours `html.short` si iOS ne suit pas.
 - **Barre** : plus basse (juste au-dessus du trait d'accueil), plus fine, onglet actif sur fond vert léger. Elle disparaît dès que la page bouge, revient à l'arrêt, et se range après 4 s sans contact ; toucher l'écran la rappelle (`BAR`).
+
+## v1.21 — Programme : le corps qui s'allume
+- **Écran** : le corps (homme ou femme selon le profil) avec les muscles du jour allumés, le mouvement, le top set, et les autres mouvements à toucher en bas. Toucher le corps le retourne (face / dos).
+- **Rangé, rien de supprimé** : la pastille de forme ouvre « Ma forme » (ressenti, douleurs, explications) ; les trois points ouvrent « Toute la séance » (échauffement, back-offs, volume, accessoires, e1RM), « Changer la séance » (type, à la place, en plus) et « Ma forme ».
+- Les calculs de séance n'ont pas changé.

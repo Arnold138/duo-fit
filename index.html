@@ -634,6 +634,28 @@ button.avatar{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Séance du jour */
 .plan{display:flex;flex-direction:column;gap:12px}
+/* Programme : le corps qui s'allume */
+.pg-top{align-items:center;gap:10px}.pg-btns{display:flex;gap:8px;flex:none}
+.pg-feel,.pg-more{height:44px;border:0;border-radius:22px;background:var(--surface);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;font:600 15px/1 var(--font)}
+.pg-feel{padding:0 15px;gap:8px}.pg-feel i{width:10px;height:10px;border-radius:5px}.pg-more{width:44px}
+@media (max-width:389px){.pg-top .ltitle{font-size:29px}.pg-feel{padding:0 12px}}
+.pg{display:flex;flex-direction:column;gap:18px}
+.pg-hero{position:relative;display:flex;min-height:clamp(270px,calc(100dvh - 366px),500px)}
+.pg-l{position:relative;z-index:1;width:54%;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:4px 0 4px 4px;pointer-events:none}
+.pg-l h2{margin:0;font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.04;overflow-wrap:break-word;hyphens:auto}
+.pg-s{font-size:15px;color:var(--fg2);margin-top:7px;line-height:1.35}
+.pg-m{display:flex;flex-direction:column;gap:9px;font-size:16px;font-weight:600}.pg-m span{display:flex;align-items:center;gap:9px}.pg-m i{width:10px;height:10px;border-radius:5px;background:var(--accent)}
+.pg-w{font-size:42px;font-weight:800;letter-spacing:-1.8px;line-height:1.08;white-space:nowrap}.pg-w small{font-size:19px;letter-spacing:0;font-weight:700}
+.pg-w.tx{font-size:21px;letter-spacing:-.4px;line-height:1.25;white-space:normal}
+.pg-r{font-size:16px;font-weight:600;margin-top:3px}.pg-n{font-size:13px;line-height:1.35;color:var(--warn);margin-top:5px}
+.pg-b{position:absolute;right:-6px;top:0;bottom:0;width:58%;border:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:flex-end}
+.pg-b svg{height:100%;width:100%}
+@keyframes pgOn{from{fill:#2C2C2E;fill-opacity:1}}
+.pg-b.go .on{animation:pgOn .7s ease-out both}
+@media (prefers-reduced-motion:reduce){.pg-b.go .on{animation:none}}
+.pg-c{position:relative;margin:0 -16px;padding:0 16px 2px}.pg-c .chip{min-height:44px;border-radius:22px;padding:0 15px;font-size:15px;background:var(--surface)}
+.pg-c .chip[aria-pressed="true"]{background:#fff;color:#000}
+.pg-row{min-height:58px;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--fg);font:600 17px/1.3 var(--font);display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 4px;cursor:pointer}
 .plan-head{display:flex;align-items:center;gap:12px}
 .plan-head .t{font-size:22px;font-weight:800;letter-spacing:-.4px}
 .plan-meta{font-size:13px;color:var(--fg2);margin-top:2px}
@@ -825,12 +847,11 @@ button.avatar{cursor:pointer}
 
     <!-- PROGRAMME : séance proposée par le coach -->
     <section class="screen" id="s-prog" aria-label="Programme" hidden>
-      <div class="largehead"><div><div class="eyebrow">Si tu en veux une</div><h1 class="ltitle">Programme</h1></div></div>
+      <div class="largehead pg-top"><div><div class="eyebrow" id="plan-sub"></div><h1 class="ltitle">Programme</h1></div>
+        <div class="pg-btns"><button type="button" class="pg-feel" id="pg-feel" data-pgo="form"></button><button type="button" class="pg-more" data-pgo="menu" aria-label="Plus d'options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div></div>
       <div class="stack">
-        <div class="section-h"><h2>Séance du jour</h2><span id="plan-sub"></span></div>
         <div class="stack" id="recap" hidden></div>
-        <div class="card plan" id="plan"></div>
-        <p class="note">Rien d'obligatoire : le Journal suffit pour noter ce que tu fais. Les séries validées ici s'ajoutent au Journal.</p>
+        <div class="pg" id="plan"></div>
       </div>
     </section>
 
@@ -1095,6 +1116,13 @@ button.avatar{cursor:pointer}
       <div class="grabber"></div>
       <div class="sheet-nav"><button type="button" data-close>Annuler</button><span class="ttl">Mon profil</span><span style="width:60px"></span></div>
       <div class="sheet-body" id="su-body"></div>
+    </div>
+
+    <!-- Sheet : options du Programme (toute la séance, changer, forme et douleurs) -->
+    <div class="sheet" id="sh-prog" role="dialog" aria-label="Programme" aria-modal="true">
+      <div class="grabber"></div>
+      <div class="sheet-nav"><button type="button" id="pg-back" style="min-width:64px;text-align:left">Retour</button><span class="ttl" id="pg-ttl">Programme</span><button type="button" data-close style="min-width:64px;text-align:right;font-weight:700">OK</button></div>
+      <div class="sheet-body plan" id="pg-body"></div>
     </div>
 
     <!-- Sheet : séance du jour -->
@@ -1417,13 +1445,15 @@ function renderPlanOld(){ if(kind()==="custom"){ renderPlanCustom(); return; }
     <button class="btn-primary" type="button" id="plan-go">Commencer la séance</button>
     <div><div class="label" style="margin-bottom:8px">Envie d'autre chose aujourd'hui ?</div><div class="chips">${others}</div></div>`;
 }
-$("plan").addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
+[$("plan"),$("pg-body")].forEach(el=>el.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
+  if(b.dataset.pgm){ pgMove(b.dataset.pgm); tap(); renderPlan(); return; }
+  if(b.dataset.pgside!=null){ PG.side=b.dataset.pgside==="1"; tap(); renderPlan(); return; }
   if(b.dataset.pmode){ PK.mode=b.dataset.pmode; tap(); renderPlan(); return; }
   if(b.dataset.pstyle){ PK.style=b.dataset.pstyle; tap(); renderPlan(); return; }
-  if(b.dataset.pick){ const id=b.dataset.pick; if(PK.mode==="add"){ if(!PK.add.includes(id)&&PK.add.length<3) PK.add.push(id); } else { PK.pick=id; PK.style=null; PK.add=PK.add.filter(x=>x!==id); } tap(); renderPlan(); return; }
+  if(b.dataset.pick){ const id=b.dataset.pick; if(PK.mode==="add"){ if(!PK.add.includes(id)&&PK.add.length<3) PK.add.push(id); } else { pgMove(id); } tap(); renderPlan(); return; }
   if(b.dataset.rmadd){ PK.add=PK.add.filter(x=>x!==b.dataset.rmadd); tap(); renderPlan(); return; }
-  if(b.hasAttribute("data-preset")){ PK.pick=null; PK.add=[]; PK.style=null; tap(); renderPlan(); return; }
-  if(b.id==="plan-go"){ tap(); openPlanSheet(); } });
+  if(b.hasAttribute("data-preset")){ PG.side=null; PK.pick=null; PK.add=[]; PK.style=null; tap(); renderPlan(); return; }
+  if(b.id==="plan-go"){ tap(); openPlanSheet(); } }));
 
 let CUR=null;
 const FEEL=["Au top","Frais","Normal","Fatigué","Épuisé","Douleur"];
@@ -1959,20 +1989,58 @@ function reasonOf(id){ const ar=kind()!=="custom"&&MOVES[id], c=ar?P.cal[id]:(Q.
   const lp=live().filter(e=>e.kind==="plan"&&e.m===id).pop(); if(ar&&lp&&lp.date===L.date){ const t=reasonArnold(id); if(!t.startsWith("Moyenne")) return t; }
   return `${c.used>1?`Moyenne de tes ${Math.min(3,c.used)} dernières séances`:"Ta dernière séance"}${L&&L.top?` · le ${shortDate(L.date)} : ${L.top[0]} × ${showAny(L.top[3],L.top[1])} kg @${fmt1(L.top[2])}${L.top[3]!==id?` (${lcf(exById(L.top[3]).name)})`:""}`:""}`; }
 const lcf=t=>t.charAt(0).toLowerCase()+t.slice(1);
-function renderPlan(){ const R=planBlocks(), L=R.list, mv=planMoves(), why=[...COACH.why,...R.F.why];
-  if(!L.length){ $("plan-sub").textContent=""; $("plan").innerHTML=formBlock(why)+`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
-  const M=L[0]; L.forEach(B=>B.why.forEach(w=>{ if(!why.includes(w)) why.push(w); }));
-  $("plan-sub").textContent=M.run?"Course":M.lbl?`Cycle ${M.cyc} · ${M.lbl}`:"";
-  const taken=new Set(L.map(B=>B.id)), others=[...mv.ids,...(mv.run?["__run"]:[])].filter(id=>!taken.has(id));
-  const chip=id=>{ const p=painOf(id==="__run"?ZC.__run:zcOf(id)), w=p.v>=6; return `<button class="chip sm" type="button" data-pick="${esc(id)}"${w?' style="opacity:.6"':""}>${id==="__run"?"Course à pied":esc(shortNm(id))}${w?" ⚠":""}</button>`; };
-  const can=L.some(B=>!B.block), sty=!M.run&&!M.block&&!M.tol?`<div><div class="label" style="margin-bottom:6px">Type de séance</div><div class="seg3" style="background:var(--surface2)">${STYLES.map(k=>`<button type="button" data-pstyle="${k}" aria-pressed="${M.style===k}">${STY[k].n}</button>`).join("")}</div></div>`:"";
-  $("plan").innerHTML=formBlock(why)+sty+L.map((B,i)=>`<div class="stack" style="gap:10px${i?";border-top:.5px solid var(--sep);padding-top:14px":""}">${blockHTML(B)}</div>`).join("")+
+/* Programme : l'écran montre le corps, le mouvement et le top set. Tout le reste est dans la feuille « sh-prog ». */
+const PG={v:"menu",from:false,side:null,key:""};
+const CHEV=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+const pgMus=id=>id==="__run"?{Mollets:1,Quadriceps:.5}:musOf(id)||{};
+function pgBody(L){ const W={}; L.filter(B=>!B.block).forEach(B=>Object.entries(pgMus(B.id)).forEach(([m,v])=>{ if(m in MW) W[m]=Math.max(W[m]||0,v); }));
+  const main=pgMus(L[0].id), w=k=>Object.entries(main).reduce((a,[m,v])=>a+(v>=1&&!!BM_BACK[m]===k?v:0),0), back=PG.side!=null?PG.side:w(true)>w(false);
+  const k=(S.me.gender==="female"?"f":"m")+(back?"b":"f"), key=k+JSON.stringify(W), go=key!==PG.key; PG.key=key;
+  return {W,back,html:`<button type="button" class="pg-b${go?" go":""}" data-pgside="${back?0:1}" aria-label="Corps vu de ${back?"dos":"face"}, toucher pour le retourner"><svg viewBox="${BMV[k]}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${BODY[k].map(([sl,ds])=>{ const m=BMM[sl], v=m?W[m]||0:0;
+    return ds.split("|").map(d=>`<path d="${d}" ${v?`class="on" data-m="${m}" fill="var(--accent)" fill-opacity="${v>=1?1:.42}"`:`fill="${sl in BMM?"#2C2C2E":"#1C1C1E"}"`}/>`).join(""); }).join("")}</svg></button>`}; }
+function pgTop(M){ if(M.block) return `<div class="pg-w tx">Pas aujourd'hui</div><div class="pg-n">${esc(M.why[0]||"")}. Choisis un autre mouvement.</div>`;
+  if(M.run) return `<div class="label">Course</div><div class="pg-w tx">${esc(M.txt)}</div>${M.pace?`<div class="pg-r num">${paceStr(M.pace[0],1)} à ${paceStr(M.pace[1],1)} /km</div>`:""}`;
+  const t=M.top, warn=t.was!=null?`au lieu de ${showAny(M.id,t.was)} kg`:M.pz&&M.pz.v>=3?`${M.pz.zone} ${M.pz.raw}/10 : séance adaptée`:"";
+  return `<div class="label">${M.tol?"Test léger":"Top set"}</div><div class="pg-w num">${showAny(M.id,t.load)}<small> kg</small></div><div class="pg-r num">${t.sets>1?t.sets+" × ":""}${t.reps} rep${t.reps>1?"s":""} · RPE ${fmt1(t.rpe)}</div>${warn?`<div class="pg-n">${esc(warn)}</div>`:""}`; }
+function renderPlan(){ const R=planBlocks(), L=R.list, F=R.F, mv=planMoves(), np=Object.keys(COACH.pain).length;
+  $("plan-sub").textContent="";
+  $("pg-feel").innerHTML=`<i style="background:${F.lvl===1?"#FF6961":F.lvl===2||np?"var(--warn)":"var(--accent)"}"></i>${FEELN[F.lvl]}`;
+  $("pg-feel").setAttribute("aria-label",`Ma forme : ${FEELN[F.lvl]}${np?`, ${np} douleur${np>1?"s":""} en cours`:""}`);
+  renderProg(R);
+  if(!L.length){ $("plan").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
+  const M=L[0], G=pgBody(L), add=L.slice(1), mus=Object.entries(G.W).sort((a,b)=>b[1]-a[1]).slice(0,4), can=L.some(B=>!B.block);
+  const sub=[M.run||M.block?"":M.tol?"Test de tolérance":STY[M.style].n, M.min&&!M.block?`${M.min} min`:""].filter(Boolean).join(" · ");
+  const chip=id=>{ const w=painOf(id==="__run"?ZC.__run:zcOf(id)).v>=6; return `<button class="chip" type="button" data-pgm="${esc(id)}" aria-pressed="${id===M.id}"${w?' style="opacity:.6"':""}>${id==="__run"?"Course à pied":esc(shortNm(id))}${w?" ⚠":""}</button>`; };
+  const old=$("plan").querySelector(".pg-c"), x=old?old.scrollLeft:0;
+  $("plan").innerHTML=`<div class="pg-hero">${G.html}<div class="pg-l"><div><h2 lang="fr">${esc(M.nm)}</h2>${sub?`<div class="pg-s">${esc(sub)}</div>`:""}${add.length?`<div class="pg-s">+ ${add.map(B=>esc(B.run?"Course à pied":shortNm(B.id))).join(", ")}</div>`:""}</div>
+      ${mus.length?`<div class="pg-m">${mus.map(([m,v])=>`<span><i style="opacity:${v>=1?1:.42}"></i>${esc(m)}</span>`).join("")}</div>`:""}<div>${pgTop(M)}</div></div></div>
+    <div class="chips pg-c" role="group" aria-label="Mouvement">${[...mv.ids,...(mv.run?["__run"]:[])].map(chip).join("")}</div>
+    <button class="btn-primary" type="button" id="plan-go"${can?"":" disabled"}>${L.every(B=>B.run||B.block)?"Noter ma course":"Commencer la séance"}</button>`;
+  const c=$("plan").querySelector(".pg-c"), on=c.querySelector('[aria-pressed="true"]'); c.scrollLeft=x;
+  if(on&&(on.offsetLeft<c.scrollLeft+16||on.offsetLeft+on.offsetWidth>c.scrollLeft+c.clientWidth-16)) c.scrollLeft=on.offsetLeft+on.offsetWidth/2-c.clientWidth/2; }
+/* Choisir un mouvement sur l'écran : toujours « à la place » ; retoucher celui de la rotation annule le choix */
+function pgMove(id){ PK.pick=null; PK.style=null; PK.add=PK.add.filter(x=>x!==id); PG.side=null; if(mainId()!==id) PK.pick=id; }
+function openProg(v,from){ PG.v=v; PG.from=!!from; renderProg(); if(openSheet!=="sh-prog") sheet("sh-prog"); $("pg-body").scrollTop=0; }
+function renderProg(R){ R=R||planBlocks(); const L=R.list, M=L[0], v=PG.v, why=[...COACH.why,...R.F.why]; L.forEach(B=>B.why.forEach(w=>{ if(!why.includes(w)) why.push(w); }));
+  $("pg-ttl").textContent={menu:"Programme",all:"Toute la séance",chg:"Changer la séance",form:"Ma forme"}[v]; $("pg-back").style.visibility=PG.from?"visible":"hidden";
+  if(v==="menu"){ $("pg-body").innerHTML=[["all","Toute la séance"],["chg","Changer de type ou de mouvement"],["form","Ma forme et mes douleurs"]].map(([k,t])=>`<button type="button" class="pg-row" data-pgo="${k}">${t}${CHEV}</button>`).join(""); return; }
+  if(v==="form"){ $("pg-body").innerHTML=formBlock(why); return; }
+  if(!M){ $("pg-body").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
+  if(v==="all"){ $("pg-body").innerHTML=(M.lbl?`<div class="label">Cycle ${M.cyc} · ${esc(M.lbl)}</div>`:"")+L.map((B,i)=>`<div class="stack" style="gap:10px${i?";border-top:.5px solid var(--sep);padding-top:14px":""}">${blockHTML(B)}</div>`).join("")+
     (!M.run&&!M.block?`<div class="e1"><span>e1RM actuel<br><span style="font-size:12px">${esc(reasonOf(M.id))}</span></span><b class="num">${showAny(M.id,Math.round(curE1(M.id)*2)/2)} kg</b></div>`:"")+
-    `<button class="btn-primary" type="button" id="plan-go"${can?"":" disabled"}>${L.every(B=>B.run||B.block)?"Noter ma course":"Commencer la séance"}</button>`+
+    `<p class="note">Rien d'obligatoire : le Journal suffit pour noter ce que tu fais. Les séries validées ici s'ajoutent au Journal.</p>`; return; }
+  const mv=planMoves(), taken=new Set(L.map(B=>B.id)), others=[...mv.ids,...(mv.run?["__run"]:[])].filter(id=>!taken.has(id));
+  const nm=id=>id==="__run"?"Course à pied":esc(shortNm(id)), chip=id=>{ const w=painOf(id==="__run"?ZC.__run:zcOf(id)).v>=6; return `<button class="chip" type="button" data-pick="${esc(id)}"${w?' style="opacity:.6"':""}>${nm(id)}${w?" ⚠":""}</button>`; };
+  $("pg-body").innerHTML=`<div class="plan-head"><div><div class="t">${esc(M.nm)}</div></div></div>`+
+    (!M.run&&!M.block&&!M.tol?`<div><div class="label" style="margin-bottom:6px">Type de séance</div><div class="seg3">${STYLES.map(k=>`<button type="button" data-pstyle="${k}" aria-pressed="${M.style===k}">${STY[k].n}</button>`).join("")}</div></div>`:"")+
+    (L.length>1?`<div><div class="label" style="margin-bottom:8px">En plus aujourd'hui</div><div class="chips" style="flex-wrap:wrap">${L.slice(1).map(B=>`<button class="chip" type="button" data-rmadd="${esc(B.id)}" aria-pressed="true" aria-label="Retirer ${nm(B.id)}">${nm(B.id)} ✕</button>`).join("")}</div></div>`:"")+
     (others.length?`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span class="label">Envie d'autre chose ?</span><div class="seg" style="width:184px"><button type="button" data-pmode="swap" aria-pressed="${PK.mode==="swap"}">À la place</button><button type="button" data-pmode="add" aria-pressed="${PK.mode==="add"}">En plus</button></div></div>
       <div class="chips" style="flex-wrap:wrap">${others.map(chip).join("")}</div>
-      <div class="note" style="padding:6px 2px 0">${PK.mode==="add"?"Le mouvement s'ajoute après celui du jour, en version réduite.":"Le mouvement remplace celui du jour, qui reste prioritaire la prochaine fois."}</div>
-      ${PK.pick||PK.add.length||PK.style?`<button class="pill-btn" type="button" data-preset style="margin-top:8px;background:none;padding-left:2px">Revenir à la séance prévue</button>`:""}</div>`:""); }
+      <div class="note" style="padding:8px 2px 0">${PK.mode==="add"?"Le mouvement s'ajoute après celui du jour, en version réduite.":"Le mouvement remplace celui du jour, qui reste prioritaire la prochaine fois."}</div></div>`:"")+
+    (PK.pick||PK.add.length||PK.style?`<button class="pill-btn" type="button" data-preset style="align-self:flex-start;background:none;padding-left:2px">Revenir à la séance prévue</button>`:""); }
+document.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
+  if(b.dataset.pgo){ tap(); openProg(b.dataset.pgo,!!b.closest("#pg-body")); }
+  else if(b.id==="pg-back"){ tap(); openProg("menu"); } });
 function coachFor(id){ return {mul:1,rpeD:0,setD:0,tempo:null,susp:painOf(zcOf(id)).v>=6,why:[],deload:false}; }
 function formBlock(why){ const C=COACH, F=formNow(); why=why||[]; const col=F.lvl===1?"#FF6961":F.lvl===2?"var(--warn)":"var(--accent)", np=Object.keys(C.pain).length;
   return `<div class="form">
