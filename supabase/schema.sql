@@ -57,3 +57,7 @@ alter table public.duofit_push_rate enable row level security;
 create extension if not exists pg_net;
 create extension if not exists pg_cron;
 select cron.schedule('duofit-push-rappels', '*/10 * * * *', $$select net.http_post(url:='https://ecysgvdnixjazegsxkoe.supabase.co/functions/v1/duofit-push', body:='{"mode":"cron"}'::jsonb, headers:=jsonb_build_object('Content-Type','application/json','x-cron',(select cron_token from public.duofit_vapid where id=1)))$$);
+
+
+-- v1.19 · Une seule notification par séance du binôme : jour de la dernière séance annoncée (À APPLIQUER avant de déployer duofit-push)
+alter table public.duofit_push add column if not exists last_partner date;

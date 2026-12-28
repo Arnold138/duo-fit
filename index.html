@@ -277,14 +277,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tgl i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
 .tgl[aria-checked="true"]{background:var(--accent)}.tgl[aria-checked="true"] i{transform:translateX(20px)}
 .fd-k{margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep)}.fd-k:empty{display:none}
-.kudo{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;border:0;background:var(--surface2);color:var(--fg);font:600 14px var(--font);cursor:pointer}
-.kudo:not(.done):active{transform:scale(.96)}
-.kudo.done{color:var(--partner);background:rgba(90,200,250,.12)}
-.kudo.got{background:none;padding:0;height:auto;color:var(--fg2);font-size:13.5px;font-weight:500;cursor:default}.kudo.got svg{color:var(--partner)}
-.fd-tro .fd-trow{display:flex;align-items:center;gap:14px;padding:4px 0}
-.fd-trow .med{width:52px;height:52px}.fd-trow .med svg{width:24px;height:24px}
-.fd-trow b{display:block;font-size:16px;margin-top:1px}
-.fd-tro .kudo{margin-top:10px}
+.rx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rx button{height:58px;border:0;border-radius:18px;padding:0;background:var(--surface2);color:var(--fg);font:600 12px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.rx button:active{transform:scale(.94)}.rx button[aria-pressed="true"]{background:var(--partner);color:var(--accent-ink)}
+.rx svg{width:22px;height:22px}
+.rx-got{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--partner)}.rx-got svg{width:16px;height:16px}
+.tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tpl span{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 11px;border-radius:14px;background:rgba(198,255,61,.14);color:var(--accent);font-size:13px;font-weight:600}.tpl svg{width:14px;height:14px;flex:none}
 /* v1.8 : bilan du jour + trophées */
 .jinfo{width:34px;height:34px;border-radius:17px;border:1.5px solid var(--surface3);background:var(--surface);color:var(--fg);font:italic 700 16px Georgia,serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;margin-right:10px}
 .bl-card{background:var(--surface);border-radius:20px;padding:15px 16px;display:flex;align-items:center;gap:14px}
@@ -480,19 +479,28 @@ button.avatar{cursor:pointer}
 .duo-code{font-size:42px;font-weight:800;letter-spacing:8px;color:var(--accent)}
 .duo-inp{min-height:0;flex:1;min-width:0;text-transform:uppercase;letter-spacing:4px;font-weight:700;font-size:18px;text-align:center}
 .linkbtn{display:block;margin:4px auto 0;background:none;border:0;color:var(--fg2);font-size:14px;padding:10px;cursor:pointer}
-.dr-svg{display:block;width:100%;height:auto;margin:6px 0 2px;font-family:var(--font)}
+.dr-svg{display:block;width:min(270px,72%);height:auto;margin:0 auto 10px;font-family:var(--font)}
 .dr-a{animation:dring 1.2s cubic-bezier(.2,.8,.2,1)}@keyframes dring{from{stroke-dashoffset:var(--c)}}
 .dr-halo{transform-origin:center;transform-box:fill-box;animation:drHalo 1.4s ease-out}@keyframes drHalo{from{opacity:0;transform:scale(.8)}}
 .dr-ps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dr-p{height:48px;border-radius:24px;border:0;background:var(--surface);color:var(--fg);font:700 16px var(--font);display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;padding:0 14px;min-width:0}
 .dr-p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dr-p .avatar.sm{width:28px;height:28px;font-size:12px;flex:none}
-.dr-t{margin:20px 0 8px;text-align:center;font-size:21px;font-weight:700;letter-spacing:-.3px;line-height:1.25;text-wrap:balance}
+.dr-t{margin:14px 0 4px;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.3px;line-height:1.25;text-wrap:balance}
 .card.dl{padding:16px 16px 2px;border-radius:24px}
-.dl-h{display:flex;align-items:center;gap:12px}.dl-h>div{flex:1;min-width:0}
-.dl-w{font-size:13px;font-weight:600;color:var(--partner)}.dl-n{font-size:19px;font-weight:700;margin-top:3px}.dl-d{font-size:14px;color:var(--fg2);margin-top:2px}
-.dl .kudo{width:52px;height:52px;border-radius:26px;padding:0;justify-content:center;flex:none}.dl .kudo svg{width:24px;height:24px}
-.dl .kudo.done{background:var(--partner);color:var(--accent-ink)}
+.dl-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:none;font-family:var(--font);text-align:left;cursor:pointer;color:var(--partner)}.dl-h b{font-size:14px;font-weight:700}.dl-h span{font-size:13px;color:var(--fg2)}.dl-h.me{color:var(--accent)}
+.dl-l{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:5px 0}.dl-l b{font-weight:600;min-width:0}.dl-l span{color:var(--fg2);text-align:right}
+.dl .rx,.cv-c .rx{margin-top:14px}
+.dl-n{min-width:20px;height:20px;border-radius:10px;padding:0 6px;box-sizing:border-box;background:var(--partner);color:var(--accent-ink);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:8px}
+.tab{position:relative}.tab.new::after{content:"";position:absolute;top:5px;left:calc(50% + 9px);width:9px;height:9px;border-radius:5px;background:var(--partner)}
+.cv{gap:8px!important;padding-bottom:16px!important}.cv-d{text-align:center;font-size:13px;font-weight:600;color:var(--fg2);margin:10px 0 2px}
+.cv-c{align-self:flex-start;width:92%;box-sizing:border-box;background:var(--surface);border-radius:22px;padding:14px 16px}.cv-c.me{align-self:flex-end;width:82%}
+.cv-b{align-self:flex-start;max-width:78%;padding:10px 15px;border:0;border-radius:20px;background:var(--partner);color:var(--accent-ink);font:500 16px/1.3 var(--font);text-align:left;overflow-wrap:anywhere;white-space:pre-line;display:inline-flex;align-items:center;gap:8px}.cv-b svg{width:18px;height:18px;flex:none}
+.cv-b.me{align-self:flex-end;background:var(--accent);cursor:pointer}
+.cv-x{align-self:flex-end;border:0;background:none;color:var(--bad);font:600 14px var(--font);min-height:36px;padding:0 6px;cursor:pointer}
+.cv-f{flex:none;display:flex;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:.5px solid var(--sep)}
+.cv-f input{flex:1;min-width:0;height:48px;box-sizing:border-box;border:0;border-radius:24px;padding:0 18px;background:var(--surface);color:var(--fg);font-family:var(--font);font-size:16px}
+.cv-f button{width:48px;height:48px;border-radius:24px;border:0;padding:0;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
 .dl-f{width:100%;min-height:48px;margin-top:12px;padding:0;background:none;border:0;border-top:.5px solid var(--sep);color:var(--fg);font:600 15px var(--font);display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 .dp-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:4px solid var(--c);padding-top:14px}
 .dp-k b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px}.dp-k span{font-size:13px;color:var(--fg2)}
@@ -954,7 +962,7 @@ button.avatar{cursor:pointer}
       <button class="tab" data-tab="stats" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
       <button class="tab" data-tab="prog" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Programme</button>
       <button class="tab" data-tab="velo" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14.5" r="1.4" fill="currentColor"/></svg>Vélocité</button>
-      <button class="tab" data-tab="duo" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Duo</button>
+      <button class="tab" id="tab-duo" data-tab="duo" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Duo</button>
       <button class="tab" data-tab="profil" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</button>
     </nav>
 
@@ -1065,7 +1073,13 @@ button.avatar{cursor:pointer}
       <div class="sheet-nav"><span style="min-width:64px"></span><span class="ttl" id="duop-ttl">Fiche</span><button type="button" data-close>Fermer</button></div>
       <div class="sheet-body" id="duop-body"></div>
     </div>
-    <div class="sheet" id="sh-fil" role="dialog" aria-label="Le fil" aria-modal="true">
+    <div class="sheet" id="sh-conv" role="dialog" aria-label="Conversation" aria-modal="true">
+      <div class="grabber"></div>
+      <div class="sheet-nav"><button type="button" id="conv-fil" style="min-width:64px;text-align:left">Semaine</button><span class="ttl" id="conv-ttl"></span><button type="button" data-close>Fermer</button></div>
+      <div class="sheet-body cv" id="conv-body"></div>
+      <form class="cv-f" id="conv-f"><input id="conv-i" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" aria-label="Ton message"><button type="submit" aria-label="Envoyer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+    </div>
+    <div class="sheet" id="sh-fil" role="dialog" aria-label="La semaine" aria-modal="true">
       <div class="grabber"></div>
       <div class="sheet-nav"><button type="button" id="fil-back" style="min-width:64px;text-align:left">Semaine</button><span class="ttl" id="fil-ttl">Le fil</span><button type="button" data-close>Fermer</button></div>
       <div class="sheet-body" id="fil-body"></div>
@@ -1219,7 +1233,9 @@ let D=(()=>{ try{ return sanitize(JSON.parse(localStorage.getItem(LS)||"null"));
 function persist(){ try{ localStorage.setItem(LS,JSON.stringify(D)); }catch(e){} schedulePush(); }
 function mergeStates(a,b){ const map=new Map(); [...a.log,...b.log].forEach(e=>{ const c=map.get(e.id); if(!c||(e.t||0)>(c.t||0)) map.set(e.id,e); });
   const prof=(b.profile.t||0)>(a.profile.t||0)?b.profile:a.profile;
-  return {...a,...b,v:1,log:[...map.values()].sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t)),profile:prof}; }
+  const ta=a.profile.talk, tb=b.profile.talk; let pr=prof;
+  if(ta||tb){ const m=new Map(); [...(ta||[]),...(tb||[])].forEach(x=>{ const c=m.get(x.id); if(!c||(x.u||x.t)>(c.u||c.t)) m.set(x.id,x); }); pr={...prof,talk:[...m.values()].sort((x,y)=>x.t-y.t)}; }
+  return {...a,...b,v:1,log:[...map.values()].sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t)),profile:pr}; }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* Dates réelles */
@@ -1241,6 +1257,7 @@ async function syncNow(){ const c=client(); if(!c||syncing) return;
   syncing=true; SYNC.status="syncing"; SYNC.email=u.email||""; renderSync();
   try{ const {data,error}=await c.from("duofit_state").select("data").eq("user_id",u.id).maybeSingle(); if(error) throw error;
     if(data&&data.data){ D=mergeStates(D,sanitize(data.data)); try{ localStorage.setItem(LS,JSON.stringify(D)); }catch(e){} rebuild(); renderAll(); }
+    D.profile.day=dayBrief();
     const {error:e2}=await c.from("duofit_state").upsert({user_id:u.id,data:D,updated_at:new Date().toISOString()}); if(e2) throw e2;
     SYNC.status="ok"; SYNC.last=Date.now(); SYNC.msg="";
   }catch(e){ SYNC.status="error"; SYNC.msg=e.message||String(e); }
@@ -2643,8 +2660,7 @@ let TT; function troCheck(){ const keys=TRO.filter(t=>t.got).map(t=>t.id+":"+(t.
   D.profile.t=Date.now(); persist();
   const t=fresh.sort((a,b)=>tPts(b)-tPts(a))[0], el=$("tro-toast");
   el.innerHTML=`${medal(t,1)}<div><b>${esc(t.name)}${lbl(t)?" · "+lbl(t):""}</b><span>${fresh.length>1?`+ ${fresh.length-1} autre${fresh.length>2?"s":""} trophée${fresh.length>2?"s":""}`:"Nouveau trophée"}</span></div>`;
-  el.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate([12,40,18]); }catch(e){} clearTimeout(TT); TT=setTimeout(()=>el.classList.remove("on"),3200);
-  if(DUO.partner) pushFn("trophy",`a débloqué « ${t.name}${lbl(t)?" · "+lbl(t):""} »`); }
+  el.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate([12,40,18]); }catch(e){} clearTimeout(TT); TT=setTimeout(()=>el.classList.remove("on"),3200); }
 $("tro-toast").addEventListener("click",()=>{ $("tro-toast").classList.remove("on"); location.hash="duo"; setTimeout(openTrophies,250); });
 
 /* ===== v1.10 : calendrier du mois (comme Calendrier sur iPhone) ===== */
@@ -2681,7 +2697,8 @@ try{ Object.assign(NT,JSON.parse(localStorage.getItem("duofit:ntf")||"{}")); }ca
 const ntSave=()=>{ try{ localStorage.setItem("duofit:ntf",JSON.stringify({on:NT.on,remind:NT.remind,prefs:NT.prefs})); }catch(e){} };
 async function pushFn(type,text){ try{ const c=client(); if(!c||SYNC.status==="off") return null; const {data}=await c.auth.getSession(); const tk=data&&data.session&&data.session.access_token; if(!tk) return null;
   const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk,apikey:SB_KEY},body:JSON.stringify({type,text})}); return await r.json(); }catch(e){ return null; } }
-function notifyOnce(key,type,text){ const n=D.profile.ntf||{}; if(n[key]) return; Object.keys(n).forEach(k=>{ if(Date.now()-n[k]>14*864e5) delete n[k]; }); n[key]=Date.now(); D.profile.ntf=n; D.profile.t=Date.now(); persist(); pushFn(type,text); }
+/* Résumé du jour, lu par duofit-push : une seule notification au binôme, 30 min après la dernière série. */
+function dayBrief(){ const L=D.log.filter(e=>!e.del&&e.kind!=="pain"&&e.date===todayISO()); return {d:todayISO(),x:[...new Set(briefOf(myP(),L).map(b=>b.n))].slice(0,6)}; }
 const b64key=s=>{ const p="=".repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
 async function ntUpsert(sub){ const c=client(), {data:{user}}=await c.auth.getUser(); if(!user) throw new Error("connecte-toi d'abord");
   const row={user_id:user.id,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris",remind:NT.remind,prefs:NT.prefs,updated_at:new Date().toISOString()}; if(sub) row.sub=sub;
@@ -2696,13 +2713,13 @@ async function ntDisable(){ try{ const reg=await navigator.serviceWorker.ready, 
   const c=client(), {data:{user}}=await c.auth.getUser(); if(user) await c.from("duofit_push").delete().eq("user_id",user.id); }catch(e){} NT.on=false; ntSave(); renderNotif(); }
 async function ntLoad(){ try{ const c=client(); if(!c||SYNC.status==="off") return; const {data:{user}}=await c.auth.getUser(); if(!user) return;
   const {data}=await c.from("duofit_push").select("remind,prefs").eq("user_id",user.id).maybeSingle(); NT.on=!!data; if(data){ NT.remind=data.remind; NT.prefs={...NT.prefs,...data.prefs}; } NT.loaded=true; ntSave(); renderNotif(); }catch(e){} }
-const NTP=[["evening","Rappel du soir","Seulement si tu n'as rien noté ce jour-là"],["partner","Séance de ton binôme","« Léa s'entraîne : Squat »"],["social","Bravo et trophées","Quand ton binôme te félicite ou gagne un trophée"],["sunday","Dimanche 18 h","S'il ne te manque qu'une séance pour valider ta semaine"]];
+const NTP=[["evening","Rappel du soir","Seulement si tu n'as rien noté ce jour-là"],["partner","Séance de ton binôme","Une seule notification, 30 min après sa dernière série"],["social","Félicitations et messages","Quand ton binôme te félicite ou t'écrit"],["sunday","Dimanche 18 h","S'il ne te manque qu'une séance pour valider ta semaine"]];
 function renderNotif(){ const c=$("nt-card"); if(!c) return; const ios=/iP(hone|ad|od)/.test(navigator.userAgent), ok="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
   $("nt-badge").textContent=NT.on?"Activées":"";
   if(ios&&!IS_APP){ c.innerHTML=`<div class="note" style="padding:0;font-size:14px;line-height:1.45">Sur iPhone, les notifications marchent seulement depuis l'icône : Safari → Partager → <b style="color:var(--fg)">Sur l'écran d'accueil</b>, puis ouvre Duo Fit depuis l'écran d'accueil.</div>`; return; }
   if(!ok){ c.innerHTML=`<div class="note" style="padding:0;font-size:14px">Ce navigateur ne gère pas les notifications. Sur iPhone, il faut iOS 16.4 ou plus récent.</div>`; return; }
   if(SYNC.status==="off"){ c.innerHTML=`<div class="note" style="padding:0;font-size:14px;line-height:1.45">Connecte-toi dans <b style="color:var(--fg)">Synchronisation</b> pour activer les notifications.</div>`; return; }
-  if(!NT.on){ c.innerHTML=`<div class="note" style="padding:0 0 12px;font-size:14px;line-height:1.45">Un rappel le soir si tu as oublié de noter, les séances de ton binôme, ses bravos et ses trophées.</div><button class="btn-primary" type="button" id="nt-on" style="width:100%"${NT.busy?" disabled":""}>${NT.busy?"Activation…":"Activer les notifications"}</button>`; return; }
+  if(!NT.on){ c.innerHTML=`<div class="note" style="padding:0 0 12px;font-size:14px;line-height:1.45">Un rappel le soir si tu as oublié de noter, les séances de ton binôme, ses félicitations et ses messages.</div><button class="btn-primary" type="button" id="nt-on" style="width:100%"${NT.busy?" disabled":""}>${NT.busy?"Activation…":"Activer les notifications"}</button>`; return; }
   c.innerHTML=NTP.map(([k,t,s])=>`<div class="nt-row"><div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div>${k==="evening"&&NT.prefs.evening?`<input type="time" id="nt-time" class="sinp" value="${esc(NT.remind)}" style="width:96px;margin-right:10px">`:""}<button type="button" class="tgl" role="switch" aria-checked="${NT.prefs[k]!==false}" data-ntp="${k}" aria-label="${t}"><i></i></button></div>`).join("")
     +`<div style="display:flex;gap:8px;margin-top:12px"><button class="pill-btn" type="button" id="nt-test">Envoyer un test</button><button class="pill-btn" type="button" id="nt-off" style="background:var(--surface2);color:var(--fg2)">Désactiver</button></div>`; }
 $("nt-card").addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
@@ -2712,15 +2729,18 @@ $("nt-card").addEventListener("click",async e=>{ const b=e.target.closest("butto
 $("nt-card").addEventListener("change",async e=>{ if(e.target.id!=="nt-time"||!/^\d\d:\d\d$/.test(e.target.value)) return; NT.remind=e.target.value; ntSave(); try{ await ntUpsert(null); toast(`Rappel à ${NT.remind.replace(":"," h ")}`); }catch(err){ toast("Réglage non enregistré"); } });
 
 /* ===== v1.9 : fil commun — trophées et « Bravo » ===== */
-function sendKudo(k,txt){ const ku=D.profile.kudos||{}; if(ku[k]) return; ku[k]=Date.now(); D.profile.kudos=ku; D.profile.t=Date.now(); persist(); tap(); pushFn("kudos",txt); renderDuo(); toast("Bravo envoyé"); }
-function kudoBar(p,key,txt){ const pa=DUO.partner, mine=p.log===D.log;
-  if(mine){ const k=pa&&pa.profile.kudos&&pa.profile.kudos[key]; return k?`<div class="kudo got">${KICO} <b>${esc(pName(pa))}</b>&nbsp;te félicite</div>`:""; }
-  const done=(D.profile.kudos||{})[key]; return `<button type="button" class="kudo${done?" done":""}" data-kudo="${esc(key)}" data-kt="${esc(txt)}"${done?" disabled":""}>${KICO} ${done?"Bravo envoyé":"Bravo"}</button>`; }
-const KICO='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/></svg>';
-function troFeedCard(p,x,col){ const t={got:true,tiers:x.tier?[1,2,3,4]:null,tier:x.tier,ic:x.ic,duo:x.duo,rep:1}, ago=diffDays(dayStart(todayISO()),dayStart(x.d)), when=ago===0?"Aujourd'hui":ago===1?"Hier":longDate(x.d);
-  return `<div class="card fd fd-tro"><div class="fd-h"><span class="avatar sm" style="border-color:${col}">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div></div>
-    <div class="fd-trow">${medal(t,1)}<div><span class="note" style="padding:0">Nouveau trophée</span><b>${esc(x.name)}${x.lbl?" · "+esc(x.lbl):""}</b></div></div>${kudoBar(p,"t:"+x.k,`te félicite pour ton trophée « ${x.name} »`)}</div>`; }
-["duo-body","fil-body"].forEach(id=>$(id).addEventListener("click",e=>{ const b=e.target.closest("[data-kudo]"); if(b) sendKudo(b.dataset.kudo,b.dataset.kt); }));
+const RXS=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const RX={b:["Bravo",RXS('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>')],f:["En feu",RXS('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.4-4.8C10 10 11 8 12 3z"/>')],
+  c:["Costaud",RXS('<path d="M6.5 7v10M17.5 7v10M3.5 10v4M20.5 10v4M6.5 12h11"/>')],m:["Machine",RXS('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>')]};
+/* profile.kudos["s:date"] = heure, profile.kd["s:date"] = laquelle. Les anciens « Bravo » sur un trophée (clé "t:…") comptent pour sa journée. */
+function reactOf(prof,g){ const ku=prof.kudos||{}, k="s:"+g.date; if(ku[k]){ const v=(prof.kd||{})[k]; return ["b","f","c","m"].includes(v)?v:"b"; } return g.tros.some(x=>ku["t:"+x.k])?"b":null; }
+function sendKudo(date,v){ const P=D.profile, k="s:"+date, first=!(P.kudos||{})[k]; if(!RX[v]||(!first&&reactOf(P,{date,tros:[]})===v)) return;
+  P.kudos={...P.kudos,[k]:first?Date.now():P.kudos[k]}; P.kd={...P.kd,[k]:v}; P.t=Date.now(); persist(); tap(); if(first) pushFn("kudos",`${RX[v][0]} ! Pour ta séance ${kWhen(date)}`); renderDuo(); }
+/* Binôme : quatre boutons. Moi : ce que j'ai reçu. */
+function reactBar(g){ const pa=DUO.partner; if(g.p.log===D.log){ const v=pa&&reactOf(pa.profile,g); return v?`<div class="rx-got">${RX[v][1]} ${esc(pName(pa))} : ${RX[v][0]}</div>`:""; }
+  const v=reactOf(D.profile,g); return `<div class="rx">${Object.keys(RX).map(k=>`<button type="button" data-rx="${k}" data-rd="${esc(g.date)}" aria-pressed="${v===k}">${RX[k][1]}<span>${RX[k][0]}</span></button>`).join("")}</div>`; }
+const troPills=g=>g.tros.length?`<div class="tpl">${g.tros.map(x=>`<span>${tIcon(x.ic)}${esc(x.name)}${x.lbl?" · "+esc(x.lbl):""}</span>`).join("")}</div>`:"";
+["duo-body","fil-body","conv-body"].forEach(id=>$(id).addEventListener("click",e=>{ const b=e.target.closest("[data-rx]"); if(b) sendKudo(b.dataset.rd,b.dataset.rx); }));
 function syncExtra(){ [...(D.profile.ex||[]),...(D.profile.xtra||[])].forEach(x=>{ if(!EX.some(e=>e.id===x.id)) EX.push({id:x.id,name:x.name,group:x.group||"Autre",key:null}); }); }
 const addD=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -2875,7 +2895,6 @@ function saveEntry(){ readEntry(); if(!(E.n>0&&E.r>0)){ toast("Indique les séri
   for(let i=0;i<E.n;i++){ const s=[E.r,E.w,E.opt.rpe?E.rpe:null]; if(E.opt.rest) s.push(E.rest); it.sets.push(s); }
   e.t=Date.now(); D.profile.jopt={...E.opt};
   persist(); rebuild(); sheet(null); renderAll(); tap(); checkRecord(E.ex,_prev);
-  if(SEL===TD&&DUO.partner) notifyOnce("m"+TD,"session",`s'entraîne : ${E.v||exById(E.ex).name}`);
   toast(`${E.v||exById(E.ex).name} · ${E.n} × ${E.r} · ${showW(E.ex,E.w)}`); }
 $("e-save").addEventListener("click",saveEntry); $("e-save2").addEventListener("click",saveEntry);
 
@@ -2942,7 +2961,7 @@ $("rq-save").addEventListener("click",()=>{ const {km,sec}=readRunQ(); if(km<=0|
   const run={km,sec,rpe:o.rpe?RN.rpe:null,type:o.type?RN.type:null,terrain:o.terrain?RN.terr:null,elev:o.terrain?num("rq-elev"):null,
     hr:o.hr?num("rq-hr"):(x0(RN.id).hr??null),hrmax:o.hr?num("rq-hrmax"):(x0(RN.id).hrmax??null),note:o.note&&note?note:null};
   const x=RN.id?D.log.find(y=>y.id===RN.id):null;
-  if(x){ x.run={...x.run,...run}; x.t=Date.now(); } else { D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run}); if(SEL===TD&&DUO.partner) notifyOnce("r"+TD,"session",`a couru ${fmt1(km)} km à ${paceStr(sec,km)} /km`); }
+  if(x){ x.run={...x.run,...run}; x.t=Date.now(); } else { D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run}); }
   D.profile.jopt={...(D.profile.jopt||{}),runOpt:{...RN.opt}}; persist(); rebuild(); sheet(null); renderAll(); tap(); toast(`Course · ${fmt1(km)} km à ${paceStr(sec,km)} /km`); });
 
 /* Résumé de séance */
@@ -3231,23 +3250,22 @@ function setsTxt(p,it){ const ad=pAdded(p,it.ex), sw=w=>ad?(w>0?`+${fmt1(w)}`:w<
 /* Une séance en bref : [{n: nom, d: détail}] */
 function briefOf(p,entries){ return entries.flatMap(e=>e.kind==="run"&&e.run?[{n:e.run.type||"Course à pied",d:`${fmt1(e.run.km)} km · ${durStr(e.run.sec)}`}]
   :(e.items||[]).filter(it=>it.sets&&it.sets.length).map(it=>({n:it.var||pExName(p,it.ex),d:setsTxt(p,it)}))); }
-function feedCard(p,date,entries,col){ col=col||"var(--partner)"; const bw=p.profile.bw||70, ago=diffDays(dayStart(todayISO()),dayStart(date));
+function feedCard(g){ const {p,date,entries}=g, col=g.col||"var(--partner)", bw=p.profile.bw||70, ago=diffDays(dayStart(todayISO()),dayStart(date));
   const when=ago===0?"Aujourd'hui":ago===1?"Hier":longDate(date);
   const items=[]; entries.forEach(e=>{ if(e.kind==="run"&&e.run) items.push(`<div class="fd-l"><span class="fd-n">${e.run.type?esc(e.run.type):"Course à pied"}</span><span class="num">${fmt1(e.run.km)} km · ${durStr(e.run.sec)} · <b style="color:var(--partner)">${paceStr(e.run.sec,e.run.km)} /km</b>${e.run.rpe!=null?` · effort ${e.run.rpe}/10`:""}${e.run.elev?` · D+ ${e.run.elev} m`:""}</span>${e.run.note?`<span class="rnote" style="padding:2px 0 0;font-size:13px">${esc(e.run.note)}</span>`:""}</div>`);
     (e.items||[]).forEach(it=>{ if(!it.sets||!it.sets.length) return; let b=null; it.sets.forEach(([r,l,rpe])=>{ const v=pE1(p,it.ex,l,r,rpe); if(v!=null&&(b==null||v>b)) b=v; });
       const ad=pAdded(p,it.ex);
       items.push(`<div class="fd-l"><span class="fd-n">${esc(it.var||pExName(p,it.ex))}</span><span class="num">${setsTxt(p,it)}${b!=null&&!it.var?` · <b style="color:var(--accent)">${ad?(b>=0?"+":"−")+fmt(Math.abs(b)):fmt(b)} kg</b>`:""}</span></div>`); }); });
   const ton=entries.reduce((a,e)=>a+(e.items||[]).reduce((b,it)=>b+(it.sets||[]).reduce((c,s)=>c+s[0]*(pAdded(p,it.ex)?bw+s[1]:s[1]),0),0),0);
-  const _k=`<div class="fd-k">${kudoBar(p,"s:"+date,`te félicite pour ta séance ${kWhen(date)}`)}</div>`;
-  return `<div class="card fd"><div class="fd-h"><span class="avatar sm" style="border-color:${col}">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div>${ton?`<span class="num fd-t">${fmt(ton)} kg</span>`:""}</div>${items.join("")}${_k}</div>`; }
+  return `<div class="card fd"><div class="fd-h"><span class="avatar sm" style="border-color:${col}">${okPhoto(p.profile.photo)?`<img src="${p.profile.photo}" alt="">`:esc(pName(p).charAt(0))}</span><div class="grow"><b>${esc(pName(p))}</b><span>${when}</span></div>${ton?`<span class="num fd-t">${fmt(ton)} kg</span>`:""}</div>${items.join("")}${troPills(g)}<div class="fd-k">${reactBar(g)}</div></div>`; }
 const kWhen=k=>{ const n=diffDays(dayStart(todayISO()),dayStart(k)); return n===0?"d'aujourd'hui":n===1?"d'hier":"du "+shortDate(k); };
 const myP=()=>({profile:{...D.profile,name:D.profile.name||S.me.name},log:D.log});
 function feedGroups(p,col){ const by={}; p.log.filter(e=>!e.del&&e.kind!=="pain"&&e.date<=TD&&(e.kind==="run"?e.run:(e.items||[]).some(it=>it.sets&&it.sets.length))).forEach(e=>{ (by[e.date]=by[e.date]||[]).push(e); });
-  return [...Object.keys(by).map(d=>({p,col,date:d,entries:by[d]})),...(p.profile.troLog||[]).filter(x=>x&&x.d&&x.d<=TD).map(x=>({p,col,date:x.d,tro:x}))]; }
-function feedHTML(groups,n){ const gs=groups.sort((a,b)=>(b.date+(b.tro?"1":"0")).localeCompare(a.date+(a.tro?"1":"0"))).slice(0,n||12);
-  return gs.length?gs.map(g=>g.tro?troFeedCard(g.p,g.tro,g.col):feedCard(g.p,g.date,g.entries,g.col)).join(""):`<div class="card muted">Pas encore de séance.</div>`; }
+  const T={}; (p.profile.troLog||[]).filter(x=>x&&x.d&&x.d<=TD).forEach(x=>{ (T[x.d]=T[x.d]||[]).push(x); });
+  return [...new Set([...Object.keys(by),...Object.keys(T)])].map(d=>({p,col,date:d,entries:by[d]||[],tros:T[d]||[]})); }
+function feedHTML(groups,n){ const gs=groups.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,n||12); return gs.length?gs.map(feedCard).join(""):`<div class="card muted">Pas encore de séance.</div>`; }
 function ownFeedHTML(){ return `<div class="section-h"><h2>Ton fil</h2><span>tes dernières séances</span></div>${feedHTML(feedGroups(myP(),"var(--accent)"),10)}`; }
-function renderDuo(){ $("duo-more").hidden=!(DUO.st==="linked"&&DUO.partner); $("duo-av").hidden=!$("duo-more").hidden; if(openSheet==="sh-fil"){ if(DUO.partner) renderFil(); else sheet(null); } try{ renderTrophies(); }catch(err){ console.error(err); } try{ renderBody(); }catch(err){} renderDuo0(); const st=DUO.st; if(st!=="init"&&st!=="err"&&!(st==="linked"&&DUO.partner)) $("duo-body").insertAdjacentHTML("beforeend",ownFeedHTML()); }
+function renderDuo(){ $("duo-more").hidden=!(DUO.st==="linked"&&DUO.partner); $("duo-av").hidden=!$("duo-more").hidden; $("tab-duo").classList.toggle("new",!!DUO.partner&&unread()>0&&openSheet!=="sh-conv"); if(openSheet==="sh-fil"||openSheet==="sh-conv"){ if(!DUO.partner) sheet(null); else if(openSheet==="sh-fil") renderFil(); else renderConv(); } try{ renderTrophies(); }catch(err){ console.error(err); } try{ renderBody(); }catch(err){} renderDuo0(); const st=DUO.st; if(st!=="init"&&st!=="err"&&!(st==="linked"&&DUO.partner)) $("duo-body").insertAdjacentHTML("beforeend",ownFeedHTML()); }
 function renderDuo0(){ const body=$("duo-body"); if(!body) return; if(DUO.partner) setAv($("duo-av"),pName(DUO.partner),DUO.partner.profile.photo); else $("duo-av").textContent="?";
   if(DUO.st==="init"){ body.innerHTML=`<div class="card muted">Chargement…</div>`; return; }
   if(DUO.st==="off"){ body.innerHTML=`<div class="card duo-in"><div class="duo-ill">${ICON_DUO}</div><b>Relie vos deux comptes</b><span>Chacun se connecte dans Profil (synchronisation), puis l'un invite l'autre avec un code. Vous voyez alors vos séances, vos niveaux et vos kilos de la semaine, comme sur Strava.</span><button class="btn-primary" type="button" id="duo-goprof">Me connecter</button></div>`; return; }
@@ -3273,22 +3291,53 @@ function ringsHTML(p){ const a=stStats(myP()), b=stStats(p), won=a.cur.ok&&b.cur
   const la=Math.max(0,a.goal-a.cur.n), lb=Math.max(0,b.goal-b.cur.n), se=n=>`${n} séance${n>1?"s":""}`;
   const txt=won?"Semaine Duo réussie":la&&lb?`Encore ${se(la)} pour toi, ${lb} pour ${esc(nm)}`:la?`Il te manque ${se(la)}`:`Il manque ${se(lb)} à ${esc(nm)}`;
   const who=(w,q,n,c)=>`<button type="button" class="dr-p" data-dp="${w}"><span class="avatar sm" style="border-color:${c}">${okPhoto(q.profile.photo)?`<img src="${q.profile.photo}" alt="">`:esc(n.charAt(0).toUpperCase())}</span><b>${esc(n)}</b></button>`;
-  return `<div><svg class="dr-svg" viewBox="0 0 358 284" fill="none" role="img" aria-label="Séances de la semaine : toi ${a.cur.n} sur ${a.goal}, ${esc(nm)} ${b.cur.n} sur ${b.goal}">
+  return `<div><svg class="dr-svg" viewBox="4 16 350 248" fill="none" role="img" aria-label="Séances de la semaine : toi ${a.cur.n} sur ${a.goal}, ${esc(nm)} ${b.cur.n} sur ${b.goal}">
       ${won?`<g${an?' class="dr-halo"':""}><g stroke-width="2" opacity=".55">${halo(108)}</g><g stroke-width="1.5" opacity=".25">${halo(122)}</g></g><g fill="var(--bg)"><circle cx="128" cy="140" r="104"/><circle cx="230" cy="140" r="104"/></g>`:""}
       ${ring(230,b,BL,BT)}<circle cx="128" cy="140" r="88" stroke="var(--bg)" stroke-width="32"/>${ring(128,a,LI,LT)}
       <path d="${arc(15)}" stroke="var(--bg)" stroke-width="32"/><path d="${arc(18)}" stroke="${b.cur.n>=b.goal?BL:BT}" stroke-width="22"/>
       ${num(90,a)}${num(268,b)}${won?`<path d="M166 141l9 9 18-20" stroke="var(--fg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`:""}</svg>
     <div class="dr-ps">${who("me",myP(),S.me.name||"Moi",LI)}${who("pa",p,nm,BL)}</div><p class="dr-t">${txt}</p></div>`; }
 
-/* Dernière activité du binôme, avec le Bravo, et l'entrée vers le fil. */
+/* La journée d'une personne en une carte : exercices, course, trophées et félicitations. */
 const CHEV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-const agoTxt=k=>{ const n=diffDays(dayStart(TD),dayStart(k)); return n===0?"aujourd'hui":n===1?"hier":dayStart(k).toLocaleDateString("fr-FR",n<7?{weekday:"long"}:{day:"numeric",month:"long"}); };
-function lastHTML(p){ const g=feedGroups(p).sort((a,b)=>(b.date+(b.tro?"0":"1")).localeCompare(a.date+(a.tro?"0":"1")))[0]; let h=`<div class="muted" style="padding-bottom:4px">Pas encore de séance de ${esc(pName(p))}.</div>`;
-  if(g){ const L=g.tro?[{n:g.tro.name,d:"Nouveau trophée"+(g.tro.lbl?" · "+g.tro.lbl:"")}]:briefOf(p,g.entries), key=g.tro?"t:"+g.tro.k:"s:"+g.date, done=(D.profile.kudos||{})[key], more=L.length-1;
-    const kt=g.tro?`te félicite pour ton trophée « ${g.tro.name} »`:`te félicite pour ta séance ${kWhen(g.date)}`;
-    h=`<div class="dl-h"><div><div class="dl-w">${esc(pName(p))}, ${agoTxt(g.date)}</div><div class="dl-n">${esc(L[0].n)}</div><div class="dl-d num">${esc(L[0].d)}${more>0?` · et ${more} autre${more>1?"s":""}`:""}</div></div>
-      <button type="button" class="kudo${done?" done":""}" data-kudo="${esc(key)}" data-kt="${esc(kt)}" aria-label="${done?"Bravo envoyé":"Bravo"}"${done?" disabled":""}>${KICO}</button></div>`; }
-  return `<div class="card dl">${h}<button type="button" class="dl-f" id="duo-fil"><span>Tout le fil</span>${CHEV}</button></div>`; }
+const agoTxt=k=>{ const n=diffDays(dayStart(TD),dayStart(k)); return n===0?"Aujourd'hui":n===1?"Hier":cap(dayStart(k).toLocaleDateString("fr-FR",n<7?{weekday:"long"}:{day:"numeric",month:"long"})); };
+function dayCard(g,when){ const mine=g.p.log===D.log, L=briefOf(g.p,g.entries), more=L.length-4;
+  return `<button type="button" class="dl-h${mine?" me":""}" data-day="${esc(g.date)}" aria-label="Voir le détail"><b>${mine?"Ta séance":L.length?"Séance de "+esc(pName(g.p)):esc(pName(g.p))}</b><span class="num">${when}</span></button>
+    <div style="margin-top:4px">${L.slice(0,4).map(x=>`<div class="dl-l"><b>${esc(x.n)}</b><span class="num">${esc(x.d)}</span></div>`).join("")}${more>0?`<div class="dl-l"><span>et ${more} autre${more>1?"s":""}</span></div>`:""}</div>${troPills(g)}`; }
+/* Sous les anneaux : la dernière séance du binôme et l'entrée vers la conversation. */
+function lastHTML(p){ const g=feedGroups(p).sort((a,b)=>b.date.localeCompare(a.date))[0], n=unread();
+  return `<div class="card dl">${g?dayCard(g,agoTxt(g.date))+reactBar(g):`<div class="muted" style="padding-bottom:4px">Pas encore de séance de ${esc(pName(p))}.</div>`}<button type="button" class="dl-f" id="duo-conv"><span>Ouvrir la conversation${n?`<span class="dl-n num">${n}</span>`:""}</span>${CHEV}</button></div>`; }
+
+/* ===== Conversation : séances, félicitations et messages, dans l'ordre =====
+   Mes messages : profile.talk=[{id,t,x}] (supprimé : del et u). Chacun n'écrit que dans sa ligne, l'autre la lit. */
+const CNV={n:40,del:null,busy:false};
+const talkOf=p=>(Array.isArray(p.profile.talk)?p.profile.talk:[]).filter(m=>m&&!m.del&&typeof m.x==="string"&&m.t>0);
+const seenAt=()=>{ try{ const v=+localStorage.getItem("duofit:conv"); if(v) return v; localStorage.setItem("duofit:conv",Date.now()); }catch(e){} return Date.now(); };
+function unread(){ const p=DUO.partner; if(!p) return 0; const s=seenAt(); return talkOf(p).filter(m=>m.t>s).length+Object.values(p.profile.kudos||{}).filter(t=>t>s).length; }
+function renderConv(){ const p=DUO.partner, el=$("conv-body"), low=el.scrollHeight-el.scrollTop-el.clientHeight<80, hm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}), A=[];
+  $("conv-ttl").textContent=pName(p); $("conv-i").placeholder="Écrire à "+pName(p);
+  [...feedGroups(myP()),...feedGroups(p)].forEach(g=>{ const mine=g.p!==p, d0=+dayStart(g.date), t=Math.max(0,...g.entries.map(e=>e.t||0)), ok=t>=d0&&t<d0+DAY, rx=mine&&reactOf(p.profile,g);
+    A.push({t:ok?t:d0,h:`<div class="cv-c${mine?" me":""}">${dayCard(g,ok?hm(t):"")}${mine?"":reactBar(g)}</div>${rx?`<div class="cv-b">${RX[rx][1]}${RX[rx][0]}</div>`:""}`}); });
+  talkOf(p).forEach(m=>A.push({t:m.t,h:`<div class="cv-b">${esc(m.x.slice(0,500))}</div>`}));
+  talkOf(myP()).forEach(m=>A.push({t:m.t,h:`<button type="button" class="cv-b me" data-msg="${esc(m.id)}">${esc(m.x)}</button>${CNV.del===m.id?`<button type="button" class="cv-x" data-mdel="${esc(m.id)}">Supprimer</button>`:""}`}));
+  A.sort((a,b)=>a.t-b.t); let day="", h=A.length>CNV.n?`<button type="button" class="linkbtn" id="conv-more">Voir plus ancien</button>`:"";
+  A.slice(-CNV.n).forEach(x=>{ const k=isoDay(new Date(x.t)); if(k!==day){ day=k; h+=`<div class="cv-d">${agoTxt(k)}</div>`; } h+=x.h; });
+  el.innerHTML=h||`<div class="muted" style="text-align:center;padding:24px 0">Vos séances et vos messages apparaîtront ici.</div>`; if(low) el.scrollTop=el.scrollHeight;
+  if(openSheet==="sh-conv") try{ localStorage.setItem("duofit:conv",Date.now()); }catch(e){} }
+function openConv(){ if(!DUO.partner) return; tap(); CNV.n=40; CNV.del=null; sheet("sh-conv"); renderDuo(); $("conv-body").scrollTop=$("conv-body").scrollHeight; pullPartner(); }
+async function sendMsg(x){ x=x.trim().slice(0,500); if(!x) return; const P=D.profile; P.talk=[...(P.talk||[]),{id:uid(),t:Date.now(),x}]; P.t=Date.now(); persist(); renderConv(); $("conv-body").scrollTop=$("conv-body").scrollHeight; await syncNow(); pushFn("msg",x); }
+/* Conversation ouverte : on regarde toutes les 15 s si le binôme a écrit. */
+async function pullPartner(){ const c=client(); if(!c||!DUO.pid||CNV.busy) return; CNV.busy=true;
+  try{ const {data:u}=await c.from("duofit_state").select("updated_at").eq("user_id",DUO.pid).maybeSingle();
+    if(u&&u.updated_at!==DUO.pupd){ const {data:ps}=await c.from("duofit_state").select("data,updated_at").eq("user_id",DUO.pid).maybeSingle(); if(ps&&ps.data){ DUO.partner=sanitize(ps.data); DUO.pupd=ps.updated_at; renderDuo(); } } }catch(e){} CNV.busy=false; }
+setInterval(()=>{ if(openSheet==="sh-conv"&&document.visibilityState==="visible") pullPartner(); },15000);
+$("conv-f").addEventListener("submit",e=>{ e.preventDefault(); const i=$("conv-i"), x=i.value; i.value=""; tap(); sendMsg(x); });
+$("conv-fil").addEventListener("click",()=>openFil());
+$("conv-body").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.dataset.rx) return;
+  if(b.id==="conv-more"){ const el=$("conv-body"), h=el.scrollHeight; CNV.n+=40; renderConv(); el.scrollTop=el.scrollHeight-h; return; }
+  if(b.dataset.day){ openFil(b.dataset.day); return; }
+  if(b.dataset.msg){ CNV.del=CNV.del===b.dataset.msg?null:b.dataset.msg; renderConv(); return; }
+  if(b.dataset.mdel){ const m=(D.profile.talk||[]).find(x=>x.id===b.dataset.mdel); if(m){ m.del=1; m.x=""; m.u=Date.now(); D.profile.t=Date.now(); persist(); } CNV.del=null; tap(); renderConv(); } });
 
 /* Fiche d'une personne : totaux, série, jokers, niveaux. */
 function openDuoP(w){ const me=w==="me", p=me?myP():DUO.partner; if(!p) return; const t=me?weekTot(TD):pWeek(p), st=stStats(p), nm=me?(S.me.name||"Moi"):pName(p), c=me?"var(--accent)":"var(--partner)", lv=me?[]:pLevels(p).slice(0,5);
@@ -3302,18 +3351,18 @@ $("duop-body").addEventListener("click",e=>{ if(e.target.closest("#duop-stats"))
 
 /* Le fil : une semaine par écran, deux brins qui se croisent les jours où vous vous entraînez tous les deux. */
 const FIL={w:null,day:null};
-function openFil(){ tap(); FIL.w=isoDay(monday(dayStart(TD))); FIL.day=null; renderFil(); sheet("sh-fil"); $("fil-body").scrollTop=0; }
+function openFil(day){ tap(); FIL.w=isoDay(monday(dayStart(day||TD))); FIL.day=day||null; renderFil(); sheet("sh-fil"); $("fil-body").scrollTop=0; }
 function filPath(X,side,a,b){ const H=62; let d=`M${X[a]} ${a*H+31}`;
   for(let i=a;i<b;i++){ const y=i*H+31, k=X[i]===52&&X[i+1]===52?side[i+1]:null; d+=k!=null?`C${k} ${y+22} ${k} ${y+40} 52 ${y+H}`:`C${X[i]} ${y+34} ${X[i+1]} ${y+28} ${X[i+1]} ${y+H}`; } return d; }
-function renderFil(){ const p=DUO.partner, G=[...feedGroups(myP(),"var(--accent)"),...feedGroups(p,"var(--partner)")], back=$("fil-back"), H=62;
-  if(FIL.day){ back.style.visibility=""; $("fil-ttl").textContent=longDate(FIL.day); $("fil-body").innerHTML=feedHTML(G.filter(g=>g.date===FIL.day),50); return; }
-  back.style.visibility="hidden"; $("fil-ttl").textContent="Le fil";
+function renderFil(){ const p=DUO.partner, G=[...feedGroups(myP(),"var(--accent)"),...feedGroups(p,"var(--partner)")], back=$("fil-back"), H=62; back.textContent=FIL.day?"Semaine":"Conversation";
+  if(FIL.day){ $("fil-ttl").textContent=longDate(FIL.day); $("fil-body").innerHTML=feedHTML(G.filter(g=>g.date===FIL.day),50); return; }
+  $("fil-ttl").textContent="La semaine";
   const ks=weekOf(FIL.w), cw=isoDay(monday(dayStart(TD))), first=G.length?isoDay(monday(dayStart(G.map(g=>g.date).sort()[0]))):cw, end=ks.includes(TD)?ks.indexOf(TD):6;
-  const on=(k,mine)=>G.find(g=>g.date===k&&!g.tro&&(g.p!==p)===mine), sA=[],sB=[]; let l=26,r=78;
+  const on=(k,mine)=>G.find(g=>g.date===k&&g.entries.length&&(g.p!==p)===mine), sA=[],sB=[]; let l=26,r=78;
   const xA=[],xB=[]; ks.forEach((k,i)=>{ sA[i]=l; sB[i]=r; const both=on(k,true)&&on(k,false); xA[i]=both?52:l; xB[i]=both?52:r; if(both) [l,r]=[r,l]; });
   const line=(X,sd,c)=>`<path d="${filPath(X,sd,0,end)}" stroke="${c}" stroke-width="7"/>${end<6?`<path d="${filPath(X,sd,end,6)}" stroke="${c}" stroke-width="5" stroke-dasharray="1 11" opacity=".4"/>`:""}`;
   const node=(x,i,c)=>`<circle cx="${x}" cy="${i*H+31}" r="13" fill="${c}" stroke="#111113" stroke-width="4"/>`;
-  let nd="", rows=""; ks.forEach((k,i)=>{ const a=on(k,true), b=on(k,false), y=i*H+31, tr=G.some(g=>g.date===k&&g.tro);
+  let nd="", rows=""; ks.forEach((k,i)=>{ const a=on(k,true), b=on(k,false), y=i*H+31, tr=G.some(g=>g.date===k&&g.tros.length);
     if(a&&b) nd+=`<circle cx="52" cy="${y}" r="21" fill="#111113"/><path d="M52 ${y-17}a17 17 0 0 0 0 34z" fill="${sA[i]>52?"var(--partner)":"var(--accent)"}"/><path d="M52 ${y-17}a17 17 0 0 1 0 34z" fill="${sA[i]>52?"var(--accent)":"var(--partner)"}"/>`;
     else if(a) nd+=node(xA[i],i,"var(--accent)"); else if(b) nd+=node(xB[i],i,"var(--partner)");
     const L=[...(a?briefOf(a.p,a.entries):[]),...(b?briefOf(b.p,b.entries):[])], names=[...new Set(L.map(x=>x.n))], has=L.length||tr;
@@ -3323,7 +3372,7 @@ function renderFil(){ const p=DUO.partner, G=[...feedGroups(myP(),"var(--accent)
     <div class="fil"><svg width="104" height="${7*H}" viewBox="0 0 104 ${7*H}" fill="none" stroke-linecap="round" aria-hidden="true">${line(xB,sB,"var(--partner)")}${line(xA,sA,"var(--accent)")}${nd}</svg>${rows}</div>`; }
 $("fil-body").addEventListener("click",e=>{ const b=e.target.closest("[data-fd],[data-fw]"); if(!b) return; tap();
   if(b.dataset.fd) FIL.day=b.dataset.fd; else FIL.w=isoDay(addD(dayStart(FIL.w),+b.dataset.fw)); renderFil(); $("fil-body").scrollTop=0; });
-$("fil-back").addEventListener("click",()=>{ tap(); FIL.day=null; renderFil(); });
+$("fil-back").addEventListener("click",()=>{ if(!FIL.day){ openConv(); return; } tap(); FIL.day=null; renderFil(); });
 
 /* Options : synchro et déliaison. */
 function openDuoO(){ tap(); $("duoo-body").innerHTML=`<div class="note" style="padding:0 4px;font-size:15px">${DUO.pupd?`Dernière synchro de ${esc(pName(DUO.partner))} : ${new Date(DUO.pupd).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}`:"Pas encore de synchro."}</div>
@@ -3331,7 +3380,7 @@ function openDuoO(){ tap(); $("duoo-body").innerHTML=`<div class="note" style="p
 $("duo-more").addEventListener("click",openDuoO);
 const ICON_DUO=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>`;
 $("duo-body").addEventListener("input",e=>{ if(e.target.id==="duo-code") DUO.code=e.target.value.toUpperCase(); });
-["duo-body","duoo-body"].forEach(id=>$(id).addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b||b.dataset.kudo) return; if(b.dataset.dp){ openDuoP(b.dataset.dp); return; } if(b.id==="duo-fil"){ openFil(); return; } const c=client(); tap();
+["duo-body","duoo-body"].forEach(id=>$(id).addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b||b.dataset.rx) return; if(b.dataset.day){ openFil(b.dataset.day); return; } if(b.dataset.dp){ openDuoP(b.dataset.dp); return; } if(b.id==="duo-conv"){ openConv(); return; } const c=client(); tap();
   if(b.id==="duo-goprof"){ location.hash="profil"; return; }
   if(b.id==="duo-reload"){ if(openSheet==="sh-duoo") sheet(null); DUO.st=DUO.st==="linked"?"linked":"init"; renderDuo(); await syncNow(); loadDuo(); return; }
   if(b.id==="duo-copy"){ try{ await navigator.clipboard.writeText(DUO.row.code); toast("Code copié"); }catch(x){ toast("Code : "+DUO.row.code); } return; }

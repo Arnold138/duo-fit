@@ -173,19 +173,56 @@ test('Duo relié : fiches, options, fil et Bravo gardent toutes les infos', t =>
   assert.match(card, /1\s?500kg soulevés/); assert.match(card, /5,2km courus/); assert.match(card, /Ses niveaux/); assert.match(card, /Jokers/);
   app.$('duo-more').click();
   assert.ok(app.$('duo-reload') && app.$('duo-leave'));
-  app.$('duo-fil').click();
+  app.$('duo-conv').click();
+  assert.equal(app.run('openSheet'), 'sh-conv');
+  app.$('conv-fil').click();
   const fil = app.$('fil-body'), day = d => fil.querySelector(`[data-fd="${d}"]`);
   assert.equal(fil.querySelectorAll('.fil-d').length, 7);
   assert.match(day('2026-06-15').textContent, /Tous les deux/);
   assert.equal(day('2026-06-18').disabled, true);
   day('2026-06-15').click();
   assert.equal(fil.querySelectorAll('.fd').length, 2);
-  fil.querySelector('[data-kudo]').click();
+  fil.querySelector('[data-rx="c"]').click();
   assert.ok(app.saved().profile.kudos['s:2026-06-15']);
-  assert.match(fil.textContent, /Bravo envoyé/);
+  assert.equal(app.saved().profile.kd['s:2026-06-15'], 'c');
+  assert.equal(fil.querySelector('[data-rx="c"]').getAttribute('aria-pressed'), 'true');
   app.$('fil-back').click();
   fil.querySelector('[data-fw="-7"]').click();
   day('2026-06-10').click(); // un trophée sans séance reste consultable
   assert.match(fil.textContent, /Nouveau record/);
   assert.deepEqual(app.errors, []);
+});
+
+test('conversation : muscu, course et trophées d’un même jour tiennent dans une seule carte', t => {
+  const app = openDuo(t, [free('a1', '2026-06-15', 'bench', SETS)]);
+  app.run(`(DUO.partner.log.push({id:"p3",t:3,date:"2026-06-15",kind:"run",title:"Course",run:{km:3,sec:1000}}), DUO.partner.profile.troLog=["a","b","c"].map(k=>({k,id:k,d:"2026-06-15",name:"T"+k,lbl:"",ic:"star",tier:0})), renderDuo(), 0)`);
+  app.$('duo-conv').click();
+  const cards = [...app.$('conv-body').querySelectorAll('.cv-c:not(.me)')].filter(c => /Squat/.test(c.textContent));
+  assert.equal(cards.length, 1);
+  assert.match(cards[0].textContent, /3 km/); assert.match(cards[0].textContent, /Ta.*Tb.*Tc/);
+  assert.equal(cards[0].querySelectorAll('[data-rx]').length, 4);
+  assert.deepEqual(app.errors, []);
+});
+
+test('conversation : écrire, lire sans injection, puis supprimer sans effacer l’entrée', t => {
+  const app = openDuo(t, [free('a1', '2026-06-15', 'bench', SETS)]), body = app.$('conv-body');
+  app.run(`(localStorage.setItem("duofit:conv", Date.now()-1000), DUO.partner.profile.talk=[{id:"m1",t:Date.now()-1,x:"<img src=x> salut"}], renderDuo(), 0)`);
+  assert.equal(app.$('tab-duo').classList.contains('new'), true);
+  app.$('duo-conv').click();
+  assert.equal(app.$('tab-duo').classList.contains('new'), false);
+  assert.equal(body.querySelector('img'), null); assert.match(body.textContent, /<img src=x> salut/);
+  app.type('conv-i', 'Bien joué');
+  app.$('conv-f').dispatchEvent(new app.window.Event('submit', { cancelable: true, bubbles: true }));
+  assert.equal(app.saved().profile.talk[0].x, 'Bien joué'); assert.equal(app.$('conv-i').value, '');
+  body.querySelector('[data-msg]').click(); body.querySelector('[data-mdel]').click();
+  assert.doesNotMatch(body.textContent, /Bien joué/);
+  assert.equal(app.saved().profile.talk[0].del, 1);
+  assert.deepEqual(app.errors, []);
+});
+
+test('conversation : la fusion de deux appareils garde tous les messages et les suppressions', t => {
+  const app = openApp({ state: state(LOG) }); t.after(app.close);
+  const mk = (t0, talk) => state([], profile({ t: t0, talk }));
+  const got = app.run(`mergeStates(${JSON.stringify(mk(5, [{ id: 'a', t: 1, x: 'un' }, { id: 'b', t: 2, x: 'deux' }]))}, ${JSON.stringify(mk(9, [{ id: 'a', t: 1, x: '', del: 1, u: 8 }, { id: 'c', t: 3, x: 'trois' }]))}).profile.talk`);
+  assert.deepEqual(got.map(m => [m.id, !!m.del]), [['a', true], ['b', false], ['c', false]]);
 });

@@ -161,7 +161,10 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Bug** : quand Duo se rechargeait pendant que le doigt était posé sur l'écran, la carte touchée était remplacée et l'app ne recevait jamais la fin du toucher. La barre restait cachée jusqu'au toucher suivant. L'app écoute maintenant la fin du toucher aussi sur l'élément touché. Le masquage automatique ne change pas.
 
 ## v1.19 — Onglet Duo allégé
-- **Anneaux** : une fois les comptes reliés, l'onglet tient sur un écran. Deux anneaux entrelacés montrent les séances de la semaine de chacun sur son propre objectif, et s'illuminent quand la semaine Duo est réussie. Dessous, la dernière activité du binôme avec « Bravo ».
-- **Rangé, pas supprimé** : totaux, série, jokers et niveaux sont dans la fiche de chacun (toucher son nom) ; synchro et déliaison dans « ⋯ » ; le nombre de trophées dans la coupe.
-- **Le fil en tresse** (`sh-fil`) : une semaine par vue, deux brins qui se croisent les jours où vous vous entraînez tous les deux. Toucher un jour ouvre les séances, trophées et « Bravo » ; les flèches remontent tout l'historique.
-- Sans binôme relié, l'onglet ne change pas. Aucune donnée ni table modifiée.
+- **Anneaux** : une fois les comptes reliés, deux anneaux entrelacés montrent les séances de la semaine de chacun sur son propre objectif, et s'illuminent quand la semaine Duo est réussie. Dessous, la dernière séance du binôme.
+- **Une carte par jour** : muscu, course et trophées d'une même journée sont réunis, avec quatre félicitations à toucher (Bravo, En feu, Costaud, Machine). Avant : une carte par trophée, chacune avec son « Bravo ».
+- **Conversation** (`sh-conv`) : séances, félicitations et messages écrits dans l'ordre. Les messages sont dans `profile.talk` (`[{id,t,x}]`, supprimé = `del` et `u`), les félicitations dans `profile.kudos` et `profile.kd` ; `mergeStates` réunit les messages des deux appareils. Point bleu sur l'onglet quand il y a du nouveau.
+- **La semaine en tresse** (`sh-fil`) : deux brins qui se croisent les jours où vous vous entraînez tous les deux. Toucher un jour ouvre tout le détail.
+- **Rangé, pas supprimé** : totaux, série, jokers et niveaux sont dans la fiche de chacun (toucher son nom) ; synchro et déliaison dans « ⋯ ».
+- **Une seule notification par séance** : `duofit-push` l'envoie 30 min après la dernière série notée, avec les trophées. L'app n'envoie plus rien elle-même au début d'une séance ni à chaque trophée. Colonne ajoutée : `duofit_push.last_partner`.
+- Sans binôme relié, l'écran ne change pas, sauf les trophées, qui rejoignent la carte du jour.
