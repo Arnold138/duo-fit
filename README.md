@@ -156,3 +156,6 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 ## v1.17 — Barre d'onglets tout en bas, masquée automatiquement
 - **Bug iOS 26 (WebKit 301108)** : ouverte depuis l'écran d'accueil, l'app recevait une fenêtre trop courte de la hauteur de la barre de l'heure. La page (`html`) demande maintenant toute la hauteur de l'écran, ce qui fait grandir la fenêtre. Secours `html.short` si iOS ne suit pas.
 - **Barre** : plus basse (juste au-dessus du trait d'accueil), plus fine, onglet actif sur fond vert léger. Elle disparaît dès que la page bouge, revient à l'arrêt, et se range après 4 s sans contact ; toucher l'écran la rappelle (`BAR`).
+
+## v1.18 — La barre d'onglets revient toujours dans Duo
+- **Bug** : quand Duo se rechargeait pendant que le doigt était posé sur l'écran, la carte touchée était remplacée et l'app ne recevait jamais la fin du toucher. La barre restait cachée jusqu'au toucher suivant. L'app écoute maintenant la fin du toucher aussi sur l'élément touché. Le masquage automatique ne change pas.

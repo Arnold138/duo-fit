@@ -117,3 +117,23 @@ test('barre d’onglets : cachée quand la page bouge, de retour à l’arrêt, 
   assert.equal(hid(), false);
   assert.deepEqual(app.errors, []);
 });
+
+test('barre d’onglets : revient même si Duo se recharge pendant que le doigt fait défiler', async t => {
+  const app = openApp({ state: state(LOG) }); t.after(app.close);
+  const w = app.window, bar = w.document.querySelector('.tabbar'), page = app.$('s-duo');
+  const hid = () => bar.classList.contains('hid'), wait = ms => new Promise(r => setTimeout(r, ms));
+  const move = y => { page.scrollTop = y; page.dispatchEvent(new w.Event('scroll')); };
+  app.run('(BAR.rest=40, showTab("duo"), 0)');
+  await wait(60);
+  const card = app.$('duo-body').firstElementChild;
+  card.dispatchEvent(new w.Event('touchstart', { bubbles: true }));
+  move(0); move(80);
+  app.run('(renderDuo(), 0)'); // les données du binôme arrivent : la carte sous le doigt est remplacée
+  assert.equal(card.isConnected, false);
+  await wait(120);
+  assert.equal(hid(), true, 'le doigt est encore posé');
+  card.dispatchEvent(new w.Event('touchend', { bubbles: true })); // le navigateur l’envoie à la carte d’origine
+  await wait(120);
+  assert.equal(hid(), false);
+  assert.deepEqual(app.errors, []);
+});

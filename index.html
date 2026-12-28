@@ -2248,8 +2248,11 @@ const BAR={rest:350,idle:4000};
   BAR.show=show;
   document.addEventListener("scroll",e=>{ const el=e.target; if(!el||!el.classList||!el.classList.contains("screen")||el.hidden) return;
     const y=el.scrollTop, dy=Math.abs(y-(last.has(el)?last.get(el):y)); if(dy>3) hide(); if(dy>3||!last.has(el)) last.set(el,y); settle(BAR.rest); },{capture:true,passive:true});
-  addEventListener("touchstart",()=>{ down=true; },{capture:true,passive:true});
-  ["touchend","touchcancel"].forEach(k=>addEventListener(k,e=>{ down=!!(e.touches&&e.touches.length); if(!down) settle(tb.classList.contains("hid")?BAR.rest:0); },{capture:true,passive:true}));
+  const end=e=>{ down=!!(e.touches&&e.touches.length); if(!down) settle(tb.classList.contains("hid")?BAR.rest:0); }, ENDS=["touchend","touchcancel"];
+  /* Si l'élément touché est remplacé pendant le geste (Duo qui se recharge), la fin du toucher ne remonte plus jusqu'à la page : on l'écoute aussi sur lui. */
+  const lost=e=>{ if(!e.currentTarget.isConnected) end(e); };
+  addEventListener("touchstart",e=>{ down=true; if(e.target!==window) ENDS.forEach(k=>e.target.addEventListener(k,lost,{passive:true})); },{capture:true,passive:true});
+  ENDS.forEach(k=>addEventListener(k,end,{capture:true,passive:true}));
   addEventListener("pointermove",e=>{ if(e.pointerType==="mouse") show(); },{passive:true});
   tb.addEventListener("focusin",show); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) show(); }); show(); })();
 /* ===== Synchro : écran ===== */
