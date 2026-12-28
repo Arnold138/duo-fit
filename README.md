@@ -157,6 +157,18 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Bug iOS 26 (WebKit 301108)** : ouverte depuis l'écran d'accueil, l'app recevait une fenêtre trop courte de la hauteur de la barre de l'heure. La page (`html`) demande maintenant toute la hauteur de l'écran, ce qui fait grandir la fenêtre. Secours `html.short` si iOS ne suit pas.
 - **Barre** : plus basse (juste au-dessus du trait d'accueil), plus fine, onglet actif sur fond vert léger. Elle disparaît dès que la page bouge, revient à l'arrêt, et se range après 4 s sans contact ; toucher l'écran la rappelle (`BAR`).
 
+## v1.18 — La barre d'onglets revient toujours dans Duo
+- **Bug** : quand Duo se rechargeait pendant que le doigt était posé sur l'écran, la carte touchée était remplacée et l'app ne recevait jamais la fin du toucher. La barre restait cachée jusqu'au toucher suivant. L'app écoute maintenant la fin du toucher aussi sur l'élément touché. Le masquage automatique ne change pas.
+
+## v1.19 — Onglet Duo allégé
+- **Anneaux** : une fois les comptes reliés, deux anneaux entrelacés montrent les séances de la semaine de chacun sur son propre objectif, et s'illuminent quand la semaine Duo est réussie. Dessous, la dernière séance du binôme.
+- **Une carte par jour** : muscu, course et trophées d'une même journée sont réunis, avec quatre félicitations à toucher (Bravo, En feu, Costaud, Machine). Avant : une carte par trophée, chacune avec son « Bravo ».
+- **Conversation** (`sh-conv`) : séances, félicitations et messages écrits dans l'ordre. Les messages sont dans `profile.talk` (`[{id,t,x}]`, supprimé = `del` et `u`), les félicitations dans `profile.kudos` et `profile.kd` ; `mergeStates` réunit les messages des deux appareils. Point bleu sur l'onglet quand il y a du nouveau.
+- **La semaine en tresse** (`sh-fil`) : deux brins qui se croisent les jours où vous vous entraînez tous les deux. Toucher un jour ouvre tout le détail.
+- **Rangé, pas supprimé** : totaux, série, jokers et niveaux sont dans la fiche de chacun (toucher son nom) ; synchro et déliaison dans « ⋯ ».
+- **Une seule notification par séance** : `duofit-push` l'envoie 30 min après la dernière série notée, avec les trophées. L'app n'envoie plus rien elle-même au début d'une séance ni à chaque trophée. Colonne ajoutée : `duofit_push.last_partner`.
+- Sans binôme relié, l'écran ne change pas, sauf les trophées, qui rejoignent la carte du jour.
+
 ## v1.20 — Vélocité : le compteur
 - **Un seul exercice à l'écran**, celui de la dernière série filmée : compteur de vitesse, une touche par répétition, une phrase, trois chiffres. Toucher le nom de l'exercice pour en changer.
 - **Repères RPE 7, 8 et 9 sur le cadran** (`veMarks`) : réglés sur ses séries filmées dès 5 séries notées, sinon formule générale du mouvement. Sans formule (dips par exemple), cadran neutre.
