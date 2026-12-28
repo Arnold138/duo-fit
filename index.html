@@ -636,23 +636,36 @@ button.avatar{cursor:pointer}
 .plan{display:flex;flex-direction:column;gap:12px}
 /* Programme : le corps qui s'allume */
 .pg-top{align-items:center;gap:10px}.pg-btns{display:flex;gap:8px;flex:none}
-.pg-feel,.pg-more{height:44px;border:0;border-radius:22px;background:var(--surface);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;font:600 15px/1 var(--font)}
-.pg-feel{padding:0 15px;gap:8px}.pg-feel i{width:10px;height:10px;border-radius:5px}.pg-more{width:44px}
-@media (max-width:389px){.pg-top .ltitle{font-size:29px}.pg-feel{padding:0 12px}}
-.pg{display:flex;flex-direction:column;gap:18px}
-.pg-hero{position:relative;display:flex;min-height:clamp(270px,calc(100dvh - 366px),500px)}
+.pg-more{height:44px;border:0;border-radius:22px;background:var(--surface);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;font:600 15px/1 var(--font)}
+.pg-more{width:44px;position:relative}.pg-more.pn::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:6px;background:var(--warn);border:2px solid var(--bg,#000)}
+.pg{--pgc:var(--accent);display:flex;flex-direction:column;gap:16px}.pg[data-l="2"]{--pgc:var(--warn)}.pg[data-l="1"]{--pgc:#FF6961}
+.pg #pg-low{display:flex;flex-direction:column;gap:16px}
+/* Curseur de forme : on glisse, les charges suivent */
+.pg-f{background:var(--surface);border-radius:20px;padding:12px 16px 13px}
+.pg-fh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:var(--fg2);font-weight:500}.pg-fh b{font-size:17px;font-weight:700;color:var(--pgc);transition:color .3s}
+.pg-t{position:relative;height:44px;touch-action:none;cursor:pointer;margin:1px 0}
+.pg-t input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.pg-t .pg-tk{position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:var(--surface3);overflow:hidden}
+.pg-t .pg-tk i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--x));background:var(--pgc);transition:transform .25s cubic-bezier(.2,.9,.25,1),background .3s}
+.pg-t .pg-th{position:absolute;left:0;right:30px;top:7px;height:30px;transform:translateX(calc(var(--x)*100%));transition:transform .25s cubic-bezier(.2,.9,.25,1);pointer-events:none}
+.pg-t .pg-th i{display:block;width:30px;height:30px;border-radius:15px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pg-t:focus-within .pg-th i{outline:2px solid var(--pgc);outline-offset:2px}
+.pg-e{font-size:14px;font-weight:600;line-height:1.35;min-height:19px}
+@media (prefers-reduced-motion:reduce){.pg-t .pg-tk i,.pg-t .pg-th{transition:none}}
+.pg-hero{position:relative;display:flex;min-height:clamp(270px,calc(100dvh - 482px),440px)}
 .pg-l{position:relative;z-index:1;width:54%;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:4px 0 4px 4px;pointer-events:none}
 .pg-l h2{margin:0;font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.04;overflow-wrap:break-word;hyphens:auto}
 .pg-s{font-size:15px;color:var(--fg2);margin-top:7px;line-height:1.35}
-.pg-m{display:flex;flex-direction:column;gap:9px;font-size:16px;font-weight:600}.pg-m span{display:flex;align-items:center;gap:9px}.pg-m i{width:10px;height:10px;border-radius:5px;background:var(--accent)}
+.pg-m{display:flex;flex-direction:column;gap:9px;font-size:16px;font-weight:600}.pg-m span{display:flex;align-items:center;gap:9px}.pg-m i{width:10px;height:10px;border-radius:5px;background:var(--pgc);transition:background .3s}
 .pg-w{font-size:42px;font-weight:800;letter-spacing:-1.8px;line-height:1.08;white-space:nowrap}.pg-w small{font-size:19px;letter-spacing:0;font-weight:700}
 .pg-w.tx{font-size:21px;letter-spacing:-.4px;line-height:1.25;white-space:normal}
 .pg-r{font-size:16px;font-weight:600;margin-top:3px}.pg-n{font-size:13px;line-height:1.35;color:var(--warn);margin-top:5px}
 .pg-b{position:absolute;right:-6px;top:0;bottom:0;width:58%;border:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:flex-end}
-.pg-b svg{height:100%;width:100%}
+.pg-b svg{height:100%;width:100%}.pg-b .on{fill:var(--pgc);transition:fill .3s}
 @keyframes pgOn{from{fill:#2C2C2E;fill-opacity:1}}
 .pg-b.go .on{animation:pgOn .7s ease-out both}
 @media (prefers-reduced-motion:reduce){.pg-b.go .on{animation:none}}
+@media (max-height:720px){.pg{gap:10px}.pg #pg-low{gap:10px}.pg-top{padding-bottom:6px}.pg-hero{min-height:232px}.pg-l{gap:8px}.pg-l h2{font-size:25px}.pg-s{margin-top:4px;font-size:14px}.pg-m{gap:4px;font-size:14px}.pg-w{font-size:34px}.pg-f{padding:9px 14px 9px}}
 .pg-c{position:relative;margin:0 -16px;padding:0 16px 2px}.pg-c .chip{min-height:44px;border-radius:22px;padding:0 15px;font-size:15px;background:var(--surface)}
 .pg-c .chip[aria-pressed="true"]{background:#fff;color:#000}
 .pg-row{min-height:58px;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--fg);font:600 17px/1.3 var(--font);display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 4px;cursor:pointer}
@@ -848,7 +861,7 @@ button.avatar{cursor:pointer}
     <!-- PROGRAMME : séance proposée par le coach -->
     <section class="screen" id="s-prog" aria-label="Programme" hidden>
       <div class="largehead pg-top"><div><div class="eyebrow" id="plan-sub"></div><h1 class="ltitle">Programme</h1></div>
-        <div class="pg-btns"><button type="button" class="pg-feel" id="pg-feel" data-pgo="form"></button><button type="button" class="pg-more" data-pgo="menu" aria-label="Plus d'options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div></div>
+        <div class="pg-btns"><button type="button" class="pg-more" id="pg-more" data-pgo="menu" aria-label="Plus d'options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div></div>
       <div class="stack">
         <div class="stack" id="recap" hidden></div>
         <div class="pg" id="plan"></div>
@@ -1997,24 +2010,44 @@ function pgBody(L){ const W={}; L.filter(B=>!B.block).forEach(B=>Object.entries(
   const main=pgMus(L[0].id), w=k=>Object.entries(main).reduce((a,[m,v])=>a+(v>=1&&!!BM_BACK[m]===k?v:0),0), back=PG.side!=null?PG.side:w(true)>w(false);
   const k=(S.me.gender==="female"?"f":"m")+(back?"b":"f"), key=k+JSON.stringify(W), go=key!==PG.key; PG.key=key;
   return {W,back,html:`<button type="button" class="pg-b${go?" go":""}" data-pgside="${back?0:1}" aria-label="Corps vu de ${back?"dos":"face"}, toucher pour le retourner"><svg viewBox="${BMV[k]}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${BODY[k].map(([sl,ds])=>{ const m=BMM[sl], v=m?W[m]||0:0;
-    return ds.split("|").map(d=>`<path d="${d}" ${v?`class="on" data-m="${m}" fill="var(--accent)" fill-opacity="${v>=1?1:.42}"`:`fill="${sl in BMM?"#2C2C2E":"#1C1C1E"}"`}/>`).join(""); }).join("")}</svg></button>`}; }
+    return ds.split("|").map(d=>`<path d="${d}" ${v?`class="on" data-m="${m}" fill-opacity="${v>=1?1:.42}"`:`fill="${sl in BMM?"#2C2C2E":"#1C1C1E"}"`}/>`).join(""); }).join("")}</svg></button>`}; }
 function pgTop(M){ if(M.block) return `<div class="pg-w tx">Pas aujourd'hui</div><div class="pg-n">${esc(M.why[0]||"")}. Choisis un autre mouvement.</div>`;
   if(M.run) return `<div class="label">Course</div><div class="pg-w tx">${esc(M.txt)}</div>${M.pace?`<div class="pg-r num">${paceStr(M.pace[0],1)} à ${paceStr(M.pace[1],1)} /km</div>`:""}`;
-  const t=M.top, warn=t.was!=null?`au lieu de ${showAny(M.id,t.was)} kg`:M.pz&&M.pz.v>=3?`${M.pz.zone} ${M.pz.raw}/10 : séance adaptée`:"";
+  const t=M.top, warn=M.pz&&M.pz.v>=3?`${M.pz.zone} ${M.pz.raw}/10 : séance adaptée`:"";
   return `<div class="label">${M.tol?"Test léger":"Top set"}</div><div class="pg-w num">${showAny(M.id,t.load)}<small> kg</small></div><div class="pg-r num">${t.sets>1?t.sets+" × ":""}${t.reps} rep${t.reps>1?"s":""} · RPE ${fmt1(t.rpe)}</div>${warn?`<div class="pg-n">${esc(warn)}</div>`:""}`; }
+/* Ce que la forme change, dit en clair (comparé à la même séance en forme « Normal ») */
+function pgEffect(R){ const F=R.F, M=R.list[0], cap=F.lvl<(TODAY.lvl||3)?"Limité par ta fatigue récente. ":""; if(!M||M.block) return "";
+  if(M.run) return cap+(F.lvl===3?"Course prévue, sans changement":F.lvl>3?FT[F.lvl].n+" : "+(F.lvl===5?"lignes droites en plus":"course prévue"):"Course allégée");
+  if(F.lvl===3||M.tol) return cap+"Séance prévue, sans changement";
+  const N=planBlocks({lvl:3,t:FT[3],why:[]}).list[0], d=M.top.load-N.top.load, n=x=>(x.top.sets||0)+(x.bo?x.bo.sets:0)+(x.ex?x.ex.sets:0)+x.acc.reduce((a,y)=>a+(y.off?0:y.s),0), k=n(N)-n(M), L=[];
+  if(d) L.push(`${d<0?"−":"+"}${fmt1(Math.abs(d))} kg au top set`); if(k>0) L.push(`${k} série${k>1?"s":""} en moins`); if(M.bonus) L.push("1 back-off en plus si c'est facile");
+  return cap+(L.join(", ")||"Séance prévue, sans changement"); }
+function pgFeel(l){ l=Math.max(1,Math.min(5,l)); if(l===(TODAY.lvl||3)) return; TODAY.lvl=l; try{ localStorage.setItem("duofit:feel",JSON.stringify({d:todayISO(),l})); }catch(e){} tap(); renderPlan(); }
+function pgInit(){ $("plan").innerHTML=`<div class="pg-hero" id="pg-hero"></div>
+    <div class="pg-f" id="pg-f"><div class="pg-fh"><span>Ma forme</span><b id="pg-fn"></b></div>
+      <div class="pg-t" id="pg-t"><input type="range" id="pg-r" min="1" max="5" step="1" aria-label="Ma forme aujourd'hui"><div class="pg-tk"><i></i></div><div class="pg-th"><i></i></div></div><div class="pg-e" id="pg-e" aria-live="polite"></div></div>
+    <div id="pg-low"></div>`;
+  const t=$("pg-t"), at=e=>{ const r=t.getBoundingClientRect(); pgFeel(1+Math.round((e.clientX-r.left-15)/Math.max(1,r.width-30)*4)); }; let on=false;
+  t.addEventListener("pointerdown",e=>{ on=true; try{ t.setPointerCapture(e.pointerId); }catch(x){} at(e); });
+  t.addEventListener("pointermove",e=>{ if(on) at(e); });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>t.addEventListener(k,()=>{ on=false; }));
+  $("pg-r").addEventListener("input",e=>pgFeel(+e.target.value)); }
 function renderPlan(){ const R=planBlocks(), L=R.list, F=R.F, mv=planMoves(), np=Object.keys(COACH.pain).length;
-  $("plan-sub").textContent="";
-  $("pg-feel").innerHTML=`<i style="background:${F.lvl===1?"#FF6961":F.lvl===2||np?"var(--warn)":"var(--accent)"}"></i>${FEELN[F.lvl]}`;
-  $("pg-feel").setAttribute("aria-label",`Ma forme : ${FEELN[F.lvl]}${np?`, ${np} douleur${np>1?"s":""} en cours`:""}`);
+  $("plan-sub").textContent=""; $("pg-more").classList.toggle("pn",np>0);
+  $("pg-more").setAttribute("aria-label",np?`Plus d'options, ${np} douleur${np>1?"s":""} en cours`:"Plus d'options");
   renderProg(R);
   if(!L.length){ $("plan").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
-  const M=L[0], G=pgBody(L), add=L.slice(1), mus=Object.entries(G.W).sort((a,b)=>b[1]-a[1]).slice(0,4), can=L.some(B=>!B.block);
+  if(!$("pg-hero")){ PG.key=""; pgInit(); }
+  const v=TODAY.lvl||3; $("plan").dataset.l=F.lvl; $("pg-r").value=v; $("pg-r").setAttribute("aria-valuetext",FEELN[F.lvl]); $("pg-t").style.setProperty("--x",(v-1)/4); $("pg-fn").textContent=FEELN[F.lvl]; $("pg-e").textContent=pgEffect(R);
+  const M=L[0], key0=PG.key, G=pgBody(L), add=L.slice(1), mus=Object.entries(G.W).sort((a,b)=>b[1]-a[1]).slice(0,4), can=L.some(B=>!B.block);
   const sub=[M.run||M.block?"":M.tol?"Test de tolérance":STY[M.style].n, M.min&&!M.block?`${M.min} min`:""].filter(Boolean).join(" · ");
   const chip=id=>{ const w=painOf(id==="__run"?ZC.__run:zcOf(id)).v>=6; return `<button class="chip" type="button" data-pgm="${esc(id)}" aria-pressed="${id===M.id}"${w?' style="opacity:.6"':""}>${id==="__run"?"Course à pied":esc(shortNm(id))}${w?" ⚠":""}</button>`; };
   const old=$("plan").querySelector(".pg-c"), x=old?old.scrollLeft:0;
-  $("plan").innerHTML=`<div class="pg-hero">${G.html}<div class="pg-l"><div><h2 lang="fr">${esc(M.nm)}</h2>${sub?`<div class="pg-s">${esc(sub)}</div>`:""}${add.length?`<div class="pg-s">+ ${add.map(B=>esc(B.run?"Course à pied":shortNm(B.id))).join(", ")}</div>`:""}</div>
-      ${mus.length?`<div class="pg-m">${mus.map(([m,v])=>`<span><i style="opacity:${v>=1?1:.42}"></i>${esc(m)}</span>`).join("")}</div>`:""}<div>${pgTop(M)}</div></div></div>
-    <div class="chips pg-c" role="group" aria-label="Mouvement">${[...mv.ids,...(mv.run?["__run"]:[])].map(chip).join("")}</div>
+  /* Même corps : on le garde, seule sa couleur change en douceur */
+  if(PG.key!==key0||!$("pg-hero").firstChild) $("pg-hero").innerHTML=G.html+`<div class="pg-l" id="pg-l"></div>`;
+  $("pg-l").innerHTML=`<div><h2 lang="fr">${esc(M.nm)}</h2>${sub?`<div class="pg-s">${esc(sub)}</div>`:""}${add.length?`<div class="pg-s">+ ${add.map(B=>esc(B.run?"Course à pied":shortNm(B.id))).join(", ")}</div>`:""}</div>
+      ${mus.length?`<div class="pg-m">${mus.map(([m,v])=>`<span><i style="opacity:${v>=1?1:.42}"></i>${esc(m)}</span>`).join("")}</div>`:""}<div>${pgTop(M)}</div>`;
+  $("pg-low").innerHTML=`<div class="chips pg-c" role="group" aria-label="Mouvement">${[...mv.ids,...(mv.run?["__run"]:[])].map(chip).join("")}</div>
     <button class="btn-primary" type="button" id="plan-go"${can?"":" disabled"}>${L.every(B=>B.run||B.block)?"Noter ma course":"Commencer la séance"}</button>`;
   const c=$("plan").querySelector(".pg-c"), on=c.querySelector('[aria-pressed="true"]'); c.scrollLeft=x;
   if(on&&(on.offsetLeft<c.scrollLeft+16||on.offsetLeft+on.offsetWidth>c.scrollLeft+c.clientWidth-16)) c.scrollLeft=on.offsetLeft+on.offsetWidth/2-c.clientWidth/2; }
@@ -2022,8 +2055,8 @@ function renderPlan(){ const R=planBlocks(), L=R.list, F=R.F, mv=planMoves(), np
 function pgMove(id){ PK.pick=null; PK.style=null; PK.add=PK.add.filter(x=>x!==id); PG.side=null; if(mainId()!==id) PK.pick=id; }
 function openProg(v,from){ PG.v=v; PG.from=!!from; renderProg(); if(openSheet!=="sh-prog") sheet("sh-prog"); $("pg-body").scrollTop=0; }
 function renderProg(R){ R=R||planBlocks(); const L=R.list, M=L[0], v=PG.v, why=[...COACH.why,...R.F.why]; L.forEach(B=>B.why.forEach(w=>{ if(!why.includes(w)) why.push(w); }));
-  $("pg-ttl").textContent={menu:"Programme",all:"Toute la séance",chg:"Changer la séance",form:"Ma forme"}[v]; $("pg-back").style.visibility=PG.from?"visible":"hidden";
-  if(v==="menu"){ $("pg-body").innerHTML=[["all","Toute la séance"],["chg","Changer de type ou de mouvement"],["form","Ma forme et mes douleurs"]].map(([k,t])=>`<button type="button" class="pg-row" data-pgo="${k}">${t}${CHEV}</button>`).join(""); return; }
+  $("pg-ttl").textContent={menu:"Programme",all:"Toute la séance",chg:"Changer la séance",form:"Forme et douleurs"}[v]; $("pg-back").style.visibility=PG.from?"visible":"hidden";
+  if(v==="menu"){ $("pg-body").innerHTML=[["all","Toute la séance"],["chg","Changer de type ou de mouvement"],["form","Mes douleurs et le pourquoi"]].map(([k,t])=>`<button type="button" class="pg-row" data-pgo="${k}">${t}${CHEV}</button>`).join(""); return; }
   if(v==="form"){ $("pg-body").innerHTML=formBlock(why); return; }
   if(!M){ $("pg-body").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
   if(v==="all"){ $("pg-body").innerHTML=(M.lbl?`<div class="label">Cycle ${M.cyc} · ${esc(M.lbl)}</div>`:"")+L.map((B,i)=>`<div class="stack" style="gap:10px${i?";border-top:.5px solid var(--sep);padding-top:14px":""}">${blockHTML(B)}</div>`).join("")+

@@ -159,5 +159,6 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 
 ## v1.21 — Programme : le corps qui s'allume
 - **Écran** : le corps (homme ou femme selon le profil) avec les muscles du jour allumés, le mouvement, le top set, et les autres mouvements à toucher en bas. Toucher le corps le retourne (face / dos).
-- **Rangé, rien de supprimé** : la pastille de forme ouvre « Ma forme » (ressenti, douleurs, explications) ; les trois points ouvrent « Toute la séance » (échauffement, back-offs, volume, accessoires, e1RM), « Changer la séance » (type, à la place, en plus) et « Ma forme ».
+- **Curseur « Ma forme »** : on glisse d'« Épuisé » à « Au top », le top set et le corps changent en direct, et une phrase dit ce qui change (kilos et séries en moins).
+- **Rangé, rien de supprimé** : les trois points ouvrent « Toute la séance » (échauffement, back-offs, volume, accessoires, e1RM), « Changer la séance » (type, à la place, en plus) et « Forme et douleurs » (douleurs, explications). Un point orange signale une douleur en cours.
 - Les calculs de séance n'ont pas changé.

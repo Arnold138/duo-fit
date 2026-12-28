@@ -30,15 +30,24 @@ test('rien de perdu : la feuille montre échauffement, back-offs, volume, access
   assert.equal(c.$('pg-ttl').textContent, 'Programme');
 });
 
-test('forme : se dire épuisé baisse le top set affiché', t => {
+test('curseur de forme : épuisé baisse la charge et le dit, le choix est gardé pour la journée', t => {
   const c = open(t, state([], profile()));
   q(c, '[data-pgm="squat"]').click();
   const kg = () => parseFloat(q(c, '#plan .pg-w').textContent.replace(',', '.'));
   const avant = kg();
-  c.click('pg-feel');
-  q(c, '#pg-body [data-tfeel="1"]').click();
+  const corps = q(c, '#plan svg');
+  c.type('pg-r', 1);
   assert.ok(kg() < avant);
-  assert.match(c.$('pg-feel').textContent, /Épuisé/);
+  assert.equal(c.$('pg-fn').textContent, 'Épuisé');
+  const ecart = String(avant - kg()).replace('.', ',');
+  assert.ok(c.$('pg-e').textContent.includes(`−${ecart} kg au top set`), c.$('pg-e').textContent);
+  assert.match(c.$('pg-e').textContent, /séries? en moins/);
+  assert.equal(q(c, '#plan svg'), corps); // le corps n'est pas redessiné : sa couleur glisse
+  assert.equal(c.run('planBlocks().F.lvl'), 1);
+  assert.equal(JSON.parse(c.window.localStorage.getItem('duofit:feel')).l, 1);
+  c.type('pg-r', 3);
+  assert.equal(kg(), avant);
+  assert.match(c.$('pg-e').textContent, /sans changement/);
 });
 
 test('douleur forte : le mouvement bloqué le dit et ne propose pas de charge', t => {
