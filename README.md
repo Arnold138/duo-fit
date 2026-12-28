@@ -159,3 +159,9 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 
 ## v1.18 — La barre d'onglets revient toujours dans Duo
 - **Bug** : quand Duo se rechargeait pendant que le doigt était posé sur l'écran, la carte touchée était remplacée et l'app ne recevait jamais la fin du toucher. La barre restait cachée jusqu'au toucher suivant. L'app écoute maintenant la fin du toucher aussi sur l'élément touché. Le masquage automatique ne change pas.
+
+## v1.19 — Onglet Duo allégé
+- **Anneaux** : une fois les comptes reliés, l'onglet tient sur un écran. Deux anneaux entrelacés montrent les séances de la semaine de chacun sur son propre objectif, et s'illuminent quand la semaine Duo est réussie. Dessous, la dernière activité du binôme avec « Bravo ».
+- **Rangé, pas supprimé** : totaux, série, jokers et niveaux sont dans la fiche de chacun (toucher son nom) ; synchro et déliaison dans « ⋯ » ; le nombre de trophées dans la coupe.
+- **Le fil en tresse** (`sh-fil`) : une semaine par vue, deux brins qui se croisent les jours où vous vous entraînez tous les deux. Toucher un jour ouvre les séances, trophées et « Bravo » ; les flèches remontent tout l'historique.
+- Sans binôme relié, l'onglet ne change pas. Aucune donnée ni table modifiée.

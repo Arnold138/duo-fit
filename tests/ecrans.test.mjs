@@ -137,3 +137,55 @@ test('barre d’onglets : revient même si Duo se recharge pendant que le doigt 
   assert.equal(hid(), false);
   assert.deepEqual(app.errors, []);
 });
+
+const PARTNER = state([
+  free('p1', '2026-06-15', 'squat', [[6, 50, 8], [6, 50, 8], [6, 50, 8], [6, 50, 8], [6, 50, 8]]),
+  { id: 'p2', t: 2, date: '2026-06-16', kind: 'run', title: 'Course', run: { km: 5.2, sec: 1872 } },
+], profile({ kind: 'custom', name: 'Léa <b>', gender: 'female', bw: 60, goal: 2, ex: [], troLog: [{ k: 'pr:1', id: 'pr', d: '2026-06-10', name: 'Nouveau record', lbl: '', ic: 'star', tier: 0 }] }));
+const openDuo = (t, log) => {
+  const app = openApp({ state: state(log, profile({ goal: 3 })) }); t.after(app.close);
+  app.run(`(showTab("duo"), DUO.st="linked", DUO.partner=sanitize(${JSON.stringify(PARTNER)}), renderDuo(), 0)`);
+  return app;
+};
+const SETS = [[5, 100, 8], [5, 100, 8], [5, 100, 8], [5, 100, 8], [5, 100, 8]];
+
+test('Duo relié : les anneaux comptent chacun sur son objectif et disent ce qu’il manque', t => {
+  const app = openDuo(t, [free('a1', '2026-06-15', 'bench', SETS)]);
+  const nums = [...app.$('duo-body').querySelectorAll('svg text')].map(x => x.textContent);
+  assert.deepEqual(nums, ['1/3', '2/2']);
+  assert.match(app.$('duo-body').textContent, /Il te manque 2 séances/);
+  assert.equal(app.$('tro-wrap').textContent, '');
+  assert.equal(app.$('duo-more').hidden, false);
+  assert.equal(app.$('duo-body').querySelector('.dr-p b b'), null, 'le nom saisi reste du texte');
+  assert.deepEqual(app.errors, []);
+});
+
+test('Duo relié : la semaine réussie s’affiche quand les deux objectifs sont atteints', t => {
+  const app = openDuo(t, ['2026-06-15', '2026-06-16', '2026-06-17'].map((d, i) => free('a' + i, d, 'bench', SETS)));
+  assert.match(app.$('duo-body').textContent, /Semaine Duo réussie/);
+  assert.deepEqual(app.errors, []);
+});
+
+test('Duo relié : fiches, options, fil et Bravo gardent toutes les infos', t => {
+  const app = openDuo(t, [free('a1', '2026-06-15', 'bench', SETS)]), body = app.$('duo-body');
+  body.querySelector('[data-dp="pa"]').click();
+  const card = app.$('duop-body').textContent;
+  assert.match(card, /1\s?500kg soulevés/); assert.match(card, /5,2km courus/); assert.match(card, /Ses niveaux/); assert.match(card, /Jokers/);
+  app.$('duo-more').click();
+  assert.ok(app.$('duo-reload') && app.$('duo-leave'));
+  app.$('duo-fil').click();
+  const fil = app.$('fil-body'), day = d => fil.querySelector(`[data-fd="${d}"]`);
+  assert.equal(fil.querySelectorAll('.fil-d').length, 7);
+  assert.match(day('2026-06-15').textContent, /Tous les deux/);
+  assert.equal(day('2026-06-18').disabled, true);
+  day('2026-06-15').click();
+  assert.equal(fil.querySelectorAll('.fd').length, 2);
+  fil.querySelector('[data-kudo]').click();
+  assert.ok(app.saved().profile.kudos['s:2026-06-15']);
+  assert.match(fil.textContent, /Bravo envoyé/);
+  app.$('fil-back').click();
+  fil.querySelector('[data-fw="-7"]').click();
+  day('2026-06-10').click(); // un trophée sans séance reste consultable
+  assert.match(fil.textContent, /Nouveau record/);
+  assert.deepEqual(app.errors, []);
+});
