@@ -2,7 +2,11 @@
 
 Appli web de musculation et course (PWA iPhone), en français. Toute l'appli tient dans `index.html` (HTML, CSS, JS), sans compilation ni framework. Garder cette forme.
 
-**Fusionner dans `main` met en ligne aussitôt** (GitHub Pages). Travailler sur une branche, ouvrir une pull request, laisser Arnold fusionner.
+**Fusionner dans `main` met en ligne aussitôt** (GitHub Pages). Travailler sur une branche et ouvrir une pull request.
+
+- **Correction d'une erreur** : la publier directement (fusionner soi-même), sans attendre un « vas-y », dès que les tests passent et que le vérificateur dit `PUBLIER`. Prévenir Arnold ensuite.
+- **Nouvelle idée, maquette ou changement de fonction** : attendre son oui, puis construire et fusionner de la même façon.
+- **Changement de base Supabase** : toujours son accord à part.
 
 ## Cadrer la demande avant de coder
 
@@ -20,6 +24,15 @@ Les demandes d'Arnold sont souvent dictées et courtes. Les reformuler soi-même
 - Ne jamais affaiblir ni supprimer un test pour qu'il passe. Signaler tout test existant modifié.
 - Nouvel outil ou nouvelle dépendance : vérifier qu'il existe vraiment, qu'il est sûr et nécessaire avant de l'installer.
 - Finir par : ce qui a changé, le résultat des tests, ce qui n'a pas pu être vérifié.
+
+## Vérificateur : obligatoire avant chaque fusion
+
+Lancer le sous-agent `verificateur` (`.claude/agents/verificateur.md`) après toute modification de `index.html`, `sw.js` ou `supabase/`. Demande permanente d'Arnold : pas besoin de la lui redemander.
+
+- Lui donner la demande d'Arnold mot pour mot et la branche, sans lui dire que tout va bien. S'il n'est pas dans la liste des sous-agents, lancer un sous-agent général avec la consigne de lire ce fichier et de le suivre.
+- `CORRIGER D'ABORD` : corriger, puis le relancer sur ce qui a changé.
+- Fonction ajoutée, déplacée ou modifiée : mettre à jour `.claude/verificateur/fonctions.md` dans la même pull request.
+- `node .claude/verificateur/parcours.mjs` ouvre tous les écrans au format iPhone pour les deux profils (moins d'une minute).
 
 ## Tester
 

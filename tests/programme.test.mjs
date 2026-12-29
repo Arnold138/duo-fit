@@ -103,7 +103,7 @@ test('fatigue : chaque ligne allégée dit ce qui était prévu, et rien ne s’
   c.type('pg-r', 1);
   const top = q(c, '#pg-q .pg-qr').textContent;
   assert.ok(top.includes(`au lieu de 1 × ${avant.top.reps} à ${String(avant.top.load).replace('.', ',')} kg`), top);
-  assert.match(c.$('pg-q').textContent, /Leg curlau lieu de 3 × 102 × 10/);
+  assert.match(c.$('pg-q').textContent, /Leg curlau lieu de 3 × 10 @82 × 10RPE 7/); // v1.23 : les accessoires ont aussi leur RPE
 });
 
 test('course ou mouvement bloqué : pas de tableau de séries vide', t => {
