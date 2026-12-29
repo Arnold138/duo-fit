@@ -2096,7 +2096,7 @@ function pgBody(L){ const W={}; L.filter(B=>!B.block).forEach(B=>Object.entries(
 function pgTop(M){ if(M.block) return `<div class="pg-w tx">Pas aujourd'hui</div><div class="pg-n">${esc(M.why[0]||"")}. Choisis un autre mouvement.</div>`;
   if(M.run) return `<div class="label">Course</div><div class="pg-w tx">${esc(M.txt)}</div>${M.pace?`<div class="pg-r num">${paceStr(M.pace[0],1)} à ${paceStr(M.pace[1],1)} /km</div>`:""}`;
   const t=M.top, warn=M.pz&&M.pz.v>=3?`${M.pz.zone} ${M.pz.raw}/10 : séance adaptée`:"";
-  return `<div class="label">${M.tol?"Test léger":"Top set"}</div><div class="pg-w num">${showAny(M.id,t.load)}<small> kg</small></div><div class="pg-r num">${t.sets} série${t.sets>1?"s":""} de ${t.reps} · RPE ${fmt1(t.rpe)}</div>${warn?`<div class="pg-n">${esc(warn)}</div>`:""}`; }
+  return `<div class="label">${M.tol?"Test léger":"Top set"}</div><div class="pg-w num">${showAny(M.id,t.load)}${isAdded(M.id)&&t.load===0?"":"<small> kg</small>"}</div><div class="pg-r num">${t.sets} série${t.sets>1?"s":""} de ${t.reps} · RPE ${fmt1(t.rpe)}</div>${warn?`<div class="pg-n">${esc(warn)}</div>`:""}`; }
 const nSets=x=>(x.top?x.top.sets:0)+(x.bo?x.bo.sets:0)+(x.ex?x.ex.sets:0)+x.acc.reduce((a,y)=>a+(y.off?0:y.s),0);
 /* Toute la séance à l'écran : une ligne par exercice. N = la même séance en forme « Normal », pour dire ce que la fatigue change. */
 function pgRows(B){ const L=[], add=(n,q)=>L.push({n,s:q.sets,r:q.reps,load:q.load,rpe:q.rpe});
@@ -2105,18 +2105,18 @@ function pgRows(B){ const L=[], add=(n,q)=>L.push({n,s:q.sets,r:q.reps,load:q.lo
 function pgList(R){ const L=R.list.filter(B=>!B.block&&!B.run); if(!L.length) return "";
   const N=R.F.lvl===3?[]:planBlocks({lvl:3,t:FT[3],why:[]}).list, tot=L.reduce((a,B)=>a+nSets(B),0);
   const kg=(B,x)=>showAny(B.id,x.load)+(isAdded(B.id)&&x.load===0?"":" kg"), sr=x=>`${x.s} × ${x.r}`;
-  const row=(B,x,o,i)=>{ const old=o&&(o.s!==x.s||o.r!==x.r||o.load!==x.load)?`au lieu de ${sr(o)}${o.load!=null&&o.load!==x.load?` à ${kg(B,o)}`:""}`:"";
+  const row=(B,x,o,i)=>{ const old=o&&(o.s!==x.s||o.r!==x.r||o.load!==x.load||o.rpe!==x.rpe)?`au lieu de ${sr(o)}${o.load!=null&&o.load!==x.load?` à ${kg(B,o)}`:""}${o.load===x.load&&o.rpe!==x.rpe?` @${fmt1(o.rpe)}`:""}`:"";
     return `<div class="pg-qr"><span class="n">${esc(x.n)}${old?`<small class="ch">${esc(old)}</small>`:""}${B.bonus&&x.n==="Back-offs"?`<small class="ch">+1 si le top set sort facile</small>`:""}</span><span class="x num">${esc(sr(x))}</span><span class="c num">${x.load!=null?`${kg(B,x)}<small>RPE ${fmt1(x.rpe)}</small>`:`RPE ${fmt1(x.rpe)}`}</span></div>`; };
-  return `<div class="pg-qh"><b class="num">${tot} série${tot>1?"s":""}</b><span>séries × reps</span></div>`+L.map(B=>{ const rs=pgRows(B), nb=N.find(x=>x.id===B.id&&!x.block&&!x.tol), os=nb&&!B.tol?pgRows(nb):[];
+  return `<div class="pg-qh"><b class="num">${tot} série${tot>1?"s":""}</b><span>séries × reps</span></div>`+L.map(B=>{ const rs=pgRows(B), nb=N.find(x=>x.id===B.id&&!x.block), os=nb?pgRows(nb):[];
     return (R.list.length>1?`<div class="pg-qb">${esc(B.nm)}</div>`:"")+rs.map(x=>row(B,x,os.find(o=>o.n===x.n))).join("")+
       os.filter(o=>!rs.some(x=>x.n===o.n)).map(o=>`<div class="pg-qr off"><span class="n">${esc(o.n)}</span><span class="x">retiré aujourd'hui</span></div>`).join(""); }).join(""); }
 /* Ce que la forme change, dit en clair (comparé à la même séance en forme « Normal ») */
 function pgEffect(R){ const F=R.F, M=R.list[0], cap=F.lvl<(TODAY.lvl||3)?"Limité par ta fatigue récente. ":""; if(!M||M.block) return "";
   if(M.run) return cap+(F.lvl===3?"Course prévue, sans changement":F.lvl>3?FT[F.lvl].n+" : "+(F.lvl===5?"lignes droites en plus":"course prévue"):"Course allégée");
-  if(F.lvl===3||M.tol) return cap+"Séance prévue, sans changement";
-  const N=planBlocks({lvl:3,t:FT[3],why:[]}).list[0], d=M.top.load-N.top.load, k=nSets(N)-nSets(M), L=[];
+  const same=M.pz&&M.pz.v>=3?"Séance adaptée à ta douleur":"Séance prévue, sans changement"; if(F.lvl===3) return cap+same;
+  const N=planBlocks({lvl:3,t:FT[3],why:[]}).list[0], d=M.tol===N.tol?M.top.load-N.top.load:0, k=nSets(N)-nSets(M), L=[];
   if(d) L.push(`${d<0?"−":"+"}${fmt1(Math.abs(d))} kg au top set`); if(k>0) L.push(`${k} série${k>1?"s":""} en moins`); if(M.bonus) L.push("1 back-off en plus si c'est facile");
-  return cap+(L.join(", ")||"Séance prévue, sans changement"); }
+  return cap+(L.join(", ")||same); }
 function pgFeel(l){ l=Math.max(1,Math.min(5,l)); if(l===(TODAY.lvl||3)) return; TODAY.lvl=l; try{ localStorage.setItem("duofit:feel",JSON.stringify({d:todayISO(),l})); }catch(e){} tap(); renderPlan(); }
 function pgInit(){ $("plan").innerHTML=`<div class="pg-hero" id="pg-hero"></div>
     <div class="pg-f" id="pg-f"><div class="pg-fh"><span>Ma forme</span><b id="pg-fn"></b></div>
@@ -2192,7 +2192,7 @@ function painPicker(){ const active=Object.entries(COACH.pain);
     <div class="note" style="padding:0;color:var(--warn)">Arrête et consulte si : douleur vive et soudaine, claquement, gonflement, fourmillements, douleur qui irradie ou qui réveille la nuit.</div>
     <button class="pill-btn" type="button" id="pn-save" ${PN.zone?"":"disabled"}>Enregistrer</button></div>`; }
 function nextBlock(){ try{ const B=planBlocks().list[0]; if(!B||B.block) return "";
-  const txt=B.run?esc(B.txt):`${esc(B.nm)} · ${B.tol?"test léger":`${STY[B.style].n.toLowerCase()} · ${nSets(B)} séries, dont top set ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)} kg @${fmt1(B.top.rpe)}`}`;
+  const txt=B.run?esc(B.txt):`${esc(B.nm)} · ${B.tol?`test léger ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`:`${STY[B.style].n.toLowerCase()} · ${nSets(B)} séries, dont top set ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`}`;
   return `<div class="next"><span class="eyebrow">Prochaine séance</span><div style="font-size:15px;font-weight:600">${txt}</div></div>`; }catch(e){ return ""; } }
 /* Pendant la séance : le top set réel règle les back-offs */
 /* Rejouable : à chaque top set coché ou corrigé, on repart des back-offs prévus. Une série faite, changée ou retirée à la main est respectée. */
@@ -3999,10 +3999,11 @@ if(!kind()) showWelcome();
 (async()=>{ const c=client(); if(!c) return; const {data}=await c.auth.getSession(); if(data.session){ SYNC.status="syncing"; await syncNow(); } })();
 /* Mise à jour : une appli iPhone rouverte garde l'ancienne page en mémoire. À chaque retour, on cherche une nouvelle version ;
    la page se recharge seule, jamais pendant une saisie (feuille ouverte, champ en cours) : sinon, au prochain passage en arrière-plan. */
-const UPD={due:false,quiet:true,go:()=>location.reload()};
-const updSafe=()=>!openSheet&&$("welcome").hidden&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")&&!["sync-email","sync-pass","duo-code"].some(id=>$(id)&&$(id).value);
+const UPD={due:false,quiet:true,file:0,go:()=>location.reload()};
+const updSafe=()=>!openSheet&&!PK.pick&&!PK.add.length&&!PK.style&&Date.now()-UPD.file>3e5&&$("welcome").hidden&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")&&!["sync-email","sync-pass","duo-code"].some(id=>$(id)&&$(id).value);
 function updTry(){ if(UPD.due&&(document.hidden||UPD.quiet)&&updSafe()){ UPD.due=false; UPD.go(); } }
 addEventListener("pointerdown",()=>{ UPD.quiet=false; },true);
+addEventListener("click",e=>{ if(e.target.type==="file") UPD.file=Date.now(); },true); // choix d'une photo ou d'une sauvegarde
 if("serviceWorker" in navigator){ const sw=navigator.serviceWorker; let had=!!sw.controller;
   sw.addEventListener("controllerchange",()=>{ if(had){ UPD.due=true; updTry(); } had=true; });
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) updTry(); else { UPD.quiet=true; updTry(); sw.getRegistration().then(r=>r&&r.update()).catch(()=>{}); } });
