@@ -1,0 +1,73 @@
+# Tout ce que Duo Fit doit savoir faire
+
+Liste de contrôle du sous-agent `verificateur`. Elle dit ce que l'appli **doit** faire, pas comment c'est codé.
+Une fonction ajoutée, déplacée ou modifiée se note ici dans la même pull request. On n'enlève une ligne que si Arnold a demandé de retirer la fonction.
+Dépôt public : ne rien écrire de personnel ici.
+
+Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
+- **Arnold** (`kind:"arnold"`) : homme, dips, tractions, squat, bench en rotation, historique long.
+- **Perso** (`kind:"custom"`) : femme, tractions, squat, RDL et course ; peu d'historique ; un compte à elle.
+
+## Règles d'Arnold, valables partout
+
+- **Une prescription est toujours complète là où on la lit : séries × répétitions × charge, RPE.** Même pour une seule série. Un « 8 reps » seul est une erreur.
+- Rien ne se perd dans une refonte : une info retirée d'un écran doit rester accessible, en peu de touches.
+- Écrans épurés, agréables et intuitifs ; thème sombre, vert lime ; pas de phrases de motivation.
+- Quand on est fatigué, la **charge** baisse, pas seulement le RPE, et on le voit.
+- Même interface Programme pour tous les profils.
+- Une vidéo analysée est enregistrée toute seule (les chiffres, jamais la vidéo).
+- L'onglet Stats ne change pas sans demande.
+- Aucune séance perdue, jamais (règles « Données » de `CLAUDE.md`).
+
+## Accueil et profil
+- Premier lancement : Arnold, nouveau profil, ou connexion à un compte.
+- Questionnaire : prénom, sexe, poids, âge, taille, exercices (catalogue ou ajoutés à la main), une série récente par exercice, course. Modifiable ensuite.
+- Profil : photo (ajout, retrait), objectif de séances par semaine (2 à 6), années de pratique, ancien sportif.
+- Synchro : connexion, création de compte, état, synchro sur deux appareils sans perte. Export et import d'une sauvegarde.
+- Notifications : activation, rappel du soir et son heure, binôme, dimanche.
+
+## Journal
+- Jour vide : une haltère et « Touche », qui ouvre la recherche.
+- Barre des jours (glisser, toucher), retour à aujourd'hui par le titre, calendrier du mois, récap depuis le calendrier.
+- Recherche : récents d'abord, variantes, création d'un exercice manquant, course.
+- Saisie muscu : poids, séries, reps préremplis avec la dernière fois ; RPE et repos facultatifs ; variantes ; niveau en direct ; modifier et supprimer.
+- Saisie course : distance, durée, allure modifiable, effort, type, terrain, dénivelé, note ; niveau en direct ; modifier et supprimer.
+- Jour rempli : total, liste, détail des séries, 1RM estimé, record, mini-courbe, piste de niveau, bulle « i », vidéo « + ».
+- Résumé de séance ; courbe d'un exercice (1 mois, 3 mois, 1 an) ; bulle « i » (salle, compétition, record).
+- Bilan du jour : muscle, force, cardio sur un mois, « Détails avancés ».
+- Un mouvement lesté affiche le lest, et le calcul ajoute le poids du corps.
+
+## Programme
+- Corps homme ou femme, muscles du jour allumés, face et dos.
+- Mouvement du jour : celui fait il y a le plus longtemps ; choix d'un autre mouvement, ou course si le profil court.
+- Séances force, hypertrophie, mixte ; jamais deux fois de suite le même type ; type modifiable ; 45 min au plus, durée affichée.
+- Top set, back-offs, volume et accessoires, chacun avec séries, reps, charge et RPE (accessoires : charge libre) ; échauffement dont la montée suit le top set ; e1RM et cycle.
+- Curseur « Ma forme », de « Épuisé » à « Au top » : charge, séries et phrase changent en direct ; choix gardé pour la journée.
+- Douleur par zone de 0 à 10 : charge réduite, test léger ou mouvement bloqué, seulement pour les exercices concernés ; point orange ; levée de la douleur.
+- À la place, en plus (version réduite), retour à la séance prévue. « Pourquoi cette séance ? ».
+- Commencer la séance : cocher, modifier reps, charge et RPE, back-offs recalculés sur le top set réel, même corrigé après coup, accessoires rappelés, ressenti, supprimer une série ou un exercice, terminer : tout arrive dans le Journal.
+- Charges selon le tableau RPE (3 reps à RPE 7 = 83,7 %), recalées sur les 3 dernières séances, Journal compris.
+
+## Stats
+- Semaine, niveaux, courbe par mouvement, forme et fatigue, records, régularité, volume, course.
+- Carte du corps (7 jours, 30 jours ; moi, binôme ; muscle par muscle). « Ton mois » et mois précédents.
+
+## Vélocité
+- « + » : exercice, charge, vidéo, échelle, point suivi, point perdu puis replacé, correction, verdict simple.
+- Résultat enregistré seul dans la journée, sans doublon ; « Ne pas garder » ; mesure douteuse signalée et exclue des comparaisons.
+- Compteur, repères RPE 7, 8, 9, une touche par rep, changement d'exercice.
+- « Tous les chiffres » : vitesse par charge, max du jour, puissance, trajectoire, blocage, RPE par la vitesse.
+- Sans vidéo : un écran qui dit quoi faire.
+
+## Duo
+- Sans binôme : code à partager, code à saisir, son propre fil.
+- Relié : deux anneaux sur l'objectif de chacun, ce qu'il manque, dernière séance du binôme.
+- Fiche de chacun : totaux, série de semaines, jokers, niveaux. Options : recharger, délier.
+- Conversation : une carte par jour, quatre félicitations, messages, suppression, point bleu si nouveau.
+- Fil de la semaine en tresse, jour par jour, semaines précédentes. Trophées et leur page.
+- Une seule notification par séance du binôme.
+
+## Autour
+- Barre d'onglets : cachée quand la page bouge, de retour à l'arrêt, dans tous les onglets.
+- Hors ligne ; mise à jour reçue sur les téléphones (`CACHE` changé dans `sw.js`).
+- Noms saisis affichés comme du texte, jamais comme du HTML.

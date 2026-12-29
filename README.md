@@ -185,3 +185,11 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Fatigue visible ligne par ligne** : dès que « Ma forme » change, chaque ligne modifiée dit « au lieu de… », et un exercice supprimé est barré.
 - **Mises à jour** : l'app cherche une nouvelle version à chaque retour à l'écran et se recharge seule, jamais pendant une saisie.
 - Les calculs de séance n'ont pas changé.
+
+## v1.23 — Contrôle complet de l'app
+- **Accessoires** : RPE affiché partout (8, ou 7 quand on est fatigué) et rappel dans la feuille de séance.
+- **Échauffement du squat** : la montée suit le top set du jour (avant : 60 → 120 → 170 kg pour tout le monde).
+- **Séance en cours** : corriger le top set après l'avoir coché recalcule les back-offs ; une série faite, changée ou retirée à la main est respectée.
+- **Corrigé** : poubelle du récap dans Programme, textes superposés dans Vélocité, série ouverte par « Tracé de la barre », allure « 5:60 », 1RM différent entre Profil et Journal, régularité (mêmes chiffres que Duo), première saisie préremplie avec la série du profil.
+- **Retiré** : « Minimum / Maximum d'exercices » du questionnaire. Sans effet depuis la v1.13 (un mouvement par séance, plus « En plus »). Les valeurs enregistrées restent.
+- **Vérificateur** : `.claude/agents/verificateur.md`, sa liste `.claude/verificateur/fonctions.md` et son parcours des écrans `.claude/verificateur/parcours.mjs`. Rien de tout cela n'est chargé par l'app.
