@@ -179,3 +179,9 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Curseur « Ma forme »** : on glisse d'« Épuisé » à « Au top », le top set et le corps changent en direct, et une phrase dit ce qui change (kilos et séries en moins).
 - **Rangé, rien de supprimé** : les trois points ouvrent « Toute la séance » (échauffement, back-offs, volume, accessoires, e1RM), « Changer la séance » (type, à la place, en plus) et « Forme et douleurs » (douleurs, explications). Un point orange signale une douleur en cours.
 - Les calculs de séance n'ont pas changé.
+
+## v1.22 — Programme : toutes les séries à l'écran
+- **La séance entière sous le corps** : une ligne par exercice avec séries × répétitions, charge et RPE, et le total de séries. Avant, seul le top set se voyait (« 8 reps »), le reste était dans les trois points.
+- **Fatigue visible ligne par ligne** : dès que « Ma forme » change, chaque ligne modifiée dit « au lieu de… », et un exercice supprimé est barré.
+- **Mises à jour** : l'app cherche une nouvelle version à chaque retour à l'écran et se recharge seule, jamais pendant une saisie.
+- Les calculs de séance n'ont pas changé.

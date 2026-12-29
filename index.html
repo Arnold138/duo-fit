@@ -675,9 +675,17 @@ button.avatar{cursor:pointer}
 .pg-t .pg-th{position:absolute;left:0;right:30px;top:7px;height:30px;transform:translateX(calc(var(--x)*100%));transition:transform .25s cubic-bezier(.2,.9,.25,1);pointer-events:none}
 .pg-t .pg-th i{display:block;width:30px;height:30px;border-radius:15px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .pg-t:focus-within .pg-th i{outline:2px solid var(--pgc);outline-offset:2px}
+/* La séance entière : séries × reps, charge et RPE de chaque exercice */
+.pg-q{background:var(--surface);border-radius:20px;padding:12px 16px 5px}
+.pg-qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--fg2);padding-bottom:7px}.pg-qh b{font-size:17px;color:var(--fg)}
+.pg-qb{font-size:14px;font-weight:700;color:var(--fg2);padding:10px 0 4px;border-top:.5px solid var(--sep)}
+.pg-qr{display:grid;grid-template-columns:minmax(0,1fr) auto 74px;gap:10px;align-items:center;padding:9px 0;border-top:.5px solid var(--sep);font-size:16px}
+.pg-qr .n{font-weight:600;line-height:1.25}.pg-qr small{display:block;font-size:13px;font-weight:500;color:var(--fg2);line-height:1.3;margin-top:2px}.pg-qr small.ch{color:var(--pgc)}
+.pg-qr .x{font-size:21px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}.pg-qr .c{text-align:right;font-weight:700;white-space:nowrap}
+.pg-qr.off .n{color:var(--fg2);text-decoration:line-through}.pg-qr.off .x{font-size:14px;font-weight:600;letter-spacing:0;color:var(--pgc);grid-column:2/4}
 .pg-e{font-size:14px;font-weight:600;line-height:1.35;min-height:19px}
 @media (prefers-reduced-motion:reduce){.pg-t .pg-tk i,.pg-t .pg-th{transition:none}}
-.pg-hero{position:relative;display:flex;min-height:clamp(270px,calc(100dvh - 482px),440px)}
+.pg-hero{position:relative;display:flex;min-height:clamp(240px,calc(100dvh - 600px),340px)}
 .pg-l{position:relative;z-index:1;width:54%;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:4px 0 4px 4px;pointer-events:none}
 .pg-l h2{margin:0;font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.04;overflow-wrap:break-word;hyphens:auto}
 .pg-s{font-size:15px;color:var(--fg2);margin-top:7px;line-height:1.35}
@@ -690,7 +698,7 @@ button.avatar{cursor:pointer}
 @keyframes pgOn{from{fill:#2C2C2E;fill-opacity:1}}
 .pg-b.go .on{animation:pgOn .7s ease-out both}
 @media (prefers-reduced-motion:reduce){.pg-b.go .on{animation:none}}
-@media (max-height:720px){.pg{gap:10px}.pg #pg-low{gap:10px}.pg-top{padding-bottom:6px}.pg-hero{min-height:232px}.pg-l{gap:8px}.pg-l h2{font-size:25px}.pg-s{margin-top:4px;font-size:14px}.pg-m{gap:4px;font-size:14px}.pg-w{font-size:34px}.pg-f{padding:9px 14px 9px}}
+@media (max-height:720px){.pg{gap:10px}.pg #pg-low{gap:10px}.pg-top{padding-bottom:6px}.pg-hero{min-height:208px}.pg-l{gap:8px}.pg-l h2{font-size:25px}.pg-s{margin-top:4px;font-size:14px}.pg-m{gap:4px;font-size:14px}.pg-w{font-size:34px}.pg-f{padding:9px 14px 9px}}
 .pg-c{position:relative;margin:0 -16px;padding:0 16px 2px}.pg-c .chip{min-height:44px;border-radius:22px;padding:0 15px;font-size:15px;background:var(--surface)}
 .pg-c .chip[aria-pressed="true"]{background:#fff;color:#000}
 .pg-row{min-height:58px;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--fg);font:600 17px/1.3 var(--font);display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 4px;cursor:pointer}
@@ -2044,7 +2052,7 @@ function blockHTML(B){ const rm=B.add?`<button class="tr" type="button" data-rma
   const s=l=>showAny(B.id,l), L=[];
   if(!B.add) L.push(["Échauffement",esc(warmOf(B.id))]);
   L.push(B.tol?["Test",`<b class="num">${B.top.sets} × ${B.top.reps} × ${s(B.top.load)} kg</b> @${fmt1(B.top.rpe)}<br><span class="muted" style="font-size:13px">${esc(B.top.note)}</span>`]
-    :["Top set",`<b class="num">${B.top.reps} × ${s(B.top.load)} kg</b> @${fmt1(B.top.rpe)}${B.top.was!=null?`<br><span style="font-size:13px;color:var(--warn)">au lieu de ${s(B.top.was)} kg (${F_TXT[formNow().lvl]})</span>`:""}${B.variant?`<br><span class="muted" style="font-size:13px">Variante : ${esc(B.variant)}</span>`:""}`]);
+    :["Top set",`<b class="num">${B.top.sets} × ${B.top.reps} × ${s(B.top.load)} kg</b> @${fmt1(B.top.rpe)}${B.top.was!=null?`<br><span style="font-size:13px;color:var(--warn)">au lieu de ${s(B.top.was)} kg (${F_TXT[formNow().lvl]})</span>`:""}${B.variant?`<br><span class="muted" style="font-size:13px">Variante : ${esc(B.variant)}</span>`:""}`]);
   if(B.bo) L.push(["Back-offs",`<b class="num">${B.bo.sets} × ${B.bo.reps} × ${s(B.bo.load)} kg</b> @${fmt1(B.bo.rpe)}${B.bonus?` <span class="lime" style="font-size:12.5px">+1 si le top set sort facile</span>`:""}`]);
   if(B.ex) L.push(["Volume",`<b class="num">${B.ex.sets} × ${B.ex.reps} ${esc(B.ex.n)}</b> · ${s(B.ex.load)} kg @${fmt1(B.ex.rpe)}`]);
   else if(B.exOff) L.push(["Volume",`<span class="muted"><s>${esc(B.exOff)}</s> · retiré aujourd'hui</span>`]);
@@ -2062,7 +2070,7 @@ function reasonOf(id){ const ar=kind()!=="custom"&&MOVES[id], c=ar?P.cal[id]:(Q.
   const lp=live().filter(e=>e.kind==="plan"&&e.m===id).pop(); if(ar&&lp&&lp.date===L.date){ const t=reasonArnold(id); if(!t.startsWith("Moyenne")) return t; }
   return `${c.used>1?`Moyenne de tes ${Math.min(3,c.used)} dernières séances`:"Ta dernière séance"}${L&&L.top?` · le ${shortDate(L.date)} : ${L.top[0]} × ${showAny(L.top[3],L.top[1])} kg @${fmt1(L.top[2])}${L.top[3]!==id?` (${lcf(exById(L.top[3]).name)})`:""}`:""}`; }
 const lcf=t=>t.charAt(0).toLowerCase()+t.slice(1);
-/* Programme : l'écran montre le corps, le mouvement et le top set. Tout le reste est dans la feuille « sh-prog ». */
+/* Programme : l'écran montre le corps, le mouvement et la séance (séries × reps, charge, RPE). L'échauffement, le cycle et les explications sont dans la feuille « sh-prog ». */
 const PG={v:"menu",from:false,side:null,key:""};
 const PGCHEV=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
 const pgMus=id=>id==="__run"?{Mollets:1,Quadriceps:.5}:musOf(id)||{};
@@ -2074,18 +2082,32 @@ function pgBody(L){ const W={}; L.filter(B=>!B.block).forEach(B=>Object.entries(
 function pgTop(M){ if(M.block) return `<div class="pg-w tx">Pas aujourd'hui</div><div class="pg-n">${esc(M.why[0]||"")}. Choisis un autre mouvement.</div>`;
   if(M.run) return `<div class="label">Course</div><div class="pg-w tx">${esc(M.txt)}</div>${M.pace?`<div class="pg-r num">${paceStr(M.pace[0],1)} à ${paceStr(M.pace[1],1)} /km</div>`:""}`;
   const t=M.top, warn=M.pz&&M.pz.v>=3?`${M.pz.zone} ${M.pz.raw}/10 : séance adaptée`:"";
-  return `<div class="label">${M.tol?"Test léger":"Top set"}</div><div class="pg-w num">${showAny(M.id,t.load)}<small> kg</small></div><div class="pg-r num">${t.sets>1?t.sets+" × ":""}${t.reps} rep${t.reps>1?"s":""} · RPE ${fmt1(t.rpe)}</div>${warn?`<div class="pg-n">${esc(warn)}</div>`:""}`; }
+  return `<div class="label">${M.tol?"Test léger":"Top set"}</div><div class="pg-w num">${showAny(M.id,t.load)}${isAdded(M.id)&&t.load===0?"":"<small> kg</small>"}</div><div class="pg-r num">${t.sets} série${t.sets>1?"s":""} de ${t.reps} · RPE ${fmt1(t.rpe)}</div>${warn?`<div class="pg-n">${esc(warn)}</div>`:""}`; }
+const nSets=x=>(x.top?x.top.sets:0)+(x.bo?x.bo.sets:0)+(x.ex?x.ex.sets:0)+x.acc.reduce((a,y)=>a+(y.off?0:y.s),0);
+/* Toute la séance à l'écran : une ligne par exercice. N = la même séance en forme « Normal », pour dire ce que la fatigue change. */
+function pgRows(B){ const L=[], add=(n,q)=>L.push({n,s:q.sets,r:q.reps,load:q.load,rpe:q.rpe});
+  if(B.top) add(B.tol?"Test léger":"Top set",B.top); if(B.bo) add("Back-offs",B.bo); if(B.ex) add(B.ex.n,B.ex);
+  B.acc.forEach(a=>{ if(!a.off) L.push({n:a.n,s:a.s,r:a.r}); }); return L; }
+function pgList(R){ const L=R.list.filter(B=>!B.block&&!B.run); if(!L.length) return "";
+  const N=R.F.lvl===3?[]:planBlocks({lvl:3,t:FT[3],why:[]}).list, tot=L.reduce((a,B)=>a+nSets(B),0);
+  const kg=(B,x)=>showAny(B.id,x.load)+(isAdded(B.id)&&x.load===0?"":" kg"), sr=x=>`${x.s} × ${x.r}`;
+  const row=(B,x,o,i)=>{ const old=o&&(o.s!==x.s||o.r!==x.r||o.load!==x.load||o.rpe!==x.rpe)?`au lieu de ${sr(o)}${o.load!=null&&o.load!==x.load?` à ${kg(B,o)}`:""}${o.load===x.load&&o.rpe!==x.rpe?` @${fmt1(o.rpe)}`:""}`:"";
+    return `<div class="pg-qr"><span class="n">${esc(x.n)}${old?`<small class="ch">${esc(old)}</small>`:""}${B.bonus&&x.n==="Back-offs"?`<small class="ch">+1 si le top set sort facile</small>`:""}</span><span class="x num">${esc(sr(x))}</span><span class="c num">${x.load!=null?`${kg(B,x)}<small>RPE ${fmt1(x.rpe)}</small>`:""}</span></div>`; };
+  return `<div class="pg-qh"><b class="num">${tot} série${tot>1?"s":""}</b><span>séries × reps</span></div>`+L.map(B=>{ const rs=pgRows(B), nb=N.find(x=>x.id===B.id&&!x.block), os=nb?pgRows(nb):[];
+    return (R.list.length>1?`<div class="pg-qb">${esc(B.nm)}</div>`:"")+rs.map(x=>row(B,x,os.find(o=>o.n===x.n))).join("")+
+      os.filter(o=>!rs.some(x=>x.n===o.n)).map(o=>`<div class="pg-qr off"><span class="n">${esc(o.n)}</span><span class="x">retiré aujourd'hui</span></div>`).join(""); }).join(""); }
 /* Ce que la forme change, dit en clair (comparé à la même séance en forme « Normal ») */
 function pgEffect(R){ const F=R.F, M=R.list[0], cap=F.lvl<(TODAY.lvl||3)?"Limité par ta fatigue récente. ":""; if(!M||M.block) return "";
   if(M.run) return cap+(F.lvl===3?"Course prévue, sans changement":F.lvl>3?FT[F.lvl].n+" : "+(F.lvl===5?"lignes droites en plus":"course prévue"):"Course allégée");
-  if(F.lvl===3||M.tol) return cap+"Séance prévue, sans changement";
-  const N=planBlocks({lvl:3,t:FT[3],why:[]}).list[0], d=M.top.load-N.top.load, n=x=>(x.top.sets||0)+(x.bo?x.bo.sets:0)+(x.ex?x.ex.sets:0)+x.acc.reduce((a,y)=>a+(y.off?0:y.s),0), k=n(N)-n(M), L=[];
+  const same=M.pz&&M.pz.v>=3?"Séance adaptée à ta douleur":"Séance prévue, sans changement"; if(F.lvl===3) return cap+same;
+  const N=planBlocks({lvl:3,t:FT[3],why:[]}).list[0], d=M.tol===N.tol?M.top.load-N.top.load:0, k=nSets(N)-nSets(M), L=[];
   if(d) L.push(`${d<0?"−":"+"}${fmt1(Math.abs(d))} kg au top set`); if(k>0) L.push(`${k} série${k>1?"s":""} en moins`); if(M.bonus) L.push("1 back-off en plus si c'est facile");
-  return cap+(L.join(", ")||"Séance prévue, sans changement"); }
+  return cap+(L.join(", ")||same); }
 function pgFeel(l){ l=Math.max(1,Math.min(5,l)); if(l===(TODAY.lvl||3)) return; TODAY.lvl=l; try{ localStorage.setItem("duofit:feel",JSON.stringify({d:todayISO(),l})); }catch(e){} tap(); renderPlan(); }
 function pgInit(){ $("plan").innerHTML=`<div class="pg-hero" id="pg-hero"></div>
     <div class="pg-f" id="pg-f"><div class="pg-fh"><span>Ma forme</span><b id="pg-fn"></b></div>
       <div class="pg-t" id="pg-t"><input type="range" id="pg-r" min="1" max="5" step="1" aria-label="Ma forme aujourd'hui"><div class="pg-tk"><i></i></div><div class="pg-th"><i></i></div></div><div class="pg-e" id="pg-e" aria-live="polite"></div></div>
+    <div class="pg-q" id="pg-q" hidden></div>
     <div id="pg-low"></div>`;
   const t=$("pg-t"), at=e=>{ const r=t.getBoundingClientRect(); pgFeel(1+Math.round((e.clientX-r.left-15)/Math.max(1,r.width-30)*4)); }; let on=false;
   t.addEventListener("pointerdown",e=>{ on=true; try{ t.setPointerCapture(e.pointerId); }catch(x){} at(e); });
@@ -2107,6 +2129,7 @@ function renderPlan(){ const R=planBlocks(), L=R.list, F=R.F, mv=planMoves(), np
   if(PG.key!==key0||!$("pg-hero").firstChild) $("pg-hero").innerHTML=G.html+`<div class="pg-l" id="pg-l"></div>`;
   $("pg-l").innerHTML=`<div><h2 lang="fr">${esc(M.nm)}</h2>${sub?`<div class="pg-s">${esc(sub)}</div>`:""}${add.length?`<div class="pg-s">+ ${add.map(B=>esc(B.run?"Course à pied":shortNm(B.id))).join(", ")}</div>`:""}</div>
       ${mus.length?`<div class="pg-m">${mus.map(([m,v])=>`<span><i style="opacity:${v>=1?1:.42}"></i>${esc(m)}</span>`).join("")}</div>`:""}<div>${pgTop(M)}</div>`;
+  const q=pgList(R); $("pg-q").hidden=!q; $("pg-q").innerHTML=q;
   $("pg-low").innerHTML=`<div class="chips pg-c" role="group" aria-label="Mouvement">${[...mv.ids,...(mv.run?["__run"]:[])].map(chip).join("")}</div>
     <button class="btn-primary" type="button" id="plan-go"${can?"":" disabled"}>${L.every(B=>B.run||B.block)?"Noter ma course":"Commencer la séance"}</button>`;
   const c=$("plan").querySelector(".pg-c"), on=c.querySelector('[aria-pressed="true"]'); c.scrollLeft=x;
@@ -2155,7 +2178,7 @@ function painPicker(){ const active=Object.entries(COACH.pain);
     <div class="note" style="padding:0;color:var(--warn)">Arrête et consulte si : douleur vive et soudaine, claquement, gonflement, fourmillements, douleur qui irradie ou qui réveille la nuit.</div>
     <button class="pill-btn" type="button" id="pn-save" ${PN.zone?"":"disabled"}>Enregistrer</button></div>`; }
 function nextBlock(){ try{ const B=planBlocks().list[0]; if(!B||B.block) return "";
-  const txt=B.run?esc(B.txt):`${esc(B.nm)} · ${B.tol?"test léger":`${STY[B.style].n.toLowerCase()} · top set ${B.top.reps} × ${showAny(B.id,B.top.load)} kg @${fmt1(B.top.rpe)}`}`;
+  const txt=B.run?esc(B.txt):`${esc(B.nm)} · ${B.tol?`test léger ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`:`${STY[B.style].n.toLowerCase()} · ${nSets(B)} séries, dont top set ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`}`;
   return `<div class="next"><span class="eyebrow">Prochaine séance</span><div style="font-size:15px;font-weight:600">${txt}</div></div>`; }catch(e){ return ""; } }
 /* Pendant la séance : le top set réel règle les back-offs */
 function autoAdj(i){ const r=CUR.rows[i]; if(!r||!r.top||r.adj||!(r.reps>=1)||r.rpe==null||r.target==null) return; r.adj=1;
@@ -3951,7 +3974,17 @@ buildStrip(); rebuild(); renderAll(); renderSync(); showTab(location.hash.slice(
 setTimeout(loadDuo,1500);
 if(!kind()) showWelcome();
 (async()=>{ const c=client(); if(!c) return; const {data}=await c.auth.getSession(); if(data.session){ SYNC.status="syncing"; await syncNow(); } })();
-if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* Mise à jour : une appli iPhone rouverte garde l'ancienne page en mémoire. À chaque retour, on cherche une nouvelle version ;
+   la page se recharge seule, jamais pendant une saisie (feuille ouverte, champ en cours) : sinon, au prochain passage en arrière-plan. */
+const UPD={due:false,quiet:true,file:0,go:()=>location.reload()};
+const updSafe=()=>!openSheet&&!PK.pick&&!PK.add.length&&!PK.style&&Date.now()-UPD.file>3e5&&$("welcome").hidden&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")&&!["sync-email","sync-pass","duo-code"].some(id=>$(id)&&$(id).value);
+function updTry(){ if(UPD.due&&(document.hidden||UPD.quiet)&&updSafe()){ UPD.due=false; UPD.go(); } }
+addEventListener("pointerdown",()=>{ UPD.quiet=false; },true);
+addEventListener("click",e=>{ if(e.target.type==="file") UPD.file=Date.now(); },true); // choix d'une photo ou d'une sauvegarde
+if("serviceWorker" in navigator){ const sw=navigator.serviceWorker; let had=!!sw.controller;
+  sw.addEventListener("controllerchange",()=>{ if(had){ UPD.due=true; updTry(); } had=true; });
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) updTry(); else { UPD.quiet=true; updTry(); sw.getRegistration().then(r=>r&&r.update()).catch(()=>{}); } });
+  addEventListener("load",()=>sw.register("sw.js").catch(()=>{})); }
 </script>
 
 </body></html>
