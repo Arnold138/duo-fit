@@ -190,3 +190,26 @@ test('Profil : le niveau et le 1RM affichés viennent du même calcul', t => {
   const b = app.run('(b=>({v:b.value,n:nextLevelThreshold(b.score,b.t)}))(bestLifts().squat.ev)');
   assert.ok(!b.n || b.n.value > b.v, JSON.stringify(b));
 });
+
+test('back-off bonus : top set corrigé puis geste direct sur la ligne du bonus', t => {
+  for (const geste of ['rien', 'cocher', 'supprimer', 'saisir', 'aller-retour']) {
+    const app = sheet(t, ARNOLD), n = bos(app).length, b = n + 1, rpe = app.run('CUR.rows[0].target');
+    const bonus = () => app.run('CUR.rows.filter(r=>r.bonus).map(r=>[r.load,r.done])');
+    app.type('pl-p-0', String(rpe - 1.5)); q(app, '[data-ck="0"]').click();
+    if (geste === 'aller-retour') { change(app, 'pl-p-0', String(rpe)); change(app, 'pl-p-0', String(rpe - 1.5)); }
+    change(app, 'pl-l-0', '120');
+    const kg = +app.$(`pl-l-${b}`).value;
+    assert.ok(kg <= 120, `${geste} : ${kg}`);
+    if (geste === 'cocher' || geste === 'aller-retour') { q(app, `[data-ck="${b}"]`).click(); assert.deepEqual(bonus(), [[kg, true]], geste); }
+    if (geste === 'supprimer') { q(app, `[data-del="${b}"]`).click(); assert.deepEqual(bonus(), []); }
+    if (geste === 'saisir') { app.type(`pl-l-${b}`, '30'); q(app, '[data-ck="1"]').click(); assert.deepEqual(bonus(), [[30, false]]); }
+  }
+});
+
+test('ressenti remonté pendant la séance : jamais de back-off plus lourd que le top set fait', t => {
+  const app = sheet(t, ARNOLD, 'TODAY.lvl=1,');
+  q(app, '[data-ck="0"]').click();
+  const top = app.run('CUR.rows[0].load');
+  q(app, '[data-feel="Au top"]').click();
+  assert.ok(bos(app).every(([l]) => l <= top), `${bos(app)} pour ${top}`);
+});

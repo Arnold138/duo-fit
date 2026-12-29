@@ -1550,7 +1550,8 @@ function feelRow(r,l,plan){ const kd=x=>x.top?"t":x.bo?"b":x.extra?"x":"o", get=
   const m=isAdded(r.exId)?S.me.bw:0; r.load=l===r.l0?r.b0:r.b0===p.load?q.load:round((r.b0+m)*(q.load+m)/(p.load+m)-m,stepOf(r.exId)); r.tl=r.load; r.target=l===r.l0?r.p0:q.rpe; if(!r.er) r.rpe=r.target; return true; }
 function setSheetFeel(f){ CUR.feel=f; if(f==="Douleur") return; const l=feelLvl(f); if(l===CUR.plvl) return;
   const plan=memoPlan(); let n=0;
-  CUR.rows.forEach(r=>{ if(r.done||r.edited) return; if(r.b0==null){ r.b0=r.load; r.p0=r.target; r.l0=CUR.plvl; } if(feelRow(r,l,plan)){ n++; if(r.top) r.lv=l; } });
+  CUR.rows.forEach(r=>{ if(r.done||r.edited) return; if(r.b0==null){ r.b0=r.load; r.p0=r.target; r.l0=CUR.plvl; } if(feelRow(r,l,plan)){ n++; if(r.top) r.lv=l; }
+    const top=r.bo&&CUR.rows.find(x=>x.top&&x.done&&x.exId===r.exId); if(top&&r.load>top.load) r.load=r.tl=top.load; });
   CUR.plvl=l; CUR.msg=n?[`Ressenti « ${f} » : charge et RPE des séries restantes recalculés`]:[]; }
 function openPlanSheet(){ const R=planBlocks(), L=R.list.filter(B=>!B.block), mus=L.filter(B=>!B.run);
   if(!mus.length){ if(L.some(B=>B.run)){ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null); } return; }
@@ -2203,8 +2204,10 @@ function autoAdj(r){ if(!r||!r.top||!r.done||!(r.reps>=1)||r.rpe==null||r.target
   r.adj=key; CUR.msg=[]; if(!r.bos.length) return;
   const tot=isAdded(id)?S.me.bw+r.load:r.load, d=r.rpe-r.target, n=r.bos.length, drop=new Set();
   if(d>=1){ const cut=Math.min(n-1,d>=1.5?Math.max(1,n-2):1); r.bos.slice().reverse().forEach(x=>{ if(drop.size<cut&&!own(x)) drop.add(x); }); }
-  let bonus=CUR.rows.filter(x=>isBo(x)&&x.bonus&&own(x)); const bos=r.bos.filter(x=>!drop.has(x)), easy=d<=-1||(d<=-.5&&r.bos[0].bonusOk);
-  if(easy&&!bonus.length&&!r.noBonus){ const l=r.bos[n-1]; bonus=[{...l,nm:"Back-off bonus",bonus:true,done:false,edited:false,er:false,rpe:l.target,bonusOk:false}]; }
+  const bos=r.bos.filter(x=>!drop.has(x)), easy=d<=-1||(d<=-.5&&r.bos[0].bonusOk);
+  /* Un seul bonus, toujours le même objet : la ligne à l'écran reste la bonne */
+  if(easy&&!r.bn&&!r.noBonus) r.bn={...r.bos[n-1],nm:"Back-off bonus",bonus:true,done:false,edited:false,er:false,rpe:r.bos[n-1].target,bonusOk:false};
+  const bonus=r.bn&&!r.noBonus&&(easy||own(r.bn))?[r.bn]:[];
   const plan=memoPlan(), like=plan(r.lv).find(isBo), todo=[...bos,...bonus].filter(x=>!own(x));
   todo.forEach(x=>{ x.load=x.tl=x.b0=Math.min(r.load,round(massL(id,tot*((x.bf||.9)+(d<=-1?.025:0))),st)); x.l0=r.lv; if(like){ x.p0=like.target; x.target=like.target; if(!x.er) x.rpe=like.target; }
     if(CUR.plvl!==r.lv){ feelRow(x,CUR.plvl,plan); x.load=x.tl=Math.min(r.load,x.load); } });
