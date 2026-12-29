@@ -118,6 +118,23 @@ test('mise à jour : la page se recharge seule, mais jamais pendant une saisie',
   assert.equal(c.run('N'), 0);
   c.window.eval('sheet(null);UPD.quiet=false;updTry()');
   assert.equal(c.run('N'), 0);
-  c.window.eval('UPD.quiet=true;updTry();updTry()');
+  c.window.eval('UPD.quiet=true;PK.style="mixte";updTry()'); // séance choisie pour aujourd'hui : gardée
+  assert.equal(c.run('N'), 0);
+  c.window.eval('PK.style=null;updTry();updTry()');
   assert.equal(c.run('N'), 1);
+});
+
+test('récap : la prochaine séance donne aussi le nombre de séries', t => {
+  const c = open(t, state([], customProfile()));
+  c.window.eval('pgMove("squat");PK.style="hyper"');
+  assert.match(c.run('nextBlock()'), /\d+ séries, dont top set 1 × 8 × /);
+});
+
+test('douleur et fatigue ensemble : les séries en moins sont dites', t => {
+  const c = open(t, state([{ id: 'd', t: 1, date: '2026-06-17', kind: 'pain', pain: { zone: 'Genoux', lvl: 6 } }], customProfile()));
+  q(c, '[data-pgm="squat"]').click();
+  assert.match(c.$('pg-e').textContent, /adaptée à ta douleur/);
+  c.type('pg-r', 1);
+  assert.match(c.$('pg-e').textContent, /séries? en moins/);
+  assert.match(c.$('pg-q').textContent, /Gainageau lieu de 3 × 30 s/);
 });
