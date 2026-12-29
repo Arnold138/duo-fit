@@ -1352,7 +1352,7 @@ function weekSetsByGroup(){ const g={}; weekSessions().filter(s=>s.type==="muscu
 function bestLifts(){ const best={};
   const refs=kind()==="custom"?cEx().filter(x=>x.ref).map(x=>({type:"muscu",items:[{ex:x.id,sets:[x.ref]}]})):[];
   [...S.sessions,...refs].filter(s=>s.type==="muscu").forEach(s=>s.items.forEach(it=>{ const k=exById(it.ex).key; if(!k) return;
-    it.sets.forEach(([r,l,rpe])=>{ const ev=evaluate(k,S.me.gender,S.me.bw,l,r,rpe); if(!best[k]||ev.score>best[k].ev.score){ const v=e1Any(it.ex,l,r,rpe); if(v!=null) ev.value=v; best[k]={ev,ex:it.ex,r,l,rpe}; } }); }));
+    it.sets.forEach(([r,l,rpe])=>{ const v=e1Any(it.ex,l,r,rpe), ev=v!=null?evaluate(k,S.me.gender,S.me.bw,v,1,10):evaluate(k,S.me.gender,S.me.bw,l,r,rpe); if(!best[k]||ev.score>best[k].ev.score) best[k]={ev,ex:it.ex,r,l,rpe}; }); }));
   return best; }
 function bestRun(){ let b=null; S.sessions.filter(s=>s.type==="run").forEach(s=>{ const v=vdot(s.run.km,s.run.sec); if(!b||v>b.v) b={v,s}; }); return b; }
 function myDone(){ return weekSessions().length; }
@@ -1545,25 +1545,28 @@ function mkRows(list){ const rows=[], mus=list.filter(B=>!B.block&&!B.run), mult
     if(B.ex) for(let i=0;i<B.ex.sets;i++) rows.push({...base,nm:`${B.ex.n} ${i+1}`,reps:B.ex.reps,load:B.ex.load,tl:B.ex.load,rpe:B.ex.rpe,target:B.ex.rpe,extra:true,exn:B.ex.n}); });
   return rows; }
 /* Ressenti changé pendant la séance : les séries pas encore faites suivent (charge et RPE). Une charge changée à la main est gardée. */
+const memoPlan=()=>{ const M={}; return lv=>M[lv]=M[lv]||CUR.mk(lv); };
+function feelRow(r,l,plan){ const kd=x=>x.top?"t":x.bo?"b":x.extra?"x":"o", get=L=>L.find(x=>x.exId===r.exId&&kd(x)===kd(r)), p=get(plan(r.l0)), q=get(plan(l)); if(!p||!q) return false;
+  const m=isAdded(r.exId)?S.me.bw:0; r.load=l===r.l0?r.b0:r.b0===p.load?q.load:round((r.b0+m)*(q.load+m)/(p.load+m)-m,stepOf(r.exId)); r.tl=r.load; r.target=l===r.l0?r.p0:q.rpe; if(!r.er) r.rpe=r.target; return true; }
 function setSheetFeel(f){ CUR.feel=f; if(f==="Douleur") return; const l=feelLvl(f); if(l===CUR.plvl) return;
-  const M={}, plan=lv=>M[lv]=M[lv]||CUR.mk(lv), b=plan(l), kd=r=>r.top?"t":r.bo?"b":r.extra?"x":"o", get=(L,r)=>L.find(x=>x.exId===r.exId&&kd(x)===kd(r)); let n=0;
-  CUR.rows.forEach(r=>{ if(r.done||r.edited) return; if(r.b0==null){ r.b0=r.load; r.p0=r.rpe; r.l0=CUR.plvl; }
-    const p=get(plan(r.l0),r), q=get(b,r); if(!p||!q) return;
-    const m=isAdded(r.exId)?S.me.bw:0; r.load=l===r.l0?r.b0:r.b0===p.load?q.load:round((r.b0+m)*(q.load+m)/(p.load+m)-m,stepOf(r.exId)); r.tl=r.load; r.rpe=r.target=l===r.l0?r.p0:q.rpe; n++; });
+  const plan=memoPlan(); let n=0;
+  CUR.rows.forEach(r=>{ if(r.done||r.edited) return; if(r.b0==null){ r.b0=r.load; r.p0=r.target; r.l0=CUR.plvl; } if(feelRow(r,l,plan)){ n++; if(r.top) r.lv=l; } });
   CUR.plvl=l; CUR.msg=n?[`Ressenti « ${f} » : charge et RPE des séries restantes recalculés`]:[]; }
 function openPlanSheet(){ const R=planBlocks(), L=R.list.filter(B=>!B.block), mus=L.filter(B=>!B.run);
   if(!mus.length){ if(L.some(B=>B.run)){ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null); } return; }
   const multi=mus.length>1, rows=mkRows(R.list), B0=lv=>planBlocks({lvl:lv,t:FT[lv],why:[]}).list;
-  CUR={rows,run:L.some(B=>B.run),feel:FEELN[R.F.lvl],lvl:R.F.lvl,plvl:R.F.lvl,mk:lv=>mkRows(B0(lv)),acc:lv=>B0(lv).flatMap(B=>B.acc.filter(a=>!a.off)),note:"",msg:[]};
+  CUR={rows,run:L.some(B=>B.run),feel:FEELN[R.F.lvl],lvl:R.F.lvl,plvl:R.F.lvl,mk:lv=>mkRows(B0(lv)),acc:lv=>B0(lv).filter(B=>CUR.rows.some(r=>r.exId===B.id)).flatMap(B=>B.acc.filter(a=>!a.off)),note:"",msg:[]};
   $("pl-ttl").textContent=multi?"Séance du jour":mus[0].nm; renderPlanSheet(); sheet("sh-plan"); }
 const rowAdded=r=>isAdded(r.exId);
 const rowShow=(r,l)=>showAny(r.exId,l);
+const rowGoal=r=>`cible ${r.reps} × ${rowShow(r,r.tl??r.load)} @${fmt1(r.target??r.rpe)}`;
 function renderPlanSheet(){
+  CUR.view=CUR.rows.slice(); // les champs à l'écran suivent cette liste
   const rows=CUR.rows, acc=CUR.acc?CUR.acc(CUR.plvl):[]; let last=null;
   const anyAdded=rows.some(rowAdded), anyBar=rows.some(r=>!rowAdded(r));
   const body=rows.map((r,i)=>{ let h="";
     if(r.grp&&r.grp!==last){ last=r.grp; h=`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 2px"><b style="font-size:16px">${esc(r.grp)}</b><button class="tr" type="button" data-delg="${r.exId}" aria-label="Retirer ${esc(r.grp)} de la séance">${ICON.trash}</button></div>`; }
-    return h+`<div class="lgrid"><span class="nm">${esc(r.nm)}<small>cible ${r.reps} × ${rowShow(r,r.tl??r.load)} @${fmt1(r.target??r.rpe)}</small></span>
+    return h+`<div class="lgrid"><span class="nm">${esc(r.nm)}<small>${rowGoal(r)}</small></span>
       <input id="pl-l-${i}" type="number" inputmode="decimal" step="0.5" value="${r.load}" aria-label="Charge ${esc(r.nm)}">
       <input id="pl-r-${i}" type="number" inputmode="numeric" value="${r.reps}" aria-label="Répétitions ${esc(r.nm)}">
       <input id="pl-p-${i}" type="number" inputmode="decimal" step="0.5" min="5" max="10" value="${r.rpe}" aria-label="RPE ${esc(r.nm)}">
@@ -1587,13 +1590,18 @@ function renderPlanSheet(){
       <textarea class="ta" id="pl-note" placeholder="Technique, sommeil, ce que tu as aimé…">${esc(CUR.note)}</textarea></div>
     <div class="note">Le niveau estimé (e1RM) vient de ta meilleure série validée, moyenné avec les 2 séances précédentes pour éviter les sauts.</div>`;
 }
-function readRows(){ CUR.rows.forEach((r,i)=>{ if(!$("pl-l-"+i)) return; const l=parseFloat($("pl-l-"+i).value), re=parseInt($("pl-r-"+i).value), p=parseFloat($("pl-p-"+i).value);
-  if(!isNaN(l)){ if(l!==r.load) r.edited=1; r.load=l; } if(re>0) r.reps=re; if(p>=5&&p<=10) r.rpe=p; }); if($("pl-note")) CUR.note=$("pl-note").value; if($("pl-plvl")&&CUR.pain) CUR.pain.lvl=+$("pl-plvl").value; }
+function readRows(){ (CUR.view||CUR.rows).forEach((r,i)=>{ if(!$("pl-l-"+i)) return; const l=parseFloat($("pl-l-"+i).value), re=parseInt($("pl-r-"+i).value), p=parseFloat($("pl-p-"+i).value);
+  if(!isNaN(l)){ if(l!==r.load) r.edited=1; r.load=l; } if(re>0) r.reps=re; if(p>=5&&p<=10){ if(p!==r.rpe) r.er=1; r.rpe=p; } }); if($("pl-note")) CUR.note=$("pl-note").value; if($("pl-plvl")&&CUR.pain) CUR.pain.lvl=+$("pl-plvl").value; }
 $("pl-body").addEventListener("input",ev=>{ if(ev.target.id==="pl-plvl"&&$("pl-pval")) $("pl-pval").textContent=ev.target.value+"/10"; });
-$("pl-body").addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return; readRows();
-  if(b.dataset.ck){ const i=+b.dataset.ck, r=CUR.rows[i]; r.done=!r.done; tap(); if(r.done&&r.top) autoAdj(i); }
+/* Top set déjà coché puis corrigé : les back-offs changent aussitôt, sans redessiner la feuille sous le doigt. Les séries en plus ou en moins apparaissent au toucher suivant. */
+$("pl-body").addEventListener("change",ev=>{ const m=/^pl-[lrp]-(\d+)$/.exec(ev.target.id), r=m&&CUR.view[+m[1]]; if(!r||!r.top||!r.done) return;
+  readRows(); autoAdj(r); CUR.view.forEach((x,i)=>{ if(x===r||!CUR.rows.includes(x)) return; $("pl-l-"+i).value=x.load; $("pl-p-"+i).value=x.rpe; const s=$("pl-l-"+i).parentNode.querySelector("small"); if(s) s.textContent=rowGoal(x); }); });
+$("pl-body").addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return; readRows(); const at=k=>CUR.view[+b.dataset[k]];
+  CUR.view.forEach(r=>{ if(r.top&&r.done) autoAdj(r); });
+  if(b.dataset.ck){ const r=at("ck"); r.done=!r.done; tap(); if(r.done&&r.top) autoAdj(r);
+    if(r.done&&!CUR.rows.includes(r)){ const k=CUR.rows.reduce((a,x,i)=>x.exId===r.exId&&(x.top||x.bo)&&!x.bonus?i:a,-1); CUR.rows.splice(k+1,0,r); } }
   else if(b.dataset.spz){ CUR.pain={zone:b.dataset.spz,lvl:(CUR.pain&&CUR.pain.lvl)||3}; tap(); }
-  else if(b.dataset.del){ const [x]=CUR.rows.splice(+b.dataset.del,1); CUR.rows.forEach(r=>{ if(r.bos) r.bos=r.bos.filter(y=>y!==x); }); tap(); }
+  else if(b.dataset.del){ const x=at("del"); CUR.rows=CUR.rows.filter(y=>y!==x); CUR.rows.forEach(r=>{ if(r.exId!==x.exId||!r.top) return; if(r.bos) r.bos=r.bos.filter(y=>y!==x); if(x.bonus) r.noBonus=1; }); tap(); }
   else if(b.dataset.delg){ CUR.rows=CUR.rows.filter(r=>r.exId!==b.dataset.delg); tap(); }
   else if(b.dataset.feel){ setSheetFeel(b.dataset.feel); tap(); }
   renderPlanSheet(); });
@@ -2074,7 +2082,7 @@ function reasonOf(id){ const ar=kind()!=="custom"&&MOVES[id], c=ar?P.cal[id]:(Q.
   if(!c||!c.used) return ar?`Base : ${SEED[id].src}`:"Base : la série de ton profil";
   const lp=live().filter(e=>e.kind==="plan"&&e.m===id).pop(); if(ar&&lp&&lp.date===L.date){ const t=reasonArnold(id); if(!t.startsWith("Moyenne")) return t; }
   return `${c.used>1?`Moyenne de tes ${Math.min(3,c.used)} dernières séances`:"Ta dernière séance"}${L&&L.top?` · le ${shortDate(L.date)} : ${L.top[0]} × ${showAny(L.top[3],L.top[1])} kg @${fmt1(L.top[2])}${L.top[3]!==id?` (${lcf(exById(L.top[3]).name)})`:""}`:""}`; }
-const deNom=n=>(/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(n)?"d'":"de ")+n;
+const deNom=n=>(/^([aeiouàâäéèêëîïôöùûüœæ]|y[^aeiouéè])/i.test(n)?"d'":"de ")+n;
 const lcf=t=>t.charAt(0).toLowerCase()+t.slice(1);
 /* Programme : l'écran montre le corps, le mouvement et la séance (séries × reps, charge, RPE). L'échauffement, le cycle et les explications sont dans la feuille « sh-prog ». */
 const PG={v:"menu",from:false,side:null,key:""};
@@ -2187,20 +2195,23 @@ function nextBlock(){ try{ const B=planBlocks().list[0]; if(!B||B.block) return 
   const txt=B.run?esc(B.txt):`${esc(B.nm)} · ${B.tol?"test léger":`${STY[B.style].n.toLowerCase()} · ${nSets(B)} séries, dont top set ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)} kg @${fmt1(B.top.rpe)}`}`;
   return `<div class="next"><span class="eyebrow">Prochaine séance</span><div style="font-size:15px;font-weight:600">${txt}</div></div>`; }catch(e){ return ""; } }
 /* Pendant la séance : le top set réel règle les back-offs */
-function autoAdj(i){ const r=CUR.rows[i]; if(!r||!r.top||!(r.reps>=1)||r.rpe==null||r.target==null) return;
-  const key=[r.load,r.reps,r.rpe].join("|"), isBo=x=>x.exId===r.exId&&x.bo; if(r.adj===key) return;
-  /* Top set corrigé après avoir été coché : on repart des back-offs prévus. Une série faite ou changée à la main est gardée. */
-  if(!r.adj) r.bos=CUR.rows.filter(isBo);
-  else { const keep=CUR.rows.filter(x=>isBo(x)&&(x.done||x.edited)), back=r.bos.filter(x=>!keep.includes(x)); CUR.rows=CUR.rows.filter(x=>!isBo(x)); CUR.rows.splice(CUR.rows.indexOf(r)+1,0,...r.bos.filter(x=>keep.includes(x)||back.includes(x)),...keep.filter(x=>!r.bos.includes(x))); }
-  r.adj=key; CUR.msg=[];
-  const id=r.exId, st=stepOf(id), tot=isAdded(id)?S.me.bw+r.load:r.load, d=r.rpe-r.target, nm=nameOf(id);
-  const bos=CUR.rows.filter(x=>x.exId===id&&x.bo&&!x.done); if(!bos.length) return;
-  const f=(bos[0].bf||.9)+(d<=-1?.025:0); bos.forEach(x=>{ if(!x.edited){ x.load=round(massL(id,tot*f),st); x.tl=x.load; delete x.b0; } });
-  const msg=[`${nm} : back-offs recalculés sur ton top set réel (${showAny(id,bos[0].load)} kg)`];
-  if(d>=1){ const cut=d>=1.5?Math.max(1,bos.length-2):1, drop=new Set(bos.slice(-cut)); if(drop.size>=bos.length) drop.delete(bos[0]);
-    if(drop.size){ CUR.rows=CUR.rows.filter(x=>!drop.has(x)); msg.push(`Top set plus dur que prévu (RPE ${fmt1(r.rpe)} pour ${fmt1(r.target)}) : ${drop.size} back-off${drop.size>1?"s":""} en moins`); } }
-  else if(d<=-1||(d<=-.5&&bos[0].bonusOk)){ const last=bos[bos.length-1], at=CUR.rows.indexOf(last);
-    CUR.rows.splice(at+1,0,{...last,nm:"Back-off bonus",done:false,edited:false,bonusOk:false}); msg.push(`Top set plus facile que prévu (RPE ${fmt1(r.rpe)} pour ${fmt1(r.target)}) : +1 back-off bonus`); }
+/* Rejouable : à chaque top set coché ou corrigé, on repart des back-offs prévus. Une série faite, changée ou retirée à la main est respectée. */
+function autoAdj(r){ if(!r||!r.top||!r.done||!(r.reps>=1)||r.rpe==null||r.target==null) return;
+  const key=[r.load,r.reps,r.rpe].join("|"); if(r.adj===key) return;
+  const id=r.exId, st=stepOf(id), isBo=x=>x.exId===id&&x.bo, own=x=>x.done||x.edited, nm=nameOf(id);
+  if(!r.adj){ r.bos=CUR.rows.filter(isBo); if(r.lv==null) r.lv=CUR.plvl; }
+  r.adj=key; CUR.msg=[]; if(!r.bos.length) return;
+  const tot=isAdded(id)?S.me.bw+r.load:r.load, d=r.rpe-r.target, n=r.bos.length, drop=new Set();
+  if(d>=1){ const cut=Math.min(n-1,d>=1.5?Math.max(1,n-2):1); r.bos.slice().reverse().forEach(x=>{ if(drop.size<cut&&!own(x)) drop.add(x); }); }
+  let bonus=CUR.rows.filter(x=>isBo(x)&&x.bonus&&own(x)); const bos=r.bos.filter(x=>!drop.has(x)), easy=d<=-1||(d<=-.5&&r.bos[0].bonusOk);
+  if(easy&&!bonus.length&&!r.noBonus){ const l=r.bos[n-1]; bonus=[{...l,nm:"Back-off bonus",bonus:true,done:false,edited:false,er:false,rpe:l.target,bonusOk:false}]; }
+  const plan=memoPlan(), like=plan(r.lv).find(isBo), todo=[...bos,...bonus].filter(x=>!own(x));
+  todo.forEach(x=>{ x.load=x.tl=x.b0=Math.min(r.load,round(massL(id,tot*((x.bf||.9)+(d<=-1?.025:0))),st)); x.l0=r.lv; if(like){ x.p0=like.target; x.target=like.target; if(!x.er) x.rpe=like.target; }
+    if(CUR.plvl!==r.lv){ feelRow(x,CUR.plvl,plan); x.load=x.tl=Math.min(r.load,x.load); } });
+  CUR.rows=CUR.rows.filter(x=>!isBo(x)); CUR.rows.splice(CUR.rows.indexOf(r)+1,0,...bos,...bonus);
+  const msg=todo.length?[`${nm} : back-offs recalculés sur ton top set réel (${showAny(id,todo[0].load)} kg)`]:[], vs=`(RPE ${fmt1(r.rpe)} pour ${fmt1(r.target)})`;
+  if(drop.size) msg.push(`Top set plus dur que prévu ${vs} : ${drop.size} back-off${drop.size>1?"s":""} en moins`);
+  if(bonus.length&&easy) msg.push(`Top set plus facile que prévu ${vs} : +1 back-off bonus`);
   CUR.msg=msg; }
 function saveSession(){ const done=CUR.rows.filter(r=>r.done); if(!done.length){ toast("Valide au moins une série"); return; }
   const date=isoDay(new Date()), pain=CUR.feel==="Douleur"&&CUR.pain?{pain:CUR.pain}:{}, form=CUR.feel==="Douleur"?CUR.lvl:feelLvl(CUR.feel);
@@ -3388,7 +3399,7 @@ function pWeek(p){ const ks=weekOf(TD), L=p.log.filter(e=>!e.del&&e.kind!=="pain
   return {sessions:new Set(L.map(e=>e.date)).size,ton,km:L.filter(e=>e.kind==="run"&&e.run).reduce((a,e)=>a+e.run.km,0)}; }
 function pLevels(p){ const best={}, g=p.profile.gender||"female", bw=p.profile.bw||60, ac=ageCoefOf(p.profile.age), since=isoDay(addD(new Date(),-120));
   p.log.filter(e=>!e.del&&e.date>=since).forEach(e=>(e.items||[]).forEach(it=>{ if(it.var) return; const k=exById(it.ex).key; if(!k) return;
-    (it.sets||[]).forEach(([r,l,rpe])=>{ if(r>12) return; const ev=evaluate(k,g,bw,l,r,rpe,ac); if(!best[it.ex]||ev.score>best[it.ex].ev.score){ const v=pE1(p,it.ex,l,r,rpe); if(v!=null) ev.value=v; best[it.ex]={ev,ex:it.ex}; } }); }));
+    (it.sets||[]).forEach(([r,l,rpe])=>{ if(r>12) return; const v=pE1(p,it.ex,l,r,rpe), ev=v!=null?evaluate(k,g,bw,v,1,10,ac):evaluate(k,g,bw,l,r,rpe,ac); if(!best[it.ex]||ev.score>best[it.ex].ev.score) best[it.ex]={ev,ex:it.ex}; }); }));
   return Object.values(best).sort((a,b)=>b.ev.score-a.ev.score); }
 function setsTxt(p,it){ const ad=pAdded(p,it.ex), sw=w=>ad?(w>0?`+${fmt1(w)}`:w<0?`−${fmt1(-w)}`:"PDC"):fmt1(w);
   return groupsOf(it.sets.map(s=>({s}))).map(g=>`${g.n}×${g.r} ${sw(g.w)}${ad&&g.w===0?"":" kg"}`).join(" · "); }

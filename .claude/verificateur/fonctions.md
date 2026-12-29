@@ -5,8 +5,8 @@ Une fonction ajoutée, déplacée ou modifiée se note ici dans la même pull re
 Dépôt public : ne rien écrire de personnel ici.
 
 Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
-- **Arnold** (`kind:"arnold"`) : homme, dips, tractions, squat, bench en rotation, historique long.
-- **Perso** (`kind:"custom"`) : femme, tractions, squat, RDL et course ; peu d'historique ; un compte à elle.
+- **Préchargé** (`kind:"arnold"`) : rotation de quatre mouvements, historique long.
+- **Perso** (`kind:"custom"`) : créé par le questionnaire, exercices choisis, peu ou pas d'historique. À essayer aussi en femme, avec la course.
 
 ## Règles d'Arnold, valables partout
 

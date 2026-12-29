@@ -111,6 +111,8 @@ test('français : « Séance d’Arnold », « Séance de Camille »', t => {
   assert.equal(app.run('deNom("Arnold")'), "d'Arnold");
   assert.equal(app.run('deNom("Élodie")'), "d'Élodie");
   assert.equal(app.run('deNom("Camille")'), 'de Camille');
+  assert.equal(app.run('deNom("Yanis")'), 'de Yanis');
+  assert.equal(app.run('deNom("Yves")'), "d'Yves");
 });
 
 test('vélocité : « Tracé de la barre » ouvre la série affichée, pas une mesure à vérifier', t => {
@@ -122,4 +124,69 @@ test('vélocité : « Tracé de la barre » ouvre la série affichée, pas une m
   q(app, '[data-vemore]').click(); q(app, '[data-vela]').click();
   assert.equal(app.run('VB.saved.id'), 'vx');
   assert.deepEqual(app.errors, []);
+});
+
+const change = (app, id, v) => { app.type(id, v); app.$(id).dispatchEvent(new app.window.Event('change', { bubbles: true })); };
+const sheet = (t, st, code = '') => { const app = open(t, st); app.run(`(PK.pick="squat", ${code} openPlanSheet(), 0)`); return app; };
+const bos = app => app.run('CUR.rows.filter(r=>r.bo).map(r=>[r.load,r.rpe])');
+
+test('top set corrigé sans le décocher : les back-offs changent aussitôt à l’écran', t => {
+  const app = sheet(t, ARNOLD);
+  q(app, '[data-ck="0"]').click();
+  change(app, 'pl-l-0', '100');
+  assert.ok(+app.$('pl-l-1').value < 100, app.$('pl-l-1').value);
+  q(app, '[data-ck="1"]').click();
+  assert.equal(app.run('CUR.rows[1].done'), true);
+  assert.ok(bos(app).every(([l]) => l < 100));
+});
+
+test('top set corrigé trop dur, puis série affichée cochée : ce qui est fait compte', t => {
+  const app = sheet(t, ARNOLD), n = bos(app).length;
+  q(app, '[data-ck="0"]').click();
+  change(app, 'pl-p-0', '10');
+  q(app, `[data-ck="${n}"]`).click();
+  assert.equal(app.run('CUR.rows.filter(r=>r.bo&&r.done).length'), 1);
+  assert.equal(bos(app).length, app.run('CUR.view.filter(r=>r.bo).length'));
+});
+
+test('ressenti « Épuisé » puis top set corrigé : les back-offs ne remontent pas', t => {
+  const app = sheet(t, ARNOLD);
+  q(app, '[data-ck="0"]').click();
+  const haut = app.run('CUR.rows[0].load');
+  q(app, '[data-feel="Épuisé"]').click();
+  const avant = bos(app);
+  q(app, '[data-ck="0"]').click(); app.type('pl-l-0', String(haut - 5)); q(app, '[data-ck="0"]').click();
+  bos(app).forEach(([l, r], i) => { assert.ok(l <= avant[i][0], `${l} > ${avant[i][0]}`); assert.equal(r, avant[i][1]); });
+});
+
+test('back-off bonus : un seul, et il ne revient pas une fois supprimé', t => {
+  const app = sheet(t, ARNOLD), n = bos(app).length, rpe = app.run('CUR.rows[0].target');
+  app.type('pl-p-0', String(rpe - 1.5)); q(app, '[data-ck="0"]').click();
+  assert.equal(bos(app).length, n + 1);
+  q(app, `[data-ck="${n + 1}"]`).click();
+  change(app, 'pl-l-0', '150'); q(app, '[data-ck="1"]').click();
+  assert.equal(bos(app).length, n + 1);
+  q(app, `[data-del="${n + 1}"]`).click();
+  change(app, 'pl-l-0', '145'); q(app, '[data-ck="1"]').click();
+  assert.equal(bos(app).length, n);
+});
+
+test('back-off changé à la main : ce n’est pas lui qu’on retire quand le top set est trop dur', t => {
+  const app = sheet(t, ARNOLD), n = bos(app).length;
+  app.type(`pl-l-${n}`, '92.5'); app.type('pl-p-0', '10'); q(app, '[data-ck="0"]').click();
+  assert.ok(bos(app).length < n);
+  assert.ok(bos(app).some(([l]) => l === 92.5));
+});
+
+test('accessoires : ceux d’un mouvement retiré disparaissent de la feuille', t => {
+  const app = sheet(t, ARNOLD, 'PK.add=["pull"],');
+  assert.match(text(app, 'pl-body'), /Curl 3|Curl 2|Rowing buste/);
+  q(app, '[data-delg="pull"]').click();
+  assert.doesNotMatch(text(app, 'pl-body'), /Rowing buste/);
+});
+
+test('Profil : le niveau et le 1RM affichés viennent du même calcul', t => {
+  const app = open(t, state([free('s', TODAY, 'squat', [[12, 60, 6]])], customProfile()));
+  const b = app.run('(b=>({v:b.value,n:nextLevelThreshold(b.score,b.t)}))(bestLifts().squat.ev)');
+  assert.ok(!b.n || b.n.value > b.v, JSON.stringify(b));
 });
