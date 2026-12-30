@@ -24,6 +24,8 @@ test('dictée : les phrases de tous les jours sont comprises', t => {
   P('course 5 km en une demi-heure', { km: 5, sec: 1800 }); P('course 5 km allure 6:00', { sec: 1800 }); P('couru 5 km à 6 min/km', { sec: 1800 });
   P('couru 5 km et demi en 30 min', { km: 5.5, sec: 1800 }); P('course 10 km en une heure cinq', { sec: 3900 }); P('course 10 km en 1 heure et 5 minutes', { sec: 3900 });
   P('couru 10 km en 1h05', { sec: 3900 }); P('course 15 km en une heure et demie', { sec: 5400 }); P('course 5 km 28 minutes et 30 secondes', { sec: 1710 }); P('5 km en 28:30 rpe 6', { sec: 1710, rpe: 6 });
+  P('bench 3x5 à 100kgs', { ex: 'bench', w: 100 }); P('squat 3x5 à 100 k', { ex: 'squat', w: 100 });
+  for (const x of ['bench 5x100 kg', 'bench 5 fois 100 kilos', 'vélo 3x10 à 20', '30 km en 1h']) assert.equal(a.run(`lireSerie(${JSON.stringify(x)})`), null, x);
   for (const x of ['vélo 20 km en 1h', 'rameur 5 km en 25 min', 'marche 5 km en 1h', 'hier j’ai couru 5 km en 30 min', 'course 5 km en 30 min puis squat 3x5 à 100', 'hier squat 3x5 à 100'])
     assert.equal(a.run(`lireSerie(${JSON.stringify(x)})`), null, x);
   for (const x of ['squat', 'développé couché', 'bench 100', 'squat 3x5 à 100 et bench 3x5 à 80', 'truc 3x5 à 20', 'squat 3x5 à 100 RPE 80', '5 km', ''])
@@ -79,6 +81,7 @@ test('dictée : pas compris, on le dit, on propose l’exercice, et Entrée ne c
   const a = open(t), enter = () => a.$('q').dispatchEvent(new a.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); a.run('openSearch(),1');
   a.type('q', 'hier squat 3x5 à 100'); assert.match(a.$('s-body').textContent, /Pas compris/); assert.ok(q(a, '#s-body [data-pick="squat"]')); enter();
   a.type('q', 'squat 3x5 à 100'); enter(); assert.equal(a.run('D.log.length+(D.profile.xtra||[]).length'), 0); assert.equal(a.run('openSheet'), 'sh-search');
+  a.type('q', 'soulevé de terre jambes tendues'); enter(); assert.notEqual(a.run('openSheet'), 'sh-search'); // un nom long s'ouvre toujours avec Entrée
 });
 
 test('récompense : la fusion de deux appareils garde la plus récente', t => {
