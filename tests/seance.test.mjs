@@ -89,3 +89,41 @@ test('séance guidée : pas de repos après la dernière série, décocher arrê
   [...a.window.document.querySelectorAll('[data-ck]')].pop().click();
   assert.equal(a.$('pl-rest').hidden, true); a.run('sheet(null),1');
 });
+
+test('montée : elle suit le top set quand le ressenti ou la charge changent', t => {
+  const a = open(t, squats(4), profile()); a.run('PK.style="force",1'); q(a, '[data-pgm="squat"]').click(); a.click('plan-go');
+  const ok = () => { const [top, L] = a.run('[CUR.rows[0].load,CUR.ramp.map(r=>r.load)]'); assert.ok(L.length && L.every(x => x < top), `${L} / ${top}`); return L; };
+  const avant = ok(); q(a, '[data-feel="Épuisé"]').click(); assert.notDeepEqual(ok(), avant);
+  a.$('pl-l-0').value = '60'; a.$('pl-l-0').dispatchEvent(new a.window.Event('change', { bubbles: true })); ok();
+  assert.doesNotMatch(a.$('pl-ramp').textContent, /× 9\d/);
+  const k = a.run('CUR.ramp.length') - 1; q(a, `[data-rk="${k}"]`).click();
+  assert.match(a.$('pl-rest').textContent, /Top set/, 'une montée sautée ne revient pas');
+});
+
+for (const [n, p] of PROFILES) test(`top set fait comme prévu : les back-offs prévus ne bougent pas (${n})`, t => {
+  for (const gap of [3, 25, 40, 70]) for (const st of ['force', 'hyper', 'mixte']) for (const id of ['squat', 'pull']) {
+    const l = [...squats(gap, 3), ...[0, 1].map(i => free('p' + i, day(gap + 1 + i * 4), 'pull', [[5, 10, 8]]))];
+    const a = open(t, l, p); a.run(`PK.pick="${id}",PK.style="${st}",openPlanSheet(),1`);
+    const bo = () => a.run('CUR.rows.filter(r=>r.bo).map(r=>r.load)'), avant = bo();
+    q(a, '#pl-body [data-ck="0"]').click(); assert.deepEqual(bo(), avant, `${id} ${st} ${gap} j`); a.run('sheet(null),1');
+  }
+});
+
+test('reprise : un mouvement pas encore refait depuis la coupure reste allégé', t => {
+  const old = [free('d', day(90), 'dip', [[3, 60, 8]]), free('s', day(88), 'squat', [[5, 100, 8]])];
+  const back = ['squat', 'bench', 'pull', 'squat', 'bench'].map((x, i) => free('b' + i, day(15 - i * 3), x, [[5, 40, 6]]));
+  const a = open(t, [...old, ...back], profile());
+  assert.equal(a.run('repCut("squat")'), 0); assert.equal(a.run('repCut("dip")'), .15);
+  assert.ok(plan(a, 'dip').rep);
+});
+
+test('repos : cocher la série suivante sans toucher « Je commence » garde quand même le repos', t => {
+  const a = open(t, squats(4), profile()); a.run('PK.pick="squat",openPlanSheet(),1');
+  q(a, '#pl-body [data-ck="0"]').click(); a.run('RS.beg-=200000,1'); q(a, '#pl-body [data-ck="1"]').click();
+  const r = a.run('CUR.rows[0].rest'); assert.ok(r >= 120 && r < 200, String(r)); a.run('sheet(null),1');
+});
+
+test('course : la phrase suit « Mon temps »', t => {
+  const a = open(t, [], customProfile({ run: true })); q(a, '[data-pgm="__run"]').click(); q(a, '[data-tm="20"]').click(); a.type('pg-r', 5);
+  assert.match(a.$('pg-e').textContent, /raccourcie à 20 min/); assert.doesNotMatch(a.$('plan').textContent, /lignes droites/);
+});
