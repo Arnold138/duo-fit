@@ -36,7 +36,7 @@ const SHEETS = [
   ['niveau', 'openLevel("squat",80)', 'sh-lvl'], ['courbe', 'openCurve("squat")', 'sh-curve'], ['resume', 'renderSummary(), sheet("sh-sum")', 'sh-sum'], ['bilan', 'openBilan()', 'sh-bilan'],
   ['calendrier', 'openMonth()', 'sh-cal'], ['recap-mois', 'openRecap()', 'sh-rc'], ['trophees', 'openTrophies()', 'sh-trophies'],
   ['prog-menu', 'openProg("menu")', 'sh-prog'], ['prog-toute', 'openProg("all")', 'sh-prog'], ['prog-changer', 'openProg("chg")', 'sh-prog'], ['prog-forme', 'openProg("form")', 'sh-prog'],
-  ['seance', 'openPlanSheet()', 'sh-plan'], ['seance-repos', 'openPlanSheet(), document.querySelector("[data-ck]") && document.querySelector("[data-ck]").click()', 'sh-plan'], ['velo-chiffres', 'showTab("velo"), (document.querySelector("[data-vemore]") || document.body).click(), sheet("sh-velo")', 'sh-velo'], ['video', 'sheet("sh-vbt")', 'sh-vbt'],
+  ['seance', 'openPlanSheet()', 'sh-plan'], ['seance-repos', 'openPlanSheet(), document.querySelector("#pl-body [data-ck]").click()', 'sh-plan'], ['velo-chiffres', 'showTab("velo"), (document.querySelector("[data-vemore]") || document.body).click(), sheet("sh-velo")', 'sh-velo'], ['video', 'sheet("sh-vbt")', 'sh-vbt'],
   ['duo-fiche', 'openDuoP("pa")', 'sh-duop'], ['duo-conversation', 'openConv()', 'sh-conv'], ['duo-fil', 'openFil()', 'sh-fil'], ['duo-options', 'openDuoO()', 'sh-duoo'],
   ['questionnaire', 'openSetup()', 'sh-setup'],
 ];
