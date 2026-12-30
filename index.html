@@ -1299,9 +1299,9 @@ function mergeStates(a,b){ const map=new Map(); [...a.log,...b.log].forEach(e=>{
     pr={...pr,bwh:{...(o.bwh||{}),...(prof.bwh||{})}}; if(lo&&lo>(lp||"")) pr.bw=o.bwh[lo]; } // pesées des deux appareils ; la dernière pesée donne le poids actuel
   return {...a,...b,v:1,log:[...map.values()].sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t)),profile:pr}; }
 /* Poids de corps daté : profile.bwh = {"AAAA-MM-JJ": kg}. Chaque séance garde le poids de l'époque ; depuis la dernière pesée, c'est profile.bw. */
-const BWK=new WeakMap(), bwKs=h=>{ let k=BWK.get(h); if(!k) BWK.set(h,k=Object.keys(h).sort()); return k; };
+const BWK=new WeakMap(), bwKs=h=>{ let k=BWK.get(h); if(!k) { BWK.set(h,k=Object.keys(h).sort()); k.m=new Map(); } return k; };
 function bwOf(p,k){ const h=p.profile.bwh, cur=p.profile.bw; if(!h||!k) return cur; const ks=bwKs(h); if(!ks.length||k>=ks[ks.length-1]) return cur;
-  let v=h[ks[0]]; ks.forEach(d=>{ if(d<=k) v=h[d]; }); return v; }
+  let v=ks.m.get(k); if(v===undefined){ v=h[ks[0]]; ks.forEach(d=>{ if(d<=k) v=h[d]; }); ks.m.set(k,v); } return v; }
 const bwAt=k=>k&&D.profile.bwh?bwOf(D,k):S.me.bw;
 function setBw(v){ const p=D.profile; if(v===p.bw) return; const h={...(p.bwh||{})};
   if(!Object.keys(h).length&&kind()&&D.log.some(e=>!e.del)) h["2000-01-01"]=p.bw; // le poids d'avant vaut pour les séances déjà notées
@@ -1836,16 +1836,16 @@ function e1Any(id,load,reps,rpe,k){ if(!(reps>=1)||isNaN(load)) return null; con
 const showAny=(id,l)=>isAdded(id)?(l>0?`+${fmt1(l)}`:l<0?`−${fmt1(-l)}`:"PDC"):fmt1(l);
 function entryLoad(e){ if(e.kind==="run"){ const m=(e.run&&e.run.sec||0)/60; return m/15*(((e.run&&e.run.rpe)||6)/8); }
   return (e.items||[]).reduce((a,it)=>a+(it.sets||[]).reduce((b,s)=>b+((s[2]??7)/10),0),0); }
-/* low : séance sans série notée à RPE 6 ou plus (10 reps max), sous le niveau des dernières séances notées (56 jours). Sans aucune séance notée, rien n'est écarté. C'est un minimum, pas une baisse : elle ne se trace pas et ne compte pas comme baisse. */
+/* low : séance légère, sans série notée à RPE 6 ou plus (10 reps max) et plus de 10 % sous les 3 dernières. C'est un minimum, pas une baisse : elle ne se trace pas et ne compte pas comme baisse.
+   Sans RPE, une vraie série dure donne au plus 10 % de moins : elle reste sur la courbe. Trois séances légères de suite, ou 56 jours : c'est le nouveau niveau. */
 const okSet=(r,p)=>p!=null&&p>=6&&r<=10;
-function exHist(id){ const out=[], b0=exBase(id), ref=[]; let own=0;
+function exHist(id){ const out=[]; let ref=[], lows=0;
   live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.ex!==id||it.var||!it.sets) return;
     let best=null,top=null,ton=0,heavy=null,ok=false; const bw=isAdded(id)?bwAt(e.date):0;
     it.sets.forEach(([r,l,p])=>{ const v=e1Any(id,l,r,p,e.date); ton+=r*(bw+l); if(okSet(r,p)) ok=true; if(v!=null&&(best==null||v>best)){ best=v; top=[r,l,p]; } if(!heavy||l>heavy[1]) heavy=[r,l,p]; });
-    if(best==null) return; const R=ref.filter(x=>diffDays(dayStart(e.date),dayStart(x[0]))<=56), low=!ok&&(R.length?best<R.reduce((a,x)=>a+x[1],0)/R.length:!own&&!!b0&&best<b0.e1);
-    if(ok){ own++; ref.push([e.date,best]); if(ref.length>3) ref.shift(); }
+    if(best==null) return; ref=ref.filter(x=>diffDays(dayStart(e.date),dayStart(x[0]))<=56); let low=!ok&&ref.length>0&&best+bw<.9*(ref.reduce((a,x)=>a+x[1],0)/ref.length);
+    if(low&&++lows>2){ low=false; ref=[]; } if(!low){ lows=0; ref.push([e.date,best+bw]); if(ref.length>3) ref.shift(); }
     out.push({date:e.date,t:e.t,e1:best,top,heavy,ton,id:e.id,low}); }); });
-  if(!own) out.forEach(x=>{ x.low=false; });
   return out; }
 /* Points d'une courbe : un par jour (le meilleur), sans les séances qui ne donnent qu'un minimum. */
 function cvHist(id){ const m=new Map(); exHist(id).forEach(x=>{ if(x.low) return; const c=m.get(x.date); if(!c||x.e1>c.e1) m.set(x.date,x); }); return [...m.values()]; }
@@ -2692,13 +2692,13 @@ function mesure(k){ const from=isoDay(addD(dayStart(k),-55)), by={}, seen={};
       const t=ad?v+bwAt(e.date):v, w=okSet(r,p)?o.ok:p==null?o.no:null; if(w&&t>0) w[e.date]=Math.max(w[e.date]||0,t); }); }); });
   const med=a=>{ const x=a.slice().sort((p,q)=>p-q), m=x.length>>1; return x.length%2?x[m]:(x[m-1]+x[m])/2; };
   const rows=[], wait=[];
-  Object.entries(by).forEach(([id,o])=>{ if(!seen[id]) return; let P=Object.entries(o.ok); if(P.length<4){ const w={}; // sans RPE : une par semaine
-      Object.entries(o.no).forEach(([d,v])=>{ const m=isoDay(monday(dayStart(d))); if(!w[m]||v>w[m][1]) w[m]=[d,v]; }); const q=Object.values(w); if(q.length>P.length) P=q; }
+  Object.entries(by).forEach(([id,o])=>{ if(!seen[id]) return; let P=Object.entries(o.ok), N=P.length; if(P.length<4){ const w={}; // sans RPE : une par semaine
+      Object.entries(o.no).forEach(([d,v])=>{ const m=isoDay(monday(dayStart(d))); if(!w[m]||v>w[m][1]) w[m]=[d,v]; }); const q=Object.values(w); if(q.length>P.length){ P=q; N=Object.keys(o.no).length; } }
     P=P.map(([d,v])=>[diffDays(dayStart(d),dayStart(from)),v]).sort((a,b)=>a[0]-b[0]); const n=P.length, span=n?P[n-1][0]-P[0][0]:0;
     if(n<4||span<21){ const u=Math.max(n,Object.keys(o.ok).length); if(u) wait.push({id,n:u}); return; }
     const sl=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) sl.push((P[j][1]-P[i][1])/(P[j][0]-P[i][0])); const m=med(sl), c=med(P.map(([x,y])=>y-m*x)), base=c+m*P[0][0], kg=m*span;
     const tm=P.reduce((a,x)=>a+x[0],0)/n, sd=Math.sqrt(P.reduce((a,[x,y])=>a+(y-c-m*x)**2,0)/(n-2)), se=sd/Math.sqrt(P.reduce((a,x)=>a+(x[0]-tm)**2,0))*span, pct=kg/base*100;
-    rows.push({id,n:seen[id].size,kg,pct,weeks:Math.max(3,Math.round(span/7)),st:Math.abs(pct)>=1.5&&Math.abs(kg)>=(1.645+2.5/(n-2))*se?(kg>0?1:-1):0}); });
+    rows.push({id,n:N,kg,pct,weeks:Math.max(3,Math.round(span/7)),st:Math.abs(pct)>=1.5&&Math.abs(kg)>=(1.645+2.5/(n-2))*se?(kg>0?1:-1):0}); });
   rows.forEach(r=>{ r.nc=!r.st&&Math.abs(r.pct)>=3; }); // écart visible mais séances trop irrégulières pour trancher
   const o=(a,b)=>(LIFTS.includes(b.id)-LIFTS.includes(a.id))||b.n-a.n; return {rows:rows.sort(o),wait:wait.sort((a,b)=>b.n-a.n)}; }
 const sKg=x=>`${x>=0?"+":"−"}${fmt1(Math.abs(x))} kg`, sPct=x=>Math.abs(x)<.05?"0 %":`${x>0?"+":"−"}${fmt1(Math.abs(x))} %`;
@@ -2706,7 +2706,7 @@ function msRow(r){ const c=r.st>0?"var(--partner)":r.st<0?"var(--warn)":"var(--f
   return `<div class="frow" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-size:15.5px;font-weight:600">${esc(exById(r.id).name)}</div><div class="note" style="padding:1px 0 0">${r.n} séances en ${r.weeks} semaines${ad?" · poids du corps compris":""}</div></div>
     <div style="text-align:right;flex:none"><b class="num" style="font-size:19px;color:${c}">${r.st?sKg(r.kg):r.nc?"À confirmer":"Stable"}</b><div class="note num" style="padding:0">${r.st>0?"En hausse · ":r.st<0?"En baisse · ":""}${sPct(r.pct)}</div></div></div>`; }
 function msHTML(M){ const w=M.wait[0], p=n=>`${n} séance${n>1?"s":""} utilisable${n>1?"s":""}`;
-  return `<div class="section-h" style="margin-top:0"><h2>Force mesurée</h2><span>8 dernières semaines</span></div><div class="card" id="bl-ms">${M.rows.length?M.rows.slice(0,3).map(msRow).join(""):`<div class="note" style="padding:4px 0">Il faut 4 séances d'un même mouvement, sur au moins 3 semaines, avec des séries de 10 reps au plus, à RPE 6 ou plus.${w?` ${esc(exById(w.id).name)} : ${p(w.n)} pour l'instant.`:""}</div>`}</div>`; }
+  return `<div class="section-h" style="margin-top:0"><h2>Force mesurée</h2><span>8 dernières semaines</span></div><div class="card" id="bl-ms">${M.rows.length?M.rows.slice(0,3).map(msRow).join(""):`<div class="note" style="padding:4px 0">Il faut 4 séances d'un même mouvement, sur au moins 3 semaines, avec des séries de 10 reps au plus, à RPE 6 ou plus. Sans RPE, une seule séance compte par semaine.${w?` ${esc(exById(w.id).name)} : ${p(w.n)} pour l'instant.`:""}</div>`}</div>`; }
 
 /* ----- Bulle du jour ----- */
 const BL={adv:false};

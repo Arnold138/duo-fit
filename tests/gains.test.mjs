@@ -150,3 +150,20 @@ test('poids de corps : la dernière pesée gagne même si l’autre appareil a c
   const x = p(5, { '2000-01-01': 86, '2026-06-10': 80 }, 80), y = p(9, undefined, 86);
   assert.equal(a.run(`mergeStates(${x}, ${y}).profile.bw`), 80); assert.equal(a.run(`mergeStates(${y}, ${x}).profile.bw`), 80);
 });
+
+test('courbe : noter un RPE de temps en temps ne vide pas la courbe', t => {
+  for (const prof of [customProfile(), profile()]) {
+    const mix = rated => weekly(10, i => [[5, 60 + i, rated(i) ? 8 : null]]);
+    for (const rated of [i => i === 9, i => i === 0, i => i % 3 === 0]) assert.equal(open(t, mix(rated), prof).run('cvHist("squat").length'), 10);
+  }
+});
+
+test('courbe : un niveau durablement plus bas finit par s’afficher', t => {
+  const a = open(t, weekly(8, i => [[5, i < 4 ? 100 : 75, null]]), customProfile());
+  assert.deepEqual(a.run('exHist("squat").map(x=>x.low)'), [false, false, false, false, true, true, false, false]);
+});
+
+test('force mesurée : nombre de séances et durée parlent des mêmes séances', t => {
+  const [r] = open(t, weekly(8, i => [[5, 60 + i, i > 3 ? 8 : null]]), customProfile()).run('mesure(TD).rows');
+  assert.deepEqual([r.n, r.weeks], [4, 3]);
+});
