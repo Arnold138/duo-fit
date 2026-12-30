@@ -30,6 +30,7 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - Jour vide : une haltère et « Touche », qui ouvre la recherche.
 - Barre des jours (glisser, toucher), retour à aujourd'hui par le titre, calendrier du mois, récap depuis le calendrier.
 - Recherche : récents d'abord, variantes, création d'un exercice manquant, course.
+- Dictée ou phrase dans la recherche (« bench 4 séries de 5 à 100 RPE 8 », « couru 5 km en 30 min ») : aperçu, Ajouter ou Modifier ; rien n'est noté sans toucher.
 - Saisie muscu : poids, séries, reps préremplis avec la dernière fois ; RPE et repos facultatifs ; variantes ; niveau en direct ; modifier et supprimer.
 - Saisie course : distance, durée, allure modifiable, effort, type, terrain, dénivelé, note ; niveau en direct ; modifier et supprimer.
 - Jour rempli : total, liste, détail des séries, 1RM estimé, record, mini-courbe, piste de niveau, bulle « i », vidéo « + ».
@@ -47,7 +48,7 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - À la place, en plus (version réduite), retour à la séance prévue. « Pourquoi cette séance ? ».
 - Commencer la séance : cocher, modifier reps, charge et RPE, back-offs recalculés sur le top set réel, même corrigé après coup, accessoires rappelés, ressenti, supprimer une série ou un exercice, terminer : tout arrive dans le Journal.
 - « Mon temps » (20, 30, 45 min) : la séance se raccourcit, le top set garde sa charge ; choix gardé pour la journée.
-- Reprise après 3 semaines sans muscu ou plus : charges (−10, −20, −30 %) et RPE plus bas, charge habituelle affichée, retour à la normale en 5 séances au plus, 1RM intact.
+- Reprise après 3 semaines sans muscu ou plus : charges (−10, −20, −30 %) et RPE plus bas, charge habituelle affichée, retour à la normale en 5 séances au plus (un mouvement pas encore refait reste allégé de moitié), 1RM intact.
 - Séance guidée : montée à cocher (non notée), repos lancé à chaque série cochée, − 30 s, + 30 s, série suivante, réduire pour corriger sa série ; repos réel noté avec la série.
 - Course : repère de distance (+10 % au plus de la plus longue sortie sur 30 jours), absent sans sortie de 3 km ou plus.
 - Charges selon le tableau RPE (3 reps à RPE 7 = 83,7 %), recalées sur les 3 dernières séances, Journal compris.
@@ -67,6 +68,7 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - Sans binôme : code à partager, code à saisir, son propre fil.
 - Relié : deux anneaux sur l'objectif de chacun, ce qu'il manque, dernière séance du binôme.
 - Fiche de chacun : totaux, série de semaines, jokers, niveaux. Options : recharger, délier.
+- Récompense à deux : choix d'un cadeau et de 2, 4 ou 8 semaines réussies ensemble, progression, gagné, modifier, retirer ; une semaine ratée ne remet pas à zéro.
 - Conversation : une carte par jour, quatre félicitations, messages, suppression, point bleu si nouveau.
 - Fil de la semaine en tresse, jour par jour, semaines précédentes. Trophées et leur page.
 - Une seule notification par séance du binôme.

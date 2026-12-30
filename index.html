@@ -652,6 +652,9 @@ button.avatar{cursor:pointer}
 .bar-track{height:6px;border-radius:3px;background:var(--surface2);flex:1;overflow:hidden}
 .bar-fill{height:100%;border-radius:3px;background:var(--accent)}
 
+.pz-0{width:100%;min-height:56px;border:0;color:var(--fg);font:600 16px var(--font);display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left}.pz{width:100%;border:0;color:var(--fg);font:500 15px/1.35 var(--font);display:block;text-align:left;padding:18px 20px;cursor:pointer}.pz.won{background:var(--accent);color:var(--accent-ink)}.pz>span{display:block}.pz .pz-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.pz-h b{font-size:24px;font-weight:800;letter-spacing:-.5px;min-width:0;overflow-wrap:anywhere}.pz-h span{font-size:17px;font-weight:700;white-space:nowrap}.pz .pz-s{display:flex;gap:6px;margin:14px 0 12px}.pz-s i{flex:1;height:12px;border-radius:6px;background:var(--surface3)}.pz-s i.on{background:var(--accent)}.pz.won .pz-s i{background:var(--accent-ink)}
+.pz-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pz-g.w{grid-template-columns:repeat(3,1fr)}.pz-g button{border:0;height:56px;border-radius:18px;background:var(--surface2);color:var(--fg);font:700 17px var(--font);cursor:pointer}.pz-g button[aria-pressed="true"]{background:#fff;color:#000}.pz-in{height:54px;border-radius:18px;min-height:0;font-size:17px;flex:none}.pz-l{font-size:15px;font-weight:600;padding:8px 4px 0}
+.say{background:var(--surface);border-radius:22px;padding:20px 20px 6px}.say-n{font-size:17px;font-weight:600;color:var(--accent)}.say-b{font-size:52px;line-height:1.12;font-weight:800;letter-spacing:-1.5px;margin-top:4px}.say-s{font-size:18px;font-weight:600;line-height:1.35;margin:6px 0 18px}.say .rs-ed{display:block;width:100%}.say .btn-primary:last-child{margin-bottom:14px}
 .rmps{padding-block:10px 4px}.rmps:empty{display:none}.rmp{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:17px;border-top:.5px solid var(--sep)}.rmp:nth-child(2){border-top:0}.rmp .ck{width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent-ink);position:relative}
 .rmp .ck::before{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid var(--surface3);box-sizing:border-box}.rmp .ck[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}.rmp .ck svg{position:relative}
 .rs[hidden]{display:none}.rs{position:absolute;left:0;right:0;top:64px;bottom:0;z-index:3;background:var(--bg,#000);padding:clamp(6px,2.5vh,28px) 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;overflow-y:auto}
@@ -1143,6 +1146,19 @@ button.avatar{cursor:pointer}
       <div class="grabber"></div>
       <div class="sheet-nav"><button type="button" id="fil-back" style="min-width:64px;text-align:left">Semaine</button><span class="ttl" id="fil-ttl">Le fil</span><button type="button" data-close>Fermer</button></div>
       <div class="sheet-body" id="fil-body"></div>
+    </div>
+    <div class="sheet" id="sh-prize" role="dialog" aria-label="Votre récompense" aria-modal="true">
+      <div class="grabber"></div>
+      <div class="sheet-nav"><span style="min-width:64px"></span><span class="ttl">Votre récompense</span><button type="button" data-close>Fermer</button></div>
+      <div class="sheet-body">
+        <div class="pz-g" id="pz-names" role="group" aria-label="Récompense"></div>
+        <input class="ta pz-in" id="pz-in" type="text" maxlength="24" autocomplete="off" placeholder="Ou écris la tienne" aria-label="Votre propre récompense">
+        <div class="pz-l">Combien de semaines réussies à deux ?</div>
+        <div class="pz-g w" id="pz-weeks" role="group" aria-label="Nombre de semaines"></div>
+        <div class="note" style="font-size:14px">Une semaine est réussie quand vous atteignez tous les deux votre objectif de séances. Une semaine ratée ne remet pas à zéro.</div>
+        <button class="btn-primary" type="button" id="pz-save"></button>
+        <button class="linkbtn" type="button" id="pz-del" hidden>Retirer la récompense</button>
+      </div>
     </div>
     <div class="sheet" id="sh-duoo" role="dialog" aria-label="Votre Duo" aria-modal="true">
       <div class="grabber"></div>
@@ -3065,8 +3081,54 @@ function openSearch(ttl){ tap(); $("q").value=""; $("q-clear").hidden=true; $("s
 function recents(){ const seen=new Set(), out=[]; live().slice().reverse().forEach(e=>(e.items||[]).forEach(it=>{ if(!it.var&&it.sets&&it.sets.length&&!seen.has(it.ex)){ seen.add(it.ex); out.push(it.ex); } })); return out.slice(0,5); }
 function srow(id,sub){ const e=exById(id); if(!sub&&e.parent) sub=`Variante · ×${fmtC(e.coef)} du ${lc(exById(e.parent).name)}`; return `<button class="srow" type="button" data-pick="${esc(id)}"><span class="icon-tile it-lime">${ICON.muscu}</span><span class="grow"><span class="t" style="display:block">${esc(e.name)}</span><span class="s" style="display:block">${sub||e.group||""}</span></span>${ICON.chev}</button>`; }
 const runRow=()=>`<button class="srow" type="button" data-pick="__run"><span class="icon-tile it-blue">${ICON.run}</span><span class="grow"><span class="t" style="display:block">Course à pied</span><span class="s" style="display:block">Distance, durée</span></span>${ICON.chev}</button>`;
+/* « Dis ta série » : une phrase dictée ou écrite dans la recherche devient une saisie à confirmer. Rien n'est noté sans toucher Ajouter ; pas compris = la recherche habituelle.
+   Renvoie {ex,nm,n,r,w,rpe} ou {run,km,sec}, sinon null. */
+const lireSerie=(function(){
+const U={zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60,cent:100,cents:100};
+function words(s){ const t=s.split(" "), out=[]; let v=null, last=null;
+  const flush=()=>{ if(v!=null) out.push(String(v)); v=null; last=null; };
+  t.forEach((w,i)=>{ const n=U[w];
+    if(n==null){ if(w==="et"&&v!=null&&(t[i+1]==="demi"||t[i+1]==="demie")) return; if((w==="demi"||w==="demie")&&v!=null){ v+=.5; flush(); return; }
+      if(w==="et"&&v!=null&&U[t[i+1]]!=null) return; flush(); out.push(w); return; }
+    if(v==null) v=n; else if(n===100) v=v<10?v*100:v; else if(n===20&&v%100===4) v=v-4+80; else if((last>=20||last===100||last===10)&&n<last) v+=n; else { flush(); v=n; }
+    last=n===20&&v%100===80?20:n===100?100:n; });
+  flush(); return out.join(" "); }
+return function(txt){
+  let s=" "+words(norm(txt).replace(/['’]/g," ").replace(/(\d)\s*[.,]\s*(\d)/g,"$1.$2").replace(/ virgule /g," , ").replace(/-(?=[a-z])/g," ").replace(/\s+/g," ").trim())+" ";
+  s=s.replace(/(\d+) , (\d)/g,"$1.$2");
+  const take=re=>{ const m=s.match(re); if(m) s=s.replace(m[0]," "); return m; }, o={};
+  let m=take(/(\d+(?:\.\d+)?) ?(?:km|kilometres?|bornes?)\b/);
+  if(m||/\b(couru|course|footing|run)\b/.test(s)){ if(!m) return null; o.run=1; o.km=+m[1];
+    let t=take(/(\d+) ?(?:h|heures?) ?(\d+)?/); if(t) o.sec=t[1]*3600+(+t[2]||0)*60; else if(t=take(/(\d+) ?(?::|min(?:utes?)?|mn|') ?(\d+)?/)) o.sec=t[1]*60+(+t[2]||0); return o.km>0&&o.km<=300?o:null; }
+  if(m=take(/(?:\br\.? ?p\.? ?e\.?|@) ?(?:de |a )?(\d+(?:\.\d)?)/)){ o.rpe=+m[1]; if(o.rpe<5||o.rpe>10) return null; }
+  if(m=take(/(\d+(?:\.\d+)?) ?(?:kg|kilos?)? ?(?:d |de |en )(?:aide|assistance|moins)/)) o.w=-m[1];
+  if(take(/(?:au |a )?poids (?:du |de )?corps/)) o.w=0;
+  if(m=take(/(\d+) ?(?:x|×|\*|fois|series? (?:de |a )?) ?(\d+)(?: ?(?:reps?|repetitions?))?/)){ if(+m[1]>20){ o.w=+m[1]; o.n=1; o.r=+m[2]; } else { o.n=+m[1]; o.r=+m[2]; } }
+  else if(m=take(/(\d+) ?(?:reps?|repetitions?)/)){ o.n=1; o.r=+m[1]; }
+  if(o.w==null&&(m=take(/([+-])? ?(\d+(?:\.\d+)?) ?(?:kg|kilos?|kilogrammes?)?/))) o.w=(m[1]==="-"?-1:1)*m[2];
+  const stop=new Set("j ai fait de du des la le les a au aux avec en et puis kg kilo kilos plus leste lestes lestee lestees serie series rep reps".split(" "));
+  const all=s.replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean), W=all.filter(w=>!stop.has(w)).map(w=>w.length>4?w.replace(/s$/,""):w);
+  if(!W.length) return null;
+  const H=EX.map(e=>[e,norm(e.name+" "+(KW[e.id]||"")+(e.id==="rdl"?" souleve de terre roumain":""))]).filter(([,h])=>W.every(w=>h.includes(w)));
+  if(!H.length) return null;
+  const rec=recents(); H.sort((a,b)=>(!!a[0].parent-!!b[0].parent)||((rec.indexOf(b[0].id)>=0)-(rec.indexOf(a[0].id)>=0))||a[0].name.length-b[0].name.length);
+  o.ex=H[0][0].id; o.nm=H[0][0].name; if(/\d/.test(s)) return null; // un nombre pas compris : ne rien deviner
+  return o.r>0&&o.r<=100&&o.n>0&&o.n<=30&&Math.abs(o.w||0)<=500?o:null; };
+})();
+let SAY=null;
+function sayHTML(raw){ let o=null; try{ o=lireSerie(raw); }catch(e){} SAY=o; if(!o) return ""; let nm,big,small,ok=true;
+  if(o.run){ nm="Course à pied"; big=`${fmt1(o.km)} km`; ok=o.sec>0; small=ok?`${durStr(o.sec)} · ${paceStr(o.sec,o.km)} /km`:"Il manque la durée"; }
+  else { nm=o.nm; big=`${o.n} × ${o.r}`; if(o.w==null){ const l=lastUse(o.ex,SEL); if(l){ o.w=l.g.w; o.lw=1; } } ok=o.w!=null&&(o.w>=0||isAdded(o.ex)); small=ok?`${showW(o.ex,o.w).replace("PDC","Poids du corps")}${o.lw?" (comme la dernière fois)":""}${o.rpe!=null?` · RPE ${fmt1(o.rpe)}`:""}`:"Il manque la charge"; }
+  return `<div class="say"><div class="say-n">${esc(nm)}</div><div class="say-b num">${big}</div><div class="say-s num">${small}</div>${ok?`<button type="button" class="btn-primary" data-say="add">Ajouter</button><button type="button" class="rs-ed" data-say="edit">Modifier avant d'ajouter</button>`:`<button type="button" class="btn-primary" data-say="edit">Compléter</button>`}</div>`; }
+function saySave(){ const o=SAY; if(!o) return; SAY=null;
+  if(o.run){ D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run:{km:o.km,sec:o.sec,rpe:null,type:null,terrain:null,elev:null,hr:null,hrmax:null,note:null}}); persist(); rebuild(); sheet(null); renderAll(); tap(); toast(`Course · ${fmt1(o.km)} km à ${paceStr(o.sec,o.km)} /km`); return; }
+  addSets(o.ex,null,o.n,[o.r,o.w,o.rpe??null]); }
+function sayEdit(){ const o=SAY; if(!o) return; SAY=null;
+  if(o.run){ openRun(null); $("rq-dist").value=o.km; $("rq-min").value=o.sec?Math.floor(o.sec/60):""; $("rq-sec").value=o.sec?o.sec%60:""; renderRunQ(); autosize(); return; }
+  openEntry(o.ex,null); E.n=o.n; E.r=o.r; if(o.w!=null) E.w=o.w; if(o.rpe!=null){ E.opt.rpe=true; E.rpe=Math.max(6,Math.round(o.rpe*2)/2); } $("e-w").value=E.w; $("e-n").value=E.n; $("e-r").value=E.r; renderEntry(); autosize(); }
 function renderSearch(){ const raw=$("q").value.trim(), q=norm(raw); let h="";
-  if(!q){ const rec=recents(); h+=`<div class="slist">${runRow()}</div>`;
+  const say=q?sayHTML(raw):(SAY=null,""); if(say){ $("s-body").innerHTML=say; return; }
+  if(!q){ const rec=recents(); h+=`<div class="note" style="padding:0 4px;font-size:14px">Tu peux aussi écrire ou dicter ta série : « bench 4 séries de 5 à 100 RPE 8 ».</div><div class="slist">${runRow()}</div>`;
     if(rec.length) h+=`<div class="slabel">Récents</div><div class="slist">${rec.map(id=>{ const l=lastUse(id,"9999"); return srow(id,l?`${shortDate(l.k)} · ${l.g.n} × ${l.g.r} · ${showW(id,l.g.w)}`:""); }).join("")}</div>`;
     GROUPS.forEach(g=>{ const list=EX.filter(e=>(e.group||"Autre")===g&&!e.parent); if(list.length) h+=`<div class="slabel">${g}</div><div class="slist">${list.map(e=>srow(e.id)).join("")}</div>`; });
   } else { const words=q.split(/\s+/), hits=EX.filter(e=>{ const hay=norm(`${e.name} ${KW[e.id]||""} ${e.group||""}`); return words.every(w=>hay.includes(w)); });
@@ -3076,9 +3138,10 @@ function renderSearch(){ const raw=$("q").value.trim(), q=norm(raw); let h="";
   $("s-body").innerHTML=h; }
 $("q").addEventListener("input",()=>{ $("q-clear").hidden=!$("q").value; renderSearch(); });
 $("q-clear").addEventListener("click",()=>{ $("q").value=""; $("q-clear").hidden=true; renderSearch(); $("q").focus(); });
-$("q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const f=$("s-body").querySelector("[data-pick],[data-new]"); if(f) f.click(); } });
+$("q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const f=$("s-body").querySelector("[data-say],[data-pick],[data-new]"); if(f) f.click(); } });
 $("s-body").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $("q").blur();
-  if(b.dataset.pick==="__run") openRun(null);
+  if(b.dataset.say){ if(b.dataset.say==="add") saySave(); else sayEdit(); }
+  else if(b.dataset.pick==="__run") openRun(null);
   else if(b.dataset.pick) openEntry(b.dataset.pick,null);
   else if(b.dataset.new){ const name=cap($("q").value.trim()), id="x_"+uid();
     D.profile.xtra=[...(D.profile.xtra||[]),{id,name,group:"Autre"}]; D.profile.t=Date.now(); EX.push({id,name,group:"Autre",key:null}); persist(); openEntry(id,null); } });
@@ -3132,14 +3195,14 @@ function delGroup(g){ if(!g) return; const touched=new Set();
   touched.forEach(e=>{ e.items=(e.items||[]).filter(it=>it.sets&&it.sets.length); if(!e.items.length) e.del=true; e.t=Date.now(); });
   persist(); rebuild(); renderAll(); toast("Séries supprimées"); }
 function saveEntry(){ readEntry(); if(!(E.n>0&&E.r>0)){ toast("Indique les séries et les répétitions"); return; }
-  const _prev=E.v?null:bestBefore(E.ex);
-  let e=live().find(x=>x.date===SEL&&x.kind==="free"&&x.j);
+  D.profile.jopt={...E.opt}; const x=[E.r,E.w,E.opt.rpe?E.rpe:null]; if(E.opt.rest) x.push(E.rest); addSets(E.ex,E.v,E.n,x); }
+function addSets(ex,v,n,x){ const _prev=v?null:bestBefore(ex);
+  let e=live().find(y=>y.date===SEL&&y.kind==="free"&&y.j);
   if(!e){ e={id:uid(),t:Date.now(),date:SEL,kind:"free",j:1,title:"Séance",items:[]}; D.log.push(e); }
-  let it=e.items.find(i=>i.ex===E.ex&&(i.var||null)===E.v); if(!it){ it={ex:E.ex,sets:[]}; if(E.v) it.var=E.v; e.items.push(it); }
-  for(let i=0;i<E.n;i++){ const s=[E.r,E.w,E.opt.rpe?E.rpe:null]; if(E.opt.rest) s.push(E.rest); it.sets.push(s); }
-  e.t=Date.now(); D.profile.jopt={...E.opt};
-  persist(); rebuild(); sheet(null); renderAll(); tap(); checkRecord(E.ex,_prev);
-  toast(`${E.v||exById(E.ex).name} · ${E.n} × ${E.r} · ${showW(E.ex,E.w)}`); }
+  let it=e.items.find(i=>i.ex===ex&&(i.var||null)===(v||null)); if(!it){ it={ex,sets:[]}; if(v) it.var=v; e.items.push(it); }
+  for(let i=0;i<n;i++) it.sets.push([...x]);
+  e.t=Date.now(); persist(); rebuild(); sheet(null); renderAll(); tap(); checkRecord(ex,_prev);
+  toast(`${v||exById(ex).name} · ${n} × ${x[0]} · ${showW(ex,x[1])}`); }
 $("e-save").addEventListener("click",saveEntry); $("e-save2").addEventListener("click",saveEntry);
 
 /* Saisie course */
@@ -3522,7 +3585,7 @@ function renderDuo0(){ const body=$("duo-body"); if(!body) return; if(DUO.partne
   // Relié
   const p=DUO.partner;
   if(!p){ body.innerHTML=`<div class="card muted">Vous êtes reliés. Ton binôme n'a pas encore synchronisé ses séances : dès qu'il se connecte dans son Profil, elles apparaissent ici.</div><button class="linkbtn" type="button" id="duo-reload">Actualiser</button><button class="linkbtn" type="button" id="duo-leave">Délier nos comptes</button>`; return; }
-  body.innerHTML=ringsHTML(p)+lastHTML(p); }
+  body.innerHTML=ringsHTML(p)+prizeHTML(p)+lastHTML(p); }
 
 /* Deux anneaux entrelacés : les séances de la semaine de chacun, sur son propre objectif. */
 const DR={key:""};
@@ -3551,6 +3614,28 @@ function dayCard(g,when){ const mine=g.p.log===D.log, L=briefOf(g.p,g.entries), 
 /* Sous les anneaux : la dernière séance du binôme et l'entrée vers la conversation. */
 function lastHTML(p){ const g=feedGroups(p).sort((a,b)=>b.date.localeCompare(a.date))[0], n=unread();
   return `<div class="card dl">${g?dayCard(g,agoTxt(g.date))+reactBar(g):`<div class="muted" style="padding-bottom:4px">Pas encore de séance ${esc(deNom(pName(p)))}.</div>`}<button type="button" class="dl-f" id="duo-conv"><span>Ouvrir la conversation${n?`<span class="dl-n num">${n}</span>`:""}</span>${CHEV}</button></div>`; }
+
+/* ===== Récompense à deux =====
+   profile.prize={t,name,n,from} ou {t,del}. Chacun écrit dans son profil, la plus récente des deux compte pour les deux.
+   On compte les semaines réussies par les deux depuis « from » (un lundi) ; une semaine ratée ne remet pas à zéro. */
+const PRZ=["Resto","Cinéma","Massage","Week-end"], PZ={name:"",n:4,err:""};
+function prizeOf(p){ const L=[D.profile.prize,p&&p.profile.prize].filter(x=>x&&typeof x==="object"&&x.t>0).sort((a,b)=>b.t-a.t), x=L[0];
+  if(!x||x.del||typeof x.name!=="string"||!(x.n>=1&&x.n<=52)||!/^\d{4}-\d\d-\d\d$/.test(x.from)) return null;
+  const b=new Set(stStats(p).weeks.filter(w=>w.ok).map(w=>w.w)), done=stStats(myP()).weeks.filter(w=>w.ok&&w.w>=x.from&&b.has(w.w)).length;
+  return {name:x.name.slice(0,24),n:Math.round(x.n),from:x.from,done:Math.min(done,Math.round(x.n)),won:done>=x.n}; }
+function prizeHTML(p){ const z=prizeOf(p); if(!z) return `<button type="button" class="card pz-0" data-prize><span>Choisir une récompense à deux</span>${CHEV}</button>`; const k=z.n-z.done;
+  return `<button type="button" class="card pz${z.won?" won":""}" data-prize><span class="pz-h"><b>${esc(z.name)}</b><span class="num">${z.won?"Gagné":`${z.done} sur ${z.n}`}</span></span><span class="pz-s">${Array.from({length:z.n},(_,i)=>`<i${i<z.done?' class="on"':""}></i>`).join("")}</span><span>${z.won?"Touche pour choisir la prochaine":k===1?"Plus qu'une semaine réussie à deux":`Encore ${k} semaines réussies à deux`}</span></button>`; }
+function openPrize(){ const z=prizeOf(DUO.partner); PZ.name=z&&!z.won?z.name:""; PZ.n=z&&!z.won?z.n:4; PZ.cur=!!z&&!z.won; PZ.own=PZ.name&&!PRZ.includes(PZ.name)?PZ.name:""; if(!PZ.name) PZ.name=PRZ[0]; $("pz-in").value=PZ.own; renderPrize(); sheet("sh-prize"); }
+function renderPrize(){ $("pz-names").innerHTML=PRZ.map(x=>`<button type="button" data-pzn="${x}" aria-pressed="${!PZ.own&&PZ.name===x}">${x}</button>`).join(""); $("pz-weeks").innerHTML=[2,4,8].map(n=>`<button type="button" data-pzw="${n}" aria-pressed="${PZ.n===n}">${n}</button>`).join(""); $("pz-save").textContent=PZ.cur?"Enregistrer":"C'est parti"; $("pz-del").hidden=!PZ.cur; }
+function setPrize(x){ D.profile.prize={t:Date.now(),...x}; D.profile.t=Date.now(); persist(); sheet(null); renderAll(); tap(); }
+$("pz-in").addEventListener("input",e=>{ PZ.own=e.target.value.trim(); renderPrize(); });
+$("sh-prize").addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
+  if(b.dataset.pzn){ PZ.name=b.dataset.pzn; PZ.own=""; $("pz-in").value=""; tap(); renderPrize(); }
+  else if(b.dataset.pzw){ PZ.n=+b.dataset.pzw; tap(); renderPrize(); }
+  else if(b.id==="pz-del"){ setPrize({del:true}); toast("Récompense retirée"); }
+  else if(b.id==="pz-save"){ const p=DUO.partner; if(!p){ sheet(null); return; } const z=prizeOf(p), mon=isoDay(monday()), both=stStats(myP()).cur.ok&&stStats(p).cur.ok;
+    /* Nouvelle récompense : la semaine en cours compte, sauf si elle est déjà réussie (elle a pu servir à la précédente) */
+    setPrize({name:(PZ.own||PZ.name).slice(0,24),n:PZ.n,from:z&&!z.won?z.from:both?isoDay(addD(dayStart(mon),7)):mon}); } });
 
 /* ===== Conversation : séances, félicitations et messages, dans l'ordre =====
    Mes messages : profile.talk=[{id,t,x}] (supprimé : del et u). Chacun n'écrit que dans sa ligne, l'autre la lit. */
@@ -3624,7 +3709,7 @@ function openDuoO(){ tap(); $("duoo-body").innerHTML=`<div class="note" style="p
 $("duo-more").addEventListener("click",openDuoO);
 const ICON_DUO=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>`;
 $("duo-body").addEventListener("input",e=>{ if(e.target.id==="duo-code") DUO.code=e.target.value.toUpperCase(); });
-["duo-body","duoo-body"].forEach(id=>$(id).addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b||b.dataset.rx) return; if(b.dataset.day){ openFil(b.dataset.day); return; } if(b.dataset.dp){ openDuoP(b.dataset.dp); return; } if(b.id==="duo-conv"){ openConv(); return; } const c=client(); tap();
+["duo-body","duoo-body"].forEach(id=>$(id).addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b||b.dataset.rx) return; if(b.dataset.day){ openFil(b.dataset.day); return; } if(b.dataset.dp){ openDuoP(b.dataset.dp); return; } if(b.id==="duo-conv"){ openConv(); return; } if(b.hasAttribute("data-prize")){ tap(); openPrize(); return; } const c=client(); tap();
   if(b.id==="duo-goprof"){ location.hash="profil"; return; }
   if(b.id==="duo-reload"){ if(openSheet==="sh-duoo") sheet(null); DUO.st=DUO.st==="linked"?"linked":"init"; renderDuo(); await syncNow(); loadDuo(); return; }
   if(b.id==="duo-copy"){ try{ await navigator.clipboard.writeText(DUO.row.code); toast("Code copié"); }catch(x){ toast("Code : "+DUO.row.code); } return; }
