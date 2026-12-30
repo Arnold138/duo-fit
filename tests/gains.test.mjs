@@ -167,3 +167,30 @@ test('force mesurée : nombre de séances et durée parlent des mêmes séances'
   const [r] = open(t, weekly(8, i => [[5, 60 + i, i > 3 ? 8 : null]]), customProfile()).run('mesure(TD).rows');
   assert.deepEqual([r.n, r.weeks], [4, 3]);
 });
+
+test('courbe : RPE noté une fois sur trois, séries longues ou faciles, aucune séance écartée', t => {
+  for (const prof of [customProfile(), profile()]) for (const ex of ['squat', 'pull']) for (const [r, p] of [[10, 7], [5, 6], [10, 6], [8, 7]])
+    assert.equal(open(t, weekly(10, i => [[r, (ex === 'squat' ? 60 : 0) + i, i % 3 ? null : p]], ex), prof).run(`cvHist("${ex}").length`), 10, `${ex} ${r}@${p}`);
+});
+
+test('courbe : reprise plus légère après quatre semaines sans le mouvement, affichée tout de suite', t => {
+  const log = [free('a', ago(50), 'squat', [[5, 100, null]]), free('b', ago(43), 'squat', [[5, 100, null]]), free('c', ago(8), 'squat', [[5, 75, null]]), free('d', ago(1), 'squat', [[5, 80, null]])];
+  assert.equal(open(t, log, customProfile()).run('cvHist("squat").length'), 4);
+});
+
+test('force mesurée : quelques séances avec RPE rapprochées n’effacent pas des semaines sans RPE', t => {
+  const near4 = (d, w) => [0, 3, 6, 9].map(i => free(`r${i}`, ago(d - i), 'squat', [[5, w, 8]]));
+  const a = [...Array.from({ length: 6 }, (_, i) => free(`n${i}`, ago(52 - i * 7), 'squat', [[5, 60 + i, null]])), ...near4(9, 66)];
+  const b = [...near4(52, 60), ...Array.from({ length: 6 }, (_, i) => free(`n${i}`, ago(36 - i * 7), 'squat', [[5, 61 + i, null]]))];
+  for (const log of [a, b]) assert.equal(open(t, log, customProfile()).run('mesure(TD).rows[0].st'), 1);
+});
+
+test('force mesurée : 4 séances trop rapprochées, on dit que c’est la durée qui manque', t => {
+  const log = [0, 3, 6, 9].map(i => free(`r${i}`, ago(i), 'squat', [[5, 60, 8]]));
+  assert.match(bilanTxt(open(t, log, customProfile())), /Squat : 4 séances utilisables sur 9 jours/);
+});
+
+test('force mesurée : une séance légère sur deux ne cache pas la progression', t => {
+  const a = open(t, weekly(8, i => [[5, i % 2 ? 40 : 60 + 2 * i, null]]), customProfile());
+  assert.equal(a.run('mesure(TD).rows[0].st'), 1);
+});
