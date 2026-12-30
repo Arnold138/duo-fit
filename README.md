@@ -193,3 +193,11 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Corrigé** : poubelle du récap dans Programme, textes superposés dans Vélocité, série ouverte par « Tracé de la barre », allure « 5:60 », 1RM différent entre Profil et Journal, régularité (mêmes chiffres que Duo), première saisie préremplie avec la série du profil.
 - **Retiré** : « Minimum / Maximum d'exercices » du questionnaire. Sans effet depuis la v1.13 (un mouvement par séance, plus « En plus »). Les valeurs enregistrées restent.
 - **Vérificateur** : `.claude/agents/verificateur.md`, sa liste `.claude/verificateur/fonctions.md` et son parcours des écrans `.claude/verificateur/parcours.mjs`. Rien de tout cela n'est chargé par l'app.
+
+## v1.24 — Gains mesurés, pas seulement prévus
+- **Force mesurée** (en haut du bilan, bulle « i » du Journal) : la tendance du 1RM estimé sur 8 semaines, mouvement par mouvement, en hausse, stable, en baisse, ou à confirmer quand les séances sont trop irrégulières (`mesure`). Il faut 4 séances du mouvement sur 3 semaines. L'estimation reste dessous, sous le titre « Prévu ». La pastille du Journal montre la mesure dès qu'elle existe.
+- **Bilan sur 28 jours** : moyenne des 4 dernières semaines au lieu des 7 derniers jours, avec « Maintien » et « Pause de N jours ». Séries par muscle et force par mouvement restent sur 7 jours.
+- **Prise de muscle des femmes** : même pourcentage que les hommes à entraînement égal (avant : 39 % de moins).
+- **Courbes** : une séance sans série notée à RPE 6 ou plus ne fait plus baisser la courbe, et les points sont placés à leur date.
+- **Records** (`recAll`) : fêté si la charge ou les reps n'ont jamais été faites, ou si le 1RM estimé est battu sur deux séances. Sinon « à confirmer ». Les séances d'avant le 31/12/2026 gardent l'ancienne règle, donc aucun trophée ne disparaît.
+- **Poids de corps daté** : `profile.bwh` (`{"AAAA-MM-JJ": kg}`, facultatif). Changer son poids ne modifie plus les anciennes tractions et dips. `mergeStates` réunit les pesées des deux appareils. Le profil affiche la moyenne sur 7 jours et l'évolution sur 30 jours.
