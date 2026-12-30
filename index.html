@@ -1324,6 +1324,7 @@ function mergeStates(a,b){ const map=new Map(); [...a.log,...b.log].forEach(e=>{
   const prof=(b.profile.t||0)>(a.profile.t||0)?b.profile:a.profile;
   const ta=a.profile.talk, tb=b.profile.talk; let pr=prof;
   if(ta||tb){ const m=new Map(); [...(ta||[]),...(tb||[])].forEach(x=>{ const c=m.get(x.id); if(!c||(x.u||x.t)>(c.u||c.t)) m.set(x.id,x); }); pr={...prof,talk:[...m.values()].sort((x,y)=>x.t-y.t)}; }
+  const pz=[a.profile.prize,b.profile.prize].filter(x=>x&&x.t).sort((x,y)=>y.t-x.t)[0]; if(pz) pr={...pr,prize:pz};
   return {...a,...b,v:1,log:[...map.values()].sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t)),profile:pr}; }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
@@ -3093,35 +3094,45 @@ function words(s){ const t=s.split(" "), out=[]; let v=null, last=null;
     if(v==null) v=n; else if(n===100) v=v<10?v*100:v; else if(n===20&&v%100===4) v=v-4+80; else if((last>=20||last===100||last===10)&&n<last) v+=n; else { flush(); v=n; }
     last=n===20&&v%100===80?20:n===100?100:n; });
   flush(); return out.join(" "); }
+const OK="j ai fait de d du des la le les l a au aux avec en et puis pour ce cette matin midi soir aujourd hui moi je on kg kilo kilos plus leste lestes lestee lestees serie series rep reps repetition repetitions chacune", SPORT=new Set((OK+" couru courir cours course footing run running jogging pied sortie allure facile tranquille minutes minute min heure heures h").split(" ")), stop=new Set(OK.split(" "));
+const ALIAS={bench:["developpe","couche"],dc:["developpe","couche"],sdt:["souleve","terre"],deadlift:["souleve","terre"]};
 return function(txt){
-  let s=" "+words(norm(txt).replace(/['’]/g," ").replace(/(\d)\s*[.,]\s*(\d)/g,"$1.$2").replace(/ virgule /g," , ").replace(/-(?=[a-z])/g," ").replace(/\s+/g," ").trim())+" ";
-  s=s.replace(/(\d+) , (\d)/g,"$1.$2");
-  const take=re=>{ const m=s.match(re); if(m) s=s.replace(m[0]," "); return m; }, o={};
-  let m=take(/(\d+(?:\.\d+)?) ?(?:km|kilometres?|bornes?)\b/);
-  if(m||/\b(couru|course|footing|run)\b/.test(s)){ if(!m) return null; o.run=1; o.km=+m[1];
-    let t=take(/(\d+) ?(?:h|heures?) ?(\d+)?/); if(t) o.sec=t[1]*3600+(+t[2]||0)*60; else if(t=take(/(\d+) ?(?::|min(?:utes?)?|mn|') ?(\d+)?/)) o.sec=t[1]*60+(+t[2]||0); return o.km>0&&o.km<=300?o:null; }
+  let s=norm(txt).replace(/['’]/g," ").replace(/(?:une |1 )?demi[- ]heure/g,"30 min").replace(/(?:trois|3) quarts? d heure/g,"45 min").replace(/(?:un |1 )?quart d heure/g,"15 min").replace(/heures? et demie?\b/g,"h 30");
+  s=" "+words(s.replace(/(\d)\s*[.,]\s*(\d)/g,"$1.$2").replace(/ virgule /g," , ").replace(/-(?=[a-z])/g," ").replace(/[!?;]|[.,](?=\s|$)/g," ").replace(/\s+/g," ").trim())+" ";
+  s=s.replace(/(\d+) , (\d)/g,"$1.$2").replace(/(\d+) ?(km|kilometres?) et demi/g,"$1.5 $2");
+  const take=re=>{ const m=s.match(re); if(m) s=s.replace(m[0]," "); return m; }, o={}; let m;
   if(m=take(/(?:\br\.? ?p\.? ?e\.?|@) ?(?:de |a )?(\d+(?:\.\d)?)/)){ o.rpe=+m[1]; if(o.rpe<5||o.rpe>10) return null; }
+  /* Course : tout ce qui reste dans la phrase doit être compris, sinon rien (autre sport, « hier », deuxième exercice) */
+  let pace=0; if((m=take(/(?:allure )?(?:de |a )?(\d+) ?(?::|min(?:utes?)?|mn) ?(\d\d?)? ?(?:s |min )?(?:\/| au | par | du ) ?(?:km|kilometres?|kilo)\b/))||(m=take(/allure (?:de |a )?(\d+) ?(?::|min(?:utes?)?|mn) ?(\d\d?)?/))) pace=m[1]*60+(+m[2]||0);
+  m=take(/(\d+(?:\.\d+)?) ?(?:km|kilometres?|bornes?)\b/);
+  if(m||pace||/\b(couru|courir|course|footing|jogging|run)\b/.test(s)){ if(!m) return null; o.run=1; o.km=+m[1]; let t;
+    if(t=take(/(\d+):(\d\d):(\d\d)/)) o.sec=t[1]*3600+t[2]*60+ +t[3]; else if(t=take(/(\d+) ?(?:heures?|h)(?![a-z])(?: ?(?:et )?(\d+) ?(?:min(?:utes?)?|mn)?\b)?/)) o.sec=t[1]*3600+(+t[2]||0)*60;
+    else if(t=take(/(\d+) ?(?::|min(?:utes?)?|mn) ?(?:et )?(?:(\d+) ?(?:s|sec|secondes?)?\b)?/)) o.sec=t[1]*60+(+t[2]||0);
+    if(!o.sec&&pace) o.sec=Math.round(pace*o.km);
+    if(/\d/.test(s)||s.replace(/[^a-z ]/g," ").split(/\s+/).some(w=>w&&!SPORT.has(w))) return null; const v=o.sec?o.sec/o.km:300; return o.km>0&&o.km<=300&&v>=120&&v<=1200?o:null; }
   if(m=take(/(\d+(?:\.\d+)?) ?(?:kg|kilos?)? ?(?:d |de |en )(?:aide|assistance|moins)/)) o.w=-m[1];
-  if(take(/(?:au |a )?poids (?:du |de )?corps/)) o.w=0;
-  if(m=take(/(\d+) ?(?:x|×|\*|fois|series? (?:de |a )?) ?(\d+)(?: ?(?:reps?|repetitions?))?/)){ if(+m[1]>20){ o.w=+m[1]; o.n=1; o.r=+m[2]; } else { o.n=+m[1]; o.r=+m[2]; } }
-  else if(m=take(/(\d+) ?(?:reps?|repetitions?)/)){ o.n=1; o.r=+m[1]; }
+  if(take(/(?:au |a )?poids (?:du |de )?corps|\bpdc\b|sans (?:lest|poids)/)) o.w=0;
+  if(m=take(/(\d+) ?(?:x|×|\*|fois|series? (?:de |a )?) ?(\d+)(?: ?(?:repetitions?|reps?)\b)?/)){ if(+m[1]>20){ o.w=+m[1]; o.n=1; o.r=+m[2]; } else { o.n=+m[1]; o.r=+m[2]; } }
+  else if(m=take(/(\d+) ?(?:repetitions?|reps?)\b/)){ o.n=1; o.r=+m[1]; }
   if(o.w==null&&(m=take(/([+-])? ?(\d+(?:\.\d+)?) ?(?:kg|kilos?|kilogrammes?)?/))) o.w=(m[1]==="-"?-1:1)*m[2];
-  const stop=new Set("j ai fait de du des la le les a au aux avec en et puis kg kilo kilos plus leste lestes lestee lestees serie series rep reps".split(" "));
-  const all=s.replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean), W=all.filter(w=>!stop.has(w)).map(w=>w.length>4?w.replace(/s$/,""):w);
-  if(!W.length) return null;
-  const H=EX.map(e=>[e,norm(e.name+" "+(KW[e.id]||"")+(e.id==="rdl"?" souleve de terre roumain":""))]).filter(([,h])=>W.every(w=>h.includes(w)));
+  if(/\d/.test(s)) return null; // un nombre pas compris : ne rien deviner
+  const W=s.replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w)).map(w=>w.length>4?w.replace(/s$/,""):w); if(!W.length) return null;
+  const said=W.flatMap(w=>ALIAS[w]||[w]), rec=recents(), hit=e=>{ const n=norm(e.name); return said.filter(w=>n.includes(w)).length; };
+  const H=EX.map(e=>[e,norm(e.name+" "+(KW[e.id]||"")+(e.id==="rdl"?" souleve de terre roumain":""))]).filter(([e,h])=>W.every(w=>h.includes(w)||(ALIAS[w]||["\0"]).every(x=>h.includes(x)))).map(([e])=>[e,hit(e)]);
   if(!H.length) return null;
-  const rec=recents(); H.sort((a,b)=>(!!a[0].parent-!!b[0].parent)||((rec.indexOf(b[0].id)>=0)-(rec.indexOf(a[0].id)>=0))||a[0].name.length-b[0].name.length);
-  o.ex=H[0][0].id; o.nm=H[0][0].name; if(/\d/.test(s)) return null; // un nombre pas compris : ne rien deviner
-  return o.r>0&&o.r<=100&&o.n>0&&o.n<=30&&Math.abs(o.w||0)<=500?o:null; };
+  /* Le nom qui contient le plus de mots dits, puis l'exercice de base, puis un récent, puis le nom le plus court */
+  H.sort(([a,x],[b,y])=>y-x||!!a.parent-!!b.parent||(rec.indexOf(b.id)>=0)-(rec.indexOf(a.id)>=0)||a.name.length-b.name.length);
+  o.ex=H[0][0].id; o.nm=H[0][0].name; return o.r>0&&o.r<=100&&o.n>0&&o.n<=30&&Math.abs(o.w||0)<=500?o:null; };
 })();
+/* Une phrase pas comprise : on propose les exercices cités, sans créer d'exercice par erreur. */
+const isSay=q=>{ const n=q.split(/\s+/).length; return n>=5||(n>=3&&/\d/.test(q)); };
 let SAY=null;
 function sayHTML(raw){ let o=null; try{ o=lireSerie(raw); }catch(e){} SAY=o; if(!o) return ""; let nm,big,small,ok=true;
-  if(o.run){ nm="Course à pied"; big=`${fmt1(o.km)} km`; ok=o.sec>0; small=ok?`${durStr(o.sec)} · ${paceStr(o.sec,o.km)} /km`:"Il manque la durée"; }
+  if(o.run){ nm="Course à pied"; big=`${fmt1(o.km)} km`; ok=o.sec>0; small=ok?`${durStr(o.sec)} · ${paceStr(o.sec,o.km)} /km${o.rpe!=null?` · effort ${fmt1(o.rpe)}`:""}`:"Il manque la durée"; }
   else { nm=o.nm; big=`${o.n} × ${o.r}`; if(o.w==null){ const l=lastUse(o.ex,SEL); if(l){ o.w=l.g.w; o.lw=1; } } ok=o.w!=null&&(o.w>=0||isAdded(o.ex)); small=ok?`${showW(o.ex,o.w).replace("PDC","Poids du corps")}${o.lw?" (comme la dernière fois)":""}${o.rpe!=null?` · RPE ${fmt1(o.rpe)}`:""}`:"Il manque la charge"; }
   return `<div class="say"><div class="say-n">${esc(nm)}</div><div class="say-b num">${big}</div><div class="say-s num">${small}</div>${ok?`<button type="button" class="btn-primary" data-say="add">Ajouter</button><button type="button" class="rs-ed" data-say="edit">Modifier avant d'ajouter</button>`:`<button type="button" class="btn-primary" data-say="edit">Compléter</button>`}</div>`; }
 function saySave(){ const o=SAY; if(!o) return; SAY=null;
-  if(o.run){ D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run:{km:o.km,sec:o.sec,rpe:null,type:null,terrain:null,elev:null,hr:null,hrmax:null,note:null}}); persist(); rebuild(); sheet(null); renderAll(); tap(); toast(`Course · ${fmt1(o.km)} km à ${paceStr(o.sec,o.km)} /km`); return; }
+  if(o.run){ D.log.push({id:uid(),t:Date.now(),date:SEL,kind:"run",title:"Course",run:{km:o.km,sec:o.sec,rpe:o.rpe??null,type:null,terrain:null,elev:null,hr:null,hrmax:null,note:null}}); persist(); rebuild(); sheet(null); renderAll(); tap(); toast(`Course · ${fmt1(o.km)} km à ${paceStr(o.sec,o.km)} /km`); return; }
   addSets(o.ex,null,o.n,[o.r,o.w,o.rpe??null]); }
 function sayEdit(){ const o=SAY; if(!o) return; SAY=null;
   if(o.run){ openRun(null); $("rq-dist").value=o.km; $("rq-min").value=o.sec?Math.floor(o.sec/60):""; $("rq-sec").value=o.sec?o.sec%60:""; renderRunQ(); autosize(); return; }
@@ -3131,14 +3142,16 @@ function renderSearch(){ const raw=$("q").value.trim(), q=norm(raw); let h="";
   if(!q){ const rec=recents(); h+=`<div class="note" style="padding:0 4px;font-size:14px">Tu peux aussi écrire ou dicter ta série : « bench 4 séries de 5 à 100 RPE 8 ».</div><div class="slist">${runRow()}</div>`;
     if(rec.length) h+=`<div class="slabel">Récents</div><div class="slist">${rec.map(id=>{ const l=lastUse(id,"9999"); return srow(id,l?`${shortDate(l.k)} · ${l.g.n} × ${l.g.r} · ${showW(id,l.g.w)}`:""); }).join("")}</div>`;
     GROUPS.forEach(g=>{ const list=EX.filter(e=>(e.group||"Autre")===g&&!e.parent); if(list.length) h+=`<div class="slabel">${g}</div><div class="slist">${list.map(e=>srow(e.id)).join("")}</div>`; });
-  } else { const words=q.split(/\s+/), hits=EX.filter(e=>{ const hay=norm(`${e.name} ${KW[e.id]||""} ${e.group||""}`); return words.every(w=>hay.includes(w)); });
-    const runHit="course a pied courir run footing".includes(q)||q.startsWith("cour")||q.startsWith("run");
+  } else { const words=q.split(/\s+/), say2=isSay(q); let hits=EX.filter(e=>{ const hay=norm(`${e.name} ${KW[e.id]||""} ${e.group||""}`); return words.every(w=>hay.includes(w)); });
+    if(say2&&!hits.length){ const W=words.filter(w=>w.length>3).map(w=>w.replace(/s$/,"")); hits=EX.filter(e=>{ const h=norm(`${e.name} ${KW[e.id]||""}`).split(" "); return !e.parent&&W.some(w=>h.some(x=>x.replace(/s$/,"")===w)); }).slice(0,4);
+      h+=`<div class="note" style="padding:0 4px;font-size:15px">Pas compris. Dis l'exercice, les séries, les reps et la charge : « bench 4 séries de 5 à 100 ». Un exercice à la fois.</div>`; }
+    const runHit="course a pied courir run footing".includes(q)||q.startsWith("cour")||q.startsWith("run")||(say2&&/\b(km|couru|course|footing)\b/.test(q)&&!/velo|rameur|natation|nage|elliptique|marche/.test(q));
     if(runHit||hits.length) h+=`<div class="slist">${runHit?runRow():""}${hits.map(e=>srow(e.id)).join("")}</div>`;
     if(!EX.some(e=>norm(e.name)===q)) h+=`<div class="slist"><button class="srow" type="button" data-new="1"><span class="icon-tile" style="background:var(--surface2)">+</span><span class="grow"><span class="t" style="display:block">Créer « ${esc(raw)} »</span><span class="s" style="display:block">Nouvel exercice</span></span></button></div>`; }
   $("s-body").innerHTML=h; }
 $("q").addEventListener("input",()=>{ $("q-clear").hidden=!$("q").value; renderSearch(); });
 $("q-clear").addEventListener("click",()=>{ $("q").value=""; $("q-clear").hidden=true; renderSearch(); $("q").focus(); });
-$("q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const f=$("s-body").querySelector("[data-say],[data-pick],[data-new]"); if(f) f.click(); } });
+$("q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ if(SAY||isSay(norm($("q").value.trim()))){ e.preventDefault(); $("q").blur(); return; } const f=$("s-body").querySelector("[data-pick],[data-new]"); if(f) f.click(); } });
 $("s-body").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $("q").blur();
   if(b.dataset.say){ if(b.dataset.say==="add") saySave(); else sayEdit(); }
   else if(b.dataset.pick==="__run") openRun(null);
@@ -3628,7 +3641,7 @@ function prizeHTML(p){ const z=prizeOf(p); if(!z) return `<button type="button" 
 function openPrize(){ const z=prizeOf(DUO.partner); PZ.name=z&&!z.won?z.name:""; PZ.n=z&&!z.won?z.n:4; PZ.cur=!!z&&!z.won; PZ.own=PZ.name&&!PRZ.includes(PZ.name)?PZ.name:""; if(!PZ.name) PZ.name=PRZ[0]; $("pz-in").value=PZ.own; renderPrize(); sheet("sh-prize"); }
 function renderPrize(){ $("pz-names").innerHTML=PRZ.map(x=>`<button type="button" data-pzn="${x}" aria-pressed="${!PZ.own&&PZ.name===x}">${x}</button>`).join(""); $("pz-weeks").innerHTML=[2,4,8].map(n=>`<button type="button" data-pzw="${n}" aria-pressed="${PZ.n===n}">${n}</button>`).join(""); $("pz-save").textContent=PZ.cur?"Enregistrer":"C'est parti"; $("pz-del").hidden=!PZ.cur; }
 function setPrize(x){ D.profile.prize={t:Date.now(),...x}; D.profile.t=Date.now(); persist(); sheet(null); renderAll(); tap(); }
-$("pz-in").addEventListener("input",e=>{ PZ.own=e.target.value.trim(); renderPrize(); });
+$("pz-in").addEventListener("input",e=>{ PZ.own=e.target.value.trim(); if(!PZ.own&&!PRZ.includes(PZ.name)) PZ.name=PRZ[0]; renderPrize(); });
 $("sh-prize").addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
   if(b.dataset.pzn){ PZ.name=b.dataset.pzn; PZ.own=""; $("pz-in").value=""; tap(); renderPrize(); }
   else if(b.dataset.pzw){ PZ.n=+b.dataset.pzw; tap(); renderPrize(); }
