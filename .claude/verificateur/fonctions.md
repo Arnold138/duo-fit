@@ -46,6 +46,10 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - Douleur par zone de 0 à 10 : charge réduite, test léger ou mouvement bloqué, seulement pour les exercices concernés ; point orange ; levée de la douleur.
 - À la place, en plus (version réduite), retour à la séance prévue. « Pourquoi cette séance ? ».
 - Commencer la séance : cocher, modifier reps, charge et RPE, back-offs recalculés sur le top set réel, même corrigé après coup, accessoires rappelés, ressenti, supprimer une série ou un exercice, terminer : tout arrive dans le Journal.
+- « Mon temps » (20, 30, 45 min) : la séance se raccourcit, le top set garde sa charge ; choix gardé pour la journée.
+- Reprise après 3 semaines sans muscu ou plus : charges (−10, −20, −30 %) et RPE plus bas, charge habituelle affichée, retour à la normale en 5 séances au plus, 1RM intact.
+- Séance guidée : montée à cocher (non notée), repos lancé à chaque série cochée, − 30 s, + 30 s, série suivante, réduire pour corriger sa série ; repos réel noté avec la série.
+- Course : repère de distance (+10 % au plus de la plus longue sortie sur 30 jours), absent sans sortie de 3 km ou plus.
 - Charges selon le tableau RPE (3 reps à RPE 7 = 83,7 %), recalées sur les 3 dernières séances, Journal compris.
 
 ## Stats
