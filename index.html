@@ -1295,10 +1295,12 @@ function mergeStates(a,b){ const map=new Map(); [...a.log,...b.log].forEach(e=>{
   const prof=(b.profile.t||0)>(a.profile.t||0)?b.profile:a.profile;
   const ta=a.profile.talk, tb=b.profile.talk; let pr=prof;
   if(ta||tb){ const m=new Map(); [...(ta||[]),...(tb||[])].forEach(x=>{ const c=m.get(x.id); if(!c||(x.u||x.t)>(c.u||c.t)) m.set(x.id,x); }); pr={...prof,talk:[...m.values()].sort((x,y)=>x.t-y.t)}; }
-  if(a.profile.bwh||b.profile.bwh){ const o=prof===a.profile?b.profile:a.profile; pr={...pr,bwh:{...(o.bwh||{}),...(prof.bwh||{})}}; } // pesées des deux appareils
+  if(a.profile.bwh||b.profile.bwh){ const o=prof===a.profile?b.profile:a.profile; const lo=bwKs(o.bwh||{}).slice(-1)[0], lp=bwKs(prof.bwh||{}).slice(-1)[0];
+    pr={...pr,bwh:{...(o.bwh||{}),...(prof.bwh||{})}}; if(lo&&lo>(lp||"")) pr.bw=o.bwh[lo]; } // pesées des deux appareils ; la dernière pesée donne le poids actuel
   return {...a,...b,v:1,log:[...map.values()].sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t)),profile:pr}; }
 /* Poids de corps daté : profile.bwh = {"AAAA-MM-JJ": kg}. Chaque séance garde le poids de l'époque ; depuis la dernière pesée, c'est profile.bw. */
-function bwOf(p,k){ const h=p.profile.bwh, cur=p.profile.bw; if(!h||!k) return cur; const ks=Object.keys(h).sort(); if(!ks.length||k>=ks[ks.length-1]) return cur;
+const BWK=new WeakMap(), bwKs=h=>{ let k=BWK.get(h); if(!k) BWK.set(h,k=Object.keys(h).sort()); return k; };
+function bwOf(p,k){ const h=p.profile.bwh, cur=p.profile.bw; if(!h||!k) return cur; const ks=bwKs(h); if(!ks.length||k>=ks[ks.length-1]) return cur;
   let v=h[ks[0]]; ks.forEach(d=>{ if(d<=k) v=h[d]; }); return v; }
 const bwAt=k=>k&&D.profile.bwh?bwOf(D,k):S.me.bw;
 function setBw(v){ const p=D.profile; if(v===p.bw) return; const h={...(p.bwh||{})};
@@ -1834,22 +1836,23 @@ function e1Any(id,load,reps,rpe,k){ if(!(reps>=1)||isNaN(load)) return null; con
 const showAny=(id,l)=>isAdded(id)?(l>0?`+${fmt1(l)}`:l<0?`−${fmt1(-l)}`:"PDC"):fmt1(l);
 function entryLoad(e){ if(e.kind==="run"){ const m=(e.run&&e.run.sec||0)/60; return m/15*(((e.run&&e.run.rpe)||6)/8); }
   return (e.items||[]).reduce((a,it)=>a+(it.sets||[]).reduce((b,s)=>b+((s[2]??7)/10),0),0); }
-/* low : séance sans série notée à RPE 6 ou plus (10 reps max), sous le niveau récent. C'est un minimum, pas une baisse : elle ne se trace pas et ne compte pas comme baisse. */
+/* low : séance sans série notée à RPE 6 ou plus (10 reps max), sous le niveau des dernières séances notées (56 jours). Sans aucune séance notée, rien n'est écarté. C'est un minimum, pas une baisse : elle ne se trace pas et ne compte pas comme baisse. */
 const okSet=(r,p)=>p!=null&&p>=6&&r<=10;
-function exHist(id){ const out=[], b0=exBase(id), ref=b0?[b0.e1]:[]; let own=0;
+function exHist(id){ const out=[], b0=exBase(id), ref=[]; let own=0;
   live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.ex!==id||it.var||!it.sets) return;
     let best=null,top=null,ton=0,heavy=null,ok=false; const bw=isAdded(id)?bwAt(e.date):0;
     it.sets.forEach(([r,l,p])=>{ const v=e1Any(id,l,r,p,e.date); ton+=r*(bw+l); if(okSet(r,p)) ok=true; if(v!=null&&(best==null||v>best)){ best=v; top=[r,l,p]; } if(!heavy||l>heavy[1]) heavy=[r,l,p]; });
-    if(best==null) return; const n=ref.length, low=!ok&&n>0&&best<ref.reduce((a,x)=>a+x,0)/n;
-    if(!low){ if(!own&&b0) ref.length=0; own++; ref.push(best); if(ref.length>3) ref.shift(); }
+    if(best==null) return; const R=ref.filter(x=>diffDays(dayStart(e.date),dayStart(x[0]))<=56), low=!ok&&(R.length?best<R.reduce((a,x)=>a+x[1],0)/R.length:!own&&!!b0&&best<b0.e1);
+    if(ok){ own++; ref.push([e.date,best]); if(ref.length>3) ref.shift(); }
     out.push({date:e.date,t:e.t,e1:best,top,heavy,ton,id:e.id,low}); }); });
+  if(!own) out.forEach(x=>{ x.low=false; });
   return out; }
 /* Points d'une courbe : un par jour (le meilleur), sans les séances qui ne donnent qu'un minimum. */
 function cvHist(id){ const m=new Map(); exHist(id).forEach(x=>{ if(x.low) return; const c=m.get(x.date); if(!c||x.e1>c.e1) m.set(x.date,x); }); return [...m.values()]; }
 /* ===== Records (v1.24) =====
    real : charge jamais soulevée, ou 1RM estimé battu avec des reps jamais faites à cette charge. conf : 1RM estimé battu sur deux séances.
    est : 1RM estimé battu une seule fois, sur une série déjà faite (seul le RPE change) : à confirmer. Avant REC_NEW, l'ancienne règle reste : aucun trophée gagné ne disparaît. */
-const REC_NEW="2026-12-31", isRec=x=>x.kind==="real"||x.kind==="conf";
+const REC_NEW="2027-01-01", isRec=x=>x.kind==="real"||x.kind==="conf";
 function recAll(){ const by={}, out={};
   live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.var||!it.sets) return; (it.sets||[]).forEach(([r,l,p])=>{ if(!(r>=1)||l==null||isNaN(l)) return;
     const L=by[it.ex]=by[it.ex]||[]; let d=L[L.length-1]; if(!d||d.date!==e.date) L.push(d={date:e.date,e1:null,top:null,sets:[]});
@@ -2286,7 +2289,7 @@ function stairs(id,sets){ const n=sets.length; if(!n) return "";
 function heroFor(it,e){ const id=it.ex, h=exHist(id), i=h.findIndex(x=>x.id===e.id); if(i<0) return null;
   const cur=h[i], prev=h.slice(0,i).filter(x=>!x.low), base=exBase(id);
   const ref=prev.length?prev[prev.length-1]:base, best=Math.max(base?base.e1:-1e9,...prev.map(x=>x.e1));
-  const delta=ref&&!cur.low?cur.e1-ref.e1:null, rd=recDay(id,e.date), record=(prev.length||base)&&cur.e1>best+0.4&&(!prev.length||isRec(rd||{}));
+  const delta=ref&&!cur.low?cur.e1-ref.e1:null, rd=recDay(id,e.date), record=prev.length?isRec(rd||{}):base&&cur.e1>best+0.4;
   const refTxt=prev.length?`vs ${fmtShort(ref.date).toLowerCase()}`:"vs ta base";
   return {id,name:exById(id).name,e1:cur.e1,delta,record,refTxt}; }
 function deltaChip(d,refTxt){ if(d==null) return ""; const up=d>0.4, down=d<-0.4;
@@ -2671,7 +2674,7 @@ function bilanW(k){ const days=winDays(k), sets=liftSetsIn(days), sets0=sets.fil
 
 /* Bilan sur 28 jours : moyenne des 4 dernières semaines (moins si le suivi vient de commencer), pour qu'une semaine calme ne remette pas tout à zéro.
    Le détail par muscle et par mouvement reste sur les 7 derniers jours. */
-function bilan(k){ const b=bilanW(k), f=live().find(e=>e.kind!=="pain"&&e.date<=k), nW=f?Math.max(1,Math.min(4,Math.ceil((diffDays(dayStart(k),dayStart(f.date))+1)/7))):1;
+function bilan(k){ const b=bilanW(k), f=live().find(e=>e.kind!=="pain"&&e.date<=k), nW=f?Math.max(1,Math.min(4,Math.ceil((diffDays(dayStart(k),dayStart(f.date))+1)/7))):4;
   const W=[b,...Array.from({length:nW-1},(_,i)=>bilanW(isoDay(addD(dayStart(k),-7*(i+1)))))], avg=g=>W.reduce((a,x)=>a+g(x),0)/nW;
   const V={}, S4={}; W.forEach(w=>{ Object.entries(w.V).forEach(([m,v])=>V[m]=(V[m]||0)+v/nW); Object.entries(w.F).forEach(([l,o])=>S4[l]=(S4[l]||0)+o.S/nW); });
   const ls=Object.keys(S4).sort((x,y)=>S4[y]-S4[x]), topL=ls[0], ld=[...new Set(W.flatMap(w=>w.sets.map(x=>x.date)))].sort(), rd=[...new Set(W.flatMap(w=>w.runs.map(e=>e.date)))].sort(), off=a=>a.length?diffDays(dayStart(k),dayStart(a[a.length-1])):null;
@@ -2689,9 +2692,10 @@ function mesure(k){ const from=isoDay(addD(dayStart(k),-55)), by={}, seen={};
       const t=ad?v+bwAt(e.date):v, w=okSet(r,p)?o.ok:p==null?o.no:null; if(w&&t>0) w[e.date]=Math.max(w[e.date]||0,t); }); }); });
   const med=a=>{ const x=a.slice().sort((p,q)=>p-q), m=x.length>>1; return x.length%2?x[m]:(x[m-1]+x[m])/2; };
   const rows=[], wait=[];
-  Object.entries(by).forEach(([id,o])=>{ if(!seen[id]) return; let P=Object.entries(o.ok); if(P.length<4){ const w={}; Object.entries(o.no).forEach(([d,v])=>{ const m=isoDay(monday(dayStart(d))); if(!w[m]||v>w[m][1]) w[m]=[d,v]; }); const q=Object.values(w); if(q.length>=4) P=q; }
+  Object.entries(by).forEach(([id,o])=>{ if(!seen[id]) return; let P=Object.entries(o.ok); if(P.length<4){ const w={}; // sans RPE : une par semaine
+      Object.entries(o.no).forEach(([d,v])=>{ const m=isoDay(monday(dayStart(d))); if(!w[m]||v>w[m][1]) w[m]=[d,v]; }); const q=Object.values(w); if(q.length>P.length) P=q; }
     P=P.map(([d,v])=>[diffDays(dayStart(d),dayStart(from)),v]).sort((a,b)=>a[0]-b[0]); const n=P.length, span=n?P[n-1][0]-P[0][0]:0;
-    if(n<4||span<21){ wait.push({id,n:seen[id].size}); return; }
+    if(n<4||span<21){ const u=Math.max(n,Object.keys(o.ok).length); if(u) wait.push({id,n:u}); return; }
     const sl=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) sl.push((P[j][1]-P[i][1])/(P[j][0]-P[i][0])); const m=med(sl), c=med(P.map(([x,y])=>y-m*x)), base=c+m*P[0][0], kg=m*span;
     const tm=P.reduce((a,x)=>a+x[0],0)/n, sd=Math.sqrt(P.reduce((a,[x,y])=>a+(y-c-m*x)**2,0)/(n-2)), se=sd/Math.sqrt(P.reduce((a,x)=>a+(x[0]-tm)**2,0))*span, pct=kg/base*100;
     rows.push({id,n:seen[id].size,kg,pct,weeks:Math.max(3,Math.round(span/7)),st:Math.abs(pct)>=1.5&&Math.abs(kg)>=(1.645+2.5/(n-2))*se?(kg>0?1:-1):0}); });
@@ -2701,8 +2705,8 @@ const sKg=x=>`${x>=0?"+":"−"}${fmt1(Math.abs(x))} kg`, sPct=x=>Math.abs(x)<.05
 function msRow(r){ const c=r.st>0?"var(--partner)":r.st<0?"var(--warn)":"var(--fg)", ad=isAdded(r.id);
   return `<div class="frow" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-size:15.5px;font-weight:600">${esc(exById(r.id).name)}</div><div class="note" style="padding:1px 0 0">${r.n} séances en ${r.weeks} semaines${ad?" · poids du corps compris":""}</div></div>
     <div style="text-align:right;flex:none"><b class="num" style="font-size:19px;color:${c}">${r.st?sKg(r.kg):r.nc?"À confirmer":"Stable"}</b><div class="note num" style="padding:0">${r.st>0?"En hausse · ":r.st<0?"En baisse · ":""}${sPct(r.pct)}</div></div></div>`; }
-function msHTML(M){ const w=M.wait[0], p=n=>`${n} séance${n>1?"s":""}`;
-  return `<div class="section-h" style="margin-top:0"><h2>Force mesurée</h2><span>8 dernières semaines</span></div><div class="card" id="bl-ms">${M.rows.length?M.rows.slice(0,3).map(msRow).join(""):`<div class="note" style="padding:4px 0">Il faut 4 séances d'un même mouvement, sur au moins 3 semaines.${w?` ${esc(exById(w.id).name)} : ${p(w.n)} pour l'instant.`:""}</div>`}</div>`; }
+function msHTML(M){ const w=M.wait[0], p=n=>`${n} séance${n>1?"s":""} utilisable${n>1?"s":""}`;
+  return `<div class="section-h" style="margin-top:0"><h2>Force mesurée</h2><span>8 dernières semaines</span></div><div class="card" id="bl-ms">${M.rows.length?M.rows.slice(0,3).map(msRow).join(""):`<div class="note" style="padding:4px 0">Il faut 4 séances d'un même mouvement, sur au moins 3 semaines, avec des séries de 10 reps au plus, à RPE 6 ou plus.${w?` ${esc(exById(w.id).name)} : ${p(w.n)} pour l'instant.`:""}</div>`}</div>`; }
 
 /* ----- Bulle du jour ----- */
 const BL={adv:false};
@@ -2726,8 +2730,8 @@ function renderBilan(){ const b=bilan(SEL), M=mesure(SEL), A="#C6FF3D", B="#5AC8
   const g=x=>x<1?`≈ +${Math.max(10,Math.round(x*100)*10)} g`:`≈ +${fmt1(x)} kg`;
   const td=(on,d)=>on&&d>=.005?`+${d<.05?String(Math.round(d*100)/100).replace(".",","):pctTxt(d)} % aujourd'hui`:"", tm=td(b.dayLift,b.mPct-b.mPct0), tf=td(b.dayLift,b.fG-b.fG0), tc=td(b.dayRun,b.cG-b.cG0);
   const pz=(o,t)=>o!=null&&o>=7?`Pause de ${o} jours`:t; // plus rien depuis une semaine : on le dit, sans tout remettre à zéro
-  const mSub=!b.nLift?"Pas de muscu sur les 28 derniers jours":b.offL>=7?pz(b.offL):b.musc.length?cap(listFr(b.musc.map(lc))):"Volume trop faible pour progresser";
-  const fSub=!b.nLift?"Pas de muscu sur les 28 derniers jours":b.offL>=7?pz(b.offL):b.lifts.length?(b.lifts.slice(0,2).map((l,i)=>i?lc(exById(l).name):exById(l).name).join(", ")+(b.lifts.length>2?` +${b.lifts.length-2}`:"")):b.anyF?"Charges trop légères pour progresser":"Aucun mouvement principal sur 28 jours";
+  const mSub=!b.nLift?"Pas de muscu sur les 28 derniers jours":b.offL>=7?pz(b.offL):b.musc.length?cap(listFr(b.musc.map(lc))):(b.mPct<.05?"Volume trop faible pour progresser":"Peu de volume : gain limité");
+  const fSub=!b.nLift?"Pas de muscu sur les 28 derniers jours":b.offL>=7?pz(b.offL):b.lifts.length?(b.lifts.slice(0,2).map((l,i)=>i?lc(exById(l).name):exById(l).name).join(", ")+(b.lifts.length>2?` +${b.lifts.length-2}`:"")):b.anyF?(b.fG<.05?"Charges trop légères pour progresser":"Charges légères : gain limité"):"Aucun mouvement principal sur 28 jours";
   const fNote=b.topL&&b.topE?`≈ +${fmt1(Math.max(.5,b.topE*(b.fG/100)))} kg ${({squat:"au squat",bench:"au DC",deadlift:"au soulevé",pull:"en traction",dip:"en dips"})[b.topL]}`:"";
   const t10=b.vd?predT(b.vd,10):0, dt=t10*b.cG/100;
   const cSub=!b.nRun?"Pas de course sur les 28 derniers jours":b.offR>=7?pz(b.offR):"Endurance · tes chronos baissent";
@@ -3100,7 +3104,7 @@ function renderEntry(){ const e=exById(E.ex), ad=isAdded(E.ex), l=lastUse(E.ex,i
   $("e-rest").innerHTML=REST_VALS.map(v=>`<button class="chip sm" type="button" data-erest="${v}" aria-pressed="${v===E.rest}">${durStr(v)}</button>`).join("");
   $("e-opt-add").innerHTML=(E.opt.rpe?"":`<button type="button" data-eopt="rpe">+ RPE</button>`)+(E.opt.rest?"":`<button type="button" data-eopt="rest">+ Temps de repos</button>`);
   $("e-opt-add").hidden=E.opt.rpe&&E.opt.rest;
-  const g={n:E.n,r:E.r,w:E.w,rpe:E.opt.rpe?E.rpe:null}, b=E.v?null:bestOfGroups(E.ex,[g]), vol=E.n*E.r*effL(E.ex,E.w);
+  const g={n:E.n,r:E.r,w:E.w,rpe:E.opt.rpe?E.rpe:null}, b=E.v?null:bestOfGroups(E.ex,[g]), vol=E.n*E.r*effL(E.ex,E.w,SEL);
   $("e-prev").innerHTML=`<div><div class="label">Cette saisie</div><div class="main num">${E.n} × ${E.r} · ${showW(E.ex,E.w)}</div><div class="muted num" style="font-size:13px;margin-top:2px">Volume ${fmt(vol)} kg${E.opt.rpe?"":" · sans RPE"}</div></div>
     <div style="text-align:right"><div class="label">1RM estimé</div><div class="e num">${b?showE(E.ex,b.v):"–"}</div>${b&&b.score!=null?"":(!b&&!E.v&&E.r>12)?`<span class="muted" style="font-size:12px">trop de reps</span>`:""}</div>`;
   const showL=!!(b&&b.score!=null); $("e-lvl").hidden=!showL; if(showL) $("e-lvl").innerHTML=liftCmpHTML(E.ex,b.v);
@@ -3389,12 +3393,12 @@ function renderJournal(){
     `<button class="gadd" type="button" data-add="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Ajouter un exercice</button>`;
   const rn=$("rec-num"); if(rn&&REC){ const to=REC.v, from=REC.from, t0=performance.now(); (function step(tt){ const k=Math.min(1,Math.max(0,(tt-t0-350)/900)), e=1-Math.pow(1-k,3); rn.textContent=showE(REC.ex,from+(to-from)*e); if(k<1) requestAnimationFrame(step); })(t0); }
 }
-function bestBefore(id){ const h=exHist(id); return h.length?{e1:Math.max(...h.map(x=>x.e1)),l:Math.max(...h.map(x=>x.heavy[1]))}:null; }
+function bestBefore(id){ const h=exHist(id); return h.length?{e1:Math.max(...h.map(x=>x.e1)),l:Math.max(...h.map(x=>x.heavy[1])),k:(recDay(id,SEL)||{}).kind}:null; }
 /* Fête le record s'il est réel ou confirmé. Renvoie le texte à ajouter au message quand il reste à confirmer. */
 function checkRecord(id,prev){ if(prev==null) return ""; const it=dayItems(SEL).find(i=>i.ex===id&&!i.var); if(!it) return ""; const b=bestOfGroups(id,it.groups), rd=recDay(id,SEL);
-  if(!b||!rd||!rd.kind) return ""; const up=b.v>prev.e1+0.4, hv=Math.max(...it.groups.map(g=>g.w))>prev.l; if(!up&&!hv) return "";
+  if(!b||!rd||!rd.kind) return ""; const up=b.v>prev.e1+0.4, hv=Math.max(...it.groups.map(g=>g.w))>prev.l; if(!up&&!hv&&(rd.kind!=="conf"||prev.k==="conf")) return "";
   if(rd.kind==="est") return "meilleur 1RM estimé, à confirmer à une autre séance";
-  REC={ex:id,v:b.v,from:Math.min(prev.e1,b.v),day:SEL,at:Date.now(),lbl:rd.kind==="conf"?`RECORD CONFIRMÉ · +${fmt1(b.v-rd.from)} kg`:`RECORD · ${rd.set[0]} × ${showW(id,rd.set[1])}`}; OPEN="i"+dayItems(SEL).findIndex(i=>i.ex===id&&!i.var)+"|"+id; renderJournal(); success();
+  REC={ex:id,v:b.v,from:Math.min(rd.kind==="conf"?rd.from:prev.e1,b.v),day:SEL,at:Date.now(),lbl:rd.kind==="conf"?`RECORD CONFIRMÉ · +${fmt1(b.v-rd.from)} kg`:`RECORD · ${rd.set[0]} × ${showW(id,rd.set[1])}`}; OPEN="i"+dayItems(SEL).findIndex(i=>i.ex===id&&!i.var)+"|"+id; renderJournal(); success();
   setTimeout(()=>{ if(REC&&Date.now()-REC.at>=5800){ REC=null; } },6000); return ""; }
 $("j-list").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.vbt){ e.stopPropagation(); const it=dayItems(SEL)[+b.dataset.vbt]; if(it) vbOpen(it.ex,it.var,b.dataset.set!=null?+b.dataset.set:null); }
@@ -3424,7 +3428,7 @@ function renderCurve(){ const id=CV.id, nm=exById(id).name, raw=exHist(id), all=
   const dv=last&&prev?Math.round((last.ton/prev.ton-1)*100):null;
   $("cv-body").innerHTML=`<div style="display:flex;align-items:flex-start;justify-content:space-between">
       <div><div class="eyebrow">${esc(nm)}</div><div class="cv-big num">${all.length?showE(id,cur):"–"}</div>
-        <div class="muted" style="font-size:14px">${gain!=null?`<b style="color:${gain>=0?"var(--accent)":"var(--warn)"}">${gain>=0?"+":"−"}${fmt1(Math.abs(gain))} kg</b> en ${["1 mois","3 mois","1 an"][CV.p]}`:"1RM estimé de la dernière séance"}</div></div>
+        <div class="muted" style="font-size:14px">${gain!=null?`<b style="color:${gain>=0?"var(--accent)":"var(--warn)"}">${gain>=0?"+":"−"}${fmt1(Math.abs(gain))} kg</b> en ${["1 mois","3 mois","1 an"][CV.p]}`:last&&all[all.length-1].date!==last.date?`1RM estimé du ${shortDate(all[all.length-1].date)}`:"1RM estimé de la dernière séance"}</div></div>
       ${sc?badge(levelOf(sc.score)):""}</div>
     <div class="seg3" id="cv-per">${["1 mois","3 mois","1 an"].map((l,i)=>`<button type="button" data-cvp="${i}" aria-pressed="${CV.p===i}">${l}</button>`).join("")}</div>
     <div class="card" style="padding:12px 8px 8px">${chart}</div>
@@ -3841,7 +3845,7 @@ const VSAME={bench_tng:"bench",bench_cg:"bench",bench_wide:"bench",squat_hb:"squ
 function vbPers(ex,vr){ const P=[]; live().forEach(e=>(e.items||[]).forEach(it=>{ if(it.ex!==ex||(it.var||null)!==(vr||null)) return; (it.sets||[]).forEach(s=>{ if(s[4]&&s[4].r&&s[4].r.length&&!s[4].k&&s[2]>=6&&s[0]<=8) P.push([Math.max(...s[4].r.map(r=>VBT.unpack(r).v)),pctRTS(s[0],s[2])]); }); }));
   const n=P.length; if(n<5) return {n}; const mx=P.reduce((a,p)=>a+p[0],0)/n, my=P.reduce((a,p)=>a+p[1],0)/n, sx=P.reduce((a,p)=>a+(p[0]-mx)**2,0), k=P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/(sx||1); if(Math.sqrt(sx/n)<.03||k>-15) return {n}; return {n,at:v=>my+k*(v-mx)}; }
 function vbPct(ex,vr,v){ const p=vbPers(ex,vr), g=!vr&&VP[VSAME[ex]||ex]; return p.at?p.at(v):g?g(v):0; }
-function vbMax(ex,vr,b,s){ const L=effL(ex,s[1]), E=[], add=L-s[1]; if(!(L>0)) return null; const p=vbPct(ex,vr,b); if(p>=55) E.push(L/Math.min(100,p)*100); if(s[2]!=null&&s[2]>=6&&s[0]>=1&&s[0]<=8) E.push(L/pctRTS(s[0],s[2])*100);
+function vbMax(ex,vr,b,s,k){ const L=effL(ex,s[1],k), E=[], add=L-s[1]; if(!(L>0)) return null; const p=vbPct(ex,vr,b); if(p>=55) E.push(L/Math.min(100,p)*100); if(s[2]!=null&&s[2]>=6&&s[0]>=1&&s[0]<=8) E.push(L/pctRTS(s[0],s[2])*100);
   if(!E.length) return null; if(Math.max(...E)>1.08*Math.min(...E)) E.splice(0,2,Math.min(...E)); // trop d'écart : la plus prudente
   const a=Math.round(Math.min(...E)-add), z=Math.round(Math.max(...E)-add); return z<=s[1]?null:{a:Math.max(a,Math.ceil(s[1])),z,add:isAdded(ex)}; }
 const vbMaxTxt=m=>{ const g=m.add?"+":""; return m.z-m.a<=1?`${g}${Math.round((m.a+m.z)/2)} kg`:`${g}${m.a} à ${g}${m.z} kg`; };
@@ -3859,7 +3863,7 @@ function vbSay(ex,vr,R0,s,pv,day,q){ const R=R0.filter(r=>!r.g), n=R.length, N=s
   const st=R.filter(r=>r.sh!=null); if(st.length&&st.length>=n*.3){ const c=Math.round(VBT.med(st.map(r=>r.sh))), pc=c/m; F.push(["blocage",`Tu ralentis nettement ${pc<.35?"juste après le départ":pc>.7?"près de la fin de la montée":"à mi-montée"} (vers ${c} cm) : c'est ton point faible du jour.`]); }
   const h=F.length>1?"Série à reprendre : la technique lâche.":F.length?(n>1?"Bonne série, un point à corriger.":"Rep validée, un point à corriger."):n===1?"Rep bien exécutée.":l>40?"Série propre, mais poussée très loin.":l>20?"Bonne série, propre jusqu'au bout.":"Série très bien exécutée.";
   const T=[]; if(F.length) T.push(F[0][1]); else { const k=vs.findIndex((v,i)=>i>vs.indexOf(b)&&v<.8*b); T.push(n===1?"Montée fluide, sans point faible visible.":l>20&&k>0?`Pas de point faible visible, la fatigue arrive à la rep ${R0.indexOf(R[k])+1}.`:"Pas de point faible visible, toutes tes reps se ressemblent."); }
-  const mx=vbMax(ex,vr,b,s);
+  const mx=vbMax(ex,vr,b,s,day);
   // force du jour : comparaison à charge égale, sinon marge restante
   if(pv){ const o=Math.max(...pv.vs), d=b-o, w=Math.max(.03,.08*o), dj=pv.date===day, q0=dj?"ton autre série du jour":"le "+shortDate(pv.date);
     T.push(d>w?(dj?`Plus rapide que ${q0} à la même charge.`:`La force est là aujourd'hui : plus rapide que ${q0} à la même charge.`):d<-w?(dj?`Plus lent que ${q0} : la fatigue s'installe.`:`Un peu moins de force que ${q0} à la même charge.`):`Même niveau que ${q0} à la même charge.`); if(mx) T.push(`Max du jour : environ ${vbMaxTxt(mx)}.`); }
@@ -3871,7 +3875,7 @@ const vbSayHTML=o=>`<div class="card vbsu ${o.k}"><b>${o.h}</b><p>${o.t}</p></di
 function vbGen(ex,vr,v){ const p=vbPct(ex,vr,v); if(!p) return null; if(p<88.5) return "< 7"; let k=0; RTS.slice(0,7).forEach((x,i)=>{ if(Math.abs(x-p)<Math.abs(RTS[k]-p)) k=i; }); return "≈ "+fmt1(10-k/2); }
 function vbResult(reps,q){ const s=VB.step==="saved"?vbSets()[VB.set].s:[reps.length,VB.w,VB.rpe], vs=reps.map(r=>r.v), b=Math.max(...vs), last=vs[vs.length-1], H=vbHist();
   const cal=H.filter(h=>h.s[2]!=null).map(h=>[h.vs[h.vs.length-1],h.s[2]]), M=VBT.rpeModel(cal), est=M.at?M.at(last):null, gen=est==null?vbGen(VB.ex,VB.vr,last):null;
-  const same=H.filter(h=>h.date<=VB.day&&Math.abs(effL(VB.ex,h.s[1])-effL(VB.ex,s[1]))<=.01*effL(VB.ex,s[1])), pv=same.filter(h=>h.date<VB.day).pop()||same.pop();
+  const same=H.filter(h=>h.date<=VB.day&&Math.abs(effL(VB.ex,h.s[1],h.date)-effL(VB.ex,s[1],VB.day))<=.01*effL(VB.ex,s[1],VB.day)), pv=same.filter(h=>h.date<VB.day).pop()||same.pop();
   const warn=[]; if(q.fps&&q.fps<45) warn.push(`Vidéo lue à ${Math.round(q.fps)} i/s : filme en 60 i/s pour une mesure plus fine.`);
   { const G=reps.map((x,i)=>x.g?i+1:0).filter(Boolean); if(G.length) warn.push(`Point caché pendant la rep ${G.join(", ")} : vitesse approximative.`); }
   if(VB.step==="saved"&&reps.length!==s[0]) warn.push(`${reps.length} rep${reps.length>1?"s":""} détectée${reps.length>1?"s":""}, ${s[0]} notée${s[0]>1?"s":""}.`);
@@ -3879,7 +3883,7 @@ function vbResult(reps,q){ const s=VB.step==="saved"?vbSets()[VB.set].s:[reps.le
   const col=i=>["#C6FF3D","#5AC8FA","#FFFFFF","#BF5AF2","#FF9F0A","#FF6482"][i%6], P=reps.map(r=>r.p), xs=P.flatMap(p=>p.filter((_,i)=>i%2===0)), ys=P.flatMap(p=>p.filter((_,i)=>i%2)), H0=Math.max(10,...ys), mx=Math.max(8,...xs.map(Math.abs)), k=150/H0;
   const say=vbSay(VB.ex,VB.vr,reps,s,pv,VB.day,q); VB.sk=say.k;
   if(say.k==="chk"&&VB.step==="result") return vbSayHTML(say);
-  return `${vbSayHTML(say)}${say.k==="chk"?"":(m=>{ const T=(l,v,x)=>`<div class="tile"><div class="label">${l}</div><div class="cv-s num">${v}<small> ${x}</small></div></div>`; const L=effL(VB.ex,s[1]), W=Math.round(L*9.81*b), mid=m?(m.a+m.z)/2+(L-s[1]):0; return `<div class="grid3">${T(reps.length>1?"Meilleure rep":"Vitesse",vbS(b),"m/s")}${T("Puissance",W,"W")}${T("Max du jour",m?vbMaxTxt(m).replace(" kg","").replace(" à ","-"):"–","kg")}${reps.length>1?T("Perte de vitesse",Math.round(VBT.loss(vs)),"%"):T("Montée",Math.round(reps[0].a),"cm")}${T("Décalage",Math.round(Math.max(...reps.map(r=>r.x))),"cm")}${T("Charge",mid?Math.min(100,Math.round(L/mid*100)):"–","% du max")}</div>`; })(vbMax(VB.ex,VB.vr,b,s))}
+  return `${vbSayHTML(say)}${say.k==="chk"?"":(m=>{ const T=(l,v,x)=>`<div class="tile"><div class="label">${l}</div><div class="cv-s num">${v}<small> ${x}</small></div></div>`; const L=effL(VB.ex,s[1],VB.day), W=Math.round(L*9.81*b), mid=m?(m.a+m.z)/2+(L-s[1]):0; return `<div class="grid3">${T(reps.length>1?"Meilleure rep":"Vitesse",vbS(b),"m/s")}${T("Puissance",W,"W")}${T("Max du jour",m?vbMaxTxt(m).replace(" kg","").replace(" à ","-"):"–","kg")}${reps.length>1?T("Perte de vitesse",Math.round(VBT.loss(vs)),"%"):T("Montée",Math.round(reps[0].a),"cm")}${T("Décalage",Math.round(Math.max(...reps.map(r=>r.x))),"cm")}${T("Charge",mid?Math.min(100,Math.round(L/mid*100)):"–","% du max")}</div>`; })(vbMax(VB.ex,VB.vr,b,s,VB.day))}
     ${warn.length?`<div class="alert">${warn.join("<br>")}</div>`:""}
     <div class="card vbb"><div class="label">Vitesse par répétition</div>${reps.map((r,i)=>`<div><span class="num">${i+1}</span><i><u style="width:${(r.v/b*100).toFixed(1)}%"></u></i><b class="num">${vbS(r.v)}</b>${VB.step==="result"&&reps.length>1?`<button type="button" data-vboff="${r.k}" aria-label="Retirer la répétition ${i+1}">✕</button>`:""}</div>`).join("")}</div>
     ${say.k==="chk"||(est==null&&!gen)?"":`<div class="card vbe"><div><div class="label">RPE estimé par la vitesse</div><div class="muted">${est!=null?`d'après tes ${M.n} séries filmées, à ± ${fmt1(Math.max(.5,M.err))}`:vbPers(VB.ex,VB.vr).at?"Réglé sur tes séries filmées":`Formule générale. Il se réglera sur toi après 5 séries avec ton RPE (${M.n}/5)`}</div></div><b class="num">${est!=null?fmt1(est):gen}</b></div>`}
@@ -4008,8 +4012,8 @@ function renderVelo(){ const B=$("ve-body"); if(!B) return; const X=veList();
   const x=X.find(q=>q.k===VEO)||X[0], l=x.L[x.L.length-1]; if(VEO!==x.k||!VEX||VEX.l.s!==l.s) VER=null; VEO=x.k; VEX=x; x.l=l;
   x.Q=VBT.rpeModel(x.L.filter(q=>q.s[2]!=null).map(q=>[q.last,q.s[2]])); x.mk=veMarks(x);
   x.mx=Math.ceil(Math.max(.4,l.b*1.25,x.mk?x.mk.M[0]*1.45:0)*10)/10;
-  const pv=(P=>P.filter(p=>p.date<l.date).pop()||P.pop())(x.L.slice(0,-1).filter(p=>Math.abs(effL(x.ex,p.s[1])-effL(x.ex,l.s[1]))<=.01*effL(x.ex,l.s[1])).map(p=>({date:p.date,vs:p.R.map(r=>r.v)})));
-  const say=x.say=vbSay(x.ex,x.vr,l.R,l.s,pv,l.date), T=say.T, cut=t=>t.split(" : ")[0].replace(/\.?$/,"."), n=l.R.length, m=vbMax(x.ex,x.vr,l.b,l.s), W=Math.round(effL(x.ex,l.s[1])*9.81*l.b);
+  const pv=(P=>P.filter(p=>p.date<l.date).pop()||P.pop())(x.L.slice(0,-1).filter(p=>Math.abs(effL(x.ex,p.s[1],p.date)-effL(x.ex,l.s[1],l.date))<=.01*effL(x.ex,l.s[1],l.date)).map(p=>({date:p.date,vs:p.R.map(r=>r.v)})));
+  const say=x.say=vbSay(x.ex,x.vr,l.R,l.s,pv,l.date), T=say.T, cut=t=>t.split(" : ")[0].replace(/\.?$/,"."), n=l.R.length, m=vbMax(x.ex,x.vr,l.b,l.s,l.date), W=Math.round(effL(x.ex,l.s[1],l.date)*9.81*l.b);
   if(VER==null||VER>=n) VER=l.R.findIndex(r=>r.v===l.b);
   const st=(k,v,u)=>`<div><div class="label">${k}</div><b class="num">${v}<small> ${u}</small></b></div>`;
   $("ve-nm").textContent=x.vr||exById(x.ex).name; $("ve-sub").textContent=`${showW(x.ex,l.s[1])} · ${n} rep${n>1?"s":""} · ${shortDate(l.date)}`;

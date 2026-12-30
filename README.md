@@ -195,7 +195,7 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Vérificateur** : `.claude/agents/verificateur.md`, sa liste `.claude/verificateur/fonctions.md` et son parcours des écrans `.claude/verificateur/parcours.mjs`. Rien de tout cela n'est chargé par l'app.
 
 ## v1.24 — Gains mesurés, pas seulement prévus
-- **Force mesurée** (en haut du bilan, bulle « i » du Journal) : la tendance du 1RM estimé sur 8 semaines, mouvement par mouvement, en hausse, stable, en baisse, ou à confirmer quand les séances sont trop irrégulières (`mesure`). Il faut 4 séances du mouvement sur 3 semaines. L'estimation reste dessous, sous le titre « Prévu ». La pastille du Journal montre la mesure dès qu'elle existe.
+- **Force mesurée** (en haut du bilan, bulle « i » du Journal) : la tendance du 1RM estimé sur 8 semaines, mouvement par mouvement, en hausse, stable, en baisse, ou à confirmer quand les séances sont trop irrégulières (`mesure`). Il faut 4 séances du mouvement sur 3 semaines, avec des séries de 10 reps au plus à RPE 6 ou plus (sans RPE : 4 semaines différentes). L'estimation reste dessous, sous le titre « Prévu ». La pastille du Journal montre la mesure dès qu'elle existe.
 - **Bilan sur 28 jours** : moyenne des 4 dernières semaines au lieu des 7 derniers jours, avec « Maintien » et « Pause de N jours ». Séries par muscle et force par mouvement restent sur 7 jours.
 - **Prise de muscle des femmes** : même pourcentage que les hommes à entraînement égal (avant : 39 % de moins).
 - **Courbes** : une séance sans série notée à RPE 6 ou plus ne fait plus baisser la courbe, et les points sont placés à leur date.

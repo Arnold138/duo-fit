@@ -115,3 +115,38 @@ test('poids de corps : un nouveau profil ne garde pas le poids par défaut', t =
   assert.deepEqual(a.saved().profile.bwh, { [TODAY]: 62 });
   assert.equal(a.run('bwAt("2026-01-01")'), 62);
 });
+
+test('records : égaler le 1RM à confirmer fête le record une seule fois', t => {
+  const a = open(t, [free('a', '2027-01-05', 'squat', [[5, 100, 8]]), free('b', '2027-01-12', 'squat', [[5, 100, 7]])], customProfile());
+  const add = () => a.run(`(()=>{ SEL="2027-01-19"; REC=null; const p=bestBefore("squat"); let e=D.log.find(x=>x.id==="c"); if(!e) D.log.push(e={id:"c",t:1,date:SEL,kind:"free",j:1,title:"Séance",items:[{ex:"squat",sets:[]}]});
+    e.items[0].sets.push([5,100,7]); rebuild(); renderAll(); checkRecord("squat",p); return REC&&REC.lbl; })()`);
+  assert.match(add(), /RECORD CONFIRMÉ · \+/);
+  assert.equal(add(), null);
+});
+
+test('courbe : sans aucun RPE, toutes les séances restent sur la courbe', t => {
+  const w = [100, 97, 94, 91, 88, 85, 82, 79];
+  const a = open(t, weekly(8, i => [[5, w[i], null]]), customProfile());
+  assert.equal(a.run('cvHist("squat").length'), 8);
+  a.run('(openCurve("squat"), 0)');
+  assert.doesNotMatch(a.$('cv-body').textContent, /Note au moins/);
+});
+
+test('force mesurée : séries trop longues ou trop faciles, on dit ce qui manque sans les compter', t => {
+  for (const s of [[12, 60, 8], [5, 60, 5]]) {
+    const txt = bilanTxt(open(t, weekly(8, () => [s]), customProfile()));
+    assert.match(txt, /10 reps au plus, à RPE 6 ou plus/); assert.doesNotMatch(txt, /Squat : 8 séances/);
+  }
+});
+
+test('vélocité : le max du jour garde le poids de corps du jour filmé', t => {
+  const a = open(t, [free('a', ago(5), 'pull', [[5, 30, 8]])], profile());
+  const m = () => a.run(`vbMax("pull",null,.5,[5,30,8],"${ago(5)}")`), before = m();
+  assert.ok(before); a.type('p-bw', '74'); assert.deepEqual(m(), before);
+});
+
+test('poids de corps : la dernière pesée gagne même si l’autre appareil a changé son profil après', t => {
+  const a = open(t, []), p = (t, bwh, bw) => JSON.stringify({ v: 1, log: [], profile: { t, bw, bwh } });
+  const x = p(5, { '2000-01-01': 86, '2026-06-10': 80 }, 80), y = p(9, undefined, 86);
+  assert.equal(a.run(`mergeStates(${x}, ${y}).profile.bw`), 80); assert.equal(a.run(`mergeStates(${y}, ${x}).profile.bw`), 80);
+});
