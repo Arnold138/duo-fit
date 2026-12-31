@@ -194,7 +194,15 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Retiré** : « Minimum / Maximum d'exercices » du questionnaire. Sans effet depuis la v1.13 (un mouvement par séance, plus « En plus »). Les valeurs enregistrées restent.
 - **Vérificateur** : `.claude/agents/verificateur.md`, sa liste `.claude/verificateur/fonctions.md` et son parcours des écrans `.claude/verificateur/parcours.mjs`. Rien de tout cela n'est chargé par l'app.
 
-## v1.24 — Gains mesurés, pas seulement prévus
+## v1.24 — Reprise, temps compté, séance guidée, dictée, récompense à deux
+- **Reprise après une coupure** : après 3 semaines sans muscu ou plus, les charges baissent de 10, 20 ou 30 % selon la durée, avec un RPE visé plus bas, puis reviennent à la normale en quelques séances. Un mouvement pas encore refait depuis la coupure garde la moitié de la baisse. La charge habituelle reste écrite. Une série de reprise légère ne fait pas baisser le 1RM. Calculé depuis le journal (`repCalc`), rien n'est stocké.
+- **Mon temps** : 20, 30 ou 45 min dans Programme. On retire les accessoires et le volume, puis des back-offs ; le top set garde sa charge. Le choix vaut pour la journée (`duofit:time`, sur l'appareil).
+- **Séance guidée** : montée en charge calculée et à cocher, repos qui se lance à chaque série cochée (− 30 s, + 30 s, série suivante), écran gardé allumé si l'iPhone le permet. Le repos réel est noté avec la série (4e valeur, déjà prévue) ; la montée n'est pas notée.
+- **Dictée dans le Journal** : écrire ou dicter (micro du clavier) « bench 4 séries de 5 à 100 RPE 8 » dans la recherche affiche la série comprise, à ajouter ou à modifier. Une phrase pas comprise lance la recherche habituelle (`lireSerie`).
+- **Récompense à deux** : dans Duo, un cadeau et un nombre de semaines réussies à deux (2, 4 ou 8). Champ optionnel ajouté : `profile.prize` (`{t,name,n,from}` ou `{t,del}`), la plus récente des deux compte. Aucun changement Supabase.
+- **Course** : repère de distance, 10 % de plus au maximum que la plus longue sortie des 30 derniers jours (PMC12421110). Un repère, pas un plan.
+
+## v1.25 — Gains mesurés, pas seulement prévus
 - **Force mesurée** (en haut du bilan, bulle « i » du Journal) : la tendance du 1RM estimé sur 8 semaines, mouvement par mouvement, en hausse, stable, en baisse, ou à confirmer quand les séances sont trop irrégulières (`mesure`). Il faut 4 séances du mouvement sur 3 semaines, avec des séries de 10 reps au plus à RPE 6 ou plus (sans assez de RPE : 4 semaines différentes, toutes les séances calculées sans RPE). L'estimation reste dessous, sous le titre « Prévu ». La pastille du Journal montre la mesure dès qu'elle existe.
 - **Bilan sur 28 jours** : moyenne des 4 dernières semaines au lieu des 7 derniers jours, avec « Maintien » et « Pause de N jours ». Séries par muscle et force par mouvement restent sur 7 jours.
 - **Prise de muscle des femmes** : même pourcentage que les hommes à entraînement égal (avant : 39 % de moins).

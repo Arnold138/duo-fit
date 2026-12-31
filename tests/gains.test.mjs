@@ -1,4 +1,4 @@
-// Gains mesurés, bilan sur 28 jours, records, courbes et poids de corps daté (v1.24).
+// Gains mesurés, bilan sur 28 jours, records, courbes et poids de corps daté (v1.25).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openApp, state, free, profile, customProfile, TODAY } from './app.mjs';
