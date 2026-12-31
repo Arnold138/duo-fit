@@ -35,7 +35,10 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - Saisie course : distance, durée, allure modifiable, effort, type, terrain, dénivelé, note ; niveau en direct ; modifier et supprimer.
 - Jour rempli : total, liste, détail des séries, 1RM estimé, record, mini-courbe, piste de niveau, bulle « i », vidéo « + ».
 - Résumé de séance ; courbe d'un exercice (1 mois, 3 mois, 1 an) ; bulle « i » (salle, compétition, record).
-- Bilan du jour : muscle, force, cardio sur un mois, « Détails avancés ».
+- Bilan du jour : force mesurée sur 8 semaines (en hausse, stable, en baisse, à confirmer, ou ce qu'il manque pour mesurer), puis muscle, force et cardio prévus sur un mois d'après les 28 derniers jours (« Maintien », « Pause de N jours »), « Détails avancés » sur 7 jours. Même gain de muscle en % pour homme et femme.
+- Record : fêté pour une charge ou des reps jamais faites, ou un 1RM estimé battu sur deux séances ; sinon « à confirmer ».
+- Une séance nettement plus légère et sans série à RPE 6 ou plus ne fait pas chuter une courbe. Sans RPE, ou RPE noté de temps en temps : toutes les autres séances restent dessus. Trois séances légères de suite, ou 21 jours sans le mouvement : c'est le nouveau niveau, il s'affiche.
+- Changer son poids de corps ne modifie pas les séances passées ; moyenne 7 jours et évolution 30 jours dans le Profil.
 - Un mouvement lesté affiche le lest, et le calcul ajoute le poids du corps.
 
 ## Programme
