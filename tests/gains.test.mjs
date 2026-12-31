@@ -194,3 +194,11 @@ test('force mesurée : une séance légère sur deux ne cache pas la progression
   const a = open(t, weekly(8, i => [[5, i % 2 ? 40 : 60 + 2 * i, null]]), customProfile());
   assert.equal(a.run('mesure(TD).rows[0].st'), 1);
 });
+
+test('forme : tractions avec aide, moins d’aide n’est pas une baisse, plus d’aide en est une', t => {
+  for (const prof of [customProfile(), profile()]) {
+    const drops = w => open(t, weekly(10, i => [[5, w(i), 8]], 'pull'), prof).run('coachState()');
+    assert.doesNotMatch(JSON.stringify(drops(i => -20 + i)), /baisse/i);
+    assert.match(JSON.stringify(drops(i => -11 - 2 * i)), /baisse/i);
+  }
+});

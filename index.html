@@ -1976,7 +1976,7 @@ function coachState(){
     else (e.ex||[]).forEach(r=>{ if(r.topRpe!=null&&r.target!=null) drifts.push(r.topRpe-r.target); }); });
   const drift=drifts.length?drifts.reduce((a,b)=>a+b,0)/drifts.length:0;
   const drops=[]; profileMoves().forEach(id=>{ const h=exHist(id).filter(x=>!x.low); if(h.length<4||h.slice(-2).some(x=>repWas(id,x.date))) return;
-    const ratio=i=>{ const prev=h.slice(Math.max(0,i-3),i).map(x=>x.e1); return h[i].e1/(prev.reduce((a,b)=>a+b,0)/prev.length); };
+    const tot=x=>x.e1+(isAdded(id)?bwAt(x.date):0), ratio=i=>{ const prev=h.slice(Math.max(0,i-3),i).map(tot); return tot(h[i])/(prev.reduce((a,b)=>a+b,0)/prev.length); };
     if(ratio(h.length-1)<0.97&&ratio(h.length-2)<0.97) drops.push(id); });
   const last=L.filter(e=>e.kind==="plan"||e.kind==="plan2"||e.kind==="free").slice(-1)[0];
   if(last&&daysAgo(last.date)<=4){ if(last.feel==="Frais"||last.feel==="Au top") score+=6; if(last.feel==="Fatigué"||last.feel==="Épuisé"){ score-=12; why.push("Tu étais fatigué à la dernière séance"); } }

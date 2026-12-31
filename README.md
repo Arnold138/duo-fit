@@ -208,4 +208,5 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Prise de muscle des femmes** : même pourcentage que les hommes à entraînement égal (avant : 39 % de moins).
 - **Courbes** : une séance légère (sans série notée à RPE 6 ou plus, et plus de 10 % sous les dernières à calcul égal, sans RPE) ne fait plus baisser la courbe, et les points sont placés à leur date.
 - **Records** (`recAll`) : fêté si la charge ou les reps n'ont jamais été faites, ou si le 1RM estimé est battu sur deux séances. Sinon « à confirmer ». Les séances d'avant le 01/01/2027 gardent l'ancienne règle, donc aucun trophée ne disparaît.
+- **Alerte « Performance en baisse »** : tractions et dips comparés poids du corps compris. Avant, réduire l'aide pouvait passer pour une baisse.
 - **Poids de corps daté** : `profile.bwh` (`{"AAAA-MM-JJ": kg}`, facultatif). Changer son poids ne modifie plus les anciennes tractions et dips. `mergeStates` réunit les pesées des deux appareils. Le profil affiche la moyenne sur 7 jours et l'évolution sur 30 jours.
