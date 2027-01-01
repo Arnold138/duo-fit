@@ -1324,7 +1324,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const exById=id=>EX.find(e=>e.id===id)||(()=>{ const c=(typeof D!=="undefined"&&D.profile.ex||[]).find(x=>x.id===id); return {id,name:c?c.name:id,group:"Autre",key:null}; })();
 // Références réelles d'Arnold (fichier de coaching SBD4EVER + bloc streetlifting début 2026). Lecture seule.
 const REFS=[
-  {date:"2025-06-15",label:"Juin 2025",title:"Powerlifting · référence",items:[{ex:"bench",sets:[[1,145,9.5]]},{ex:"deadlift",sets:[[1,260,10]]}]},
+  {date:"2025-06-15",label:"Juin 2025",title:"Powerlifting · référence",items:[{ex:"bench",sets:[[1,150,9.5]]},{ex:"deadlift",sets:[[1,260,10]]}]},
   {date:"2026-01-15",label:"Début 2026",title:"Streetlifting · référence",items:[{ex:"dip",sets:[[1,100,8.5]]},{ex:"pull",sets:[[1,45,9]]},{ex:"squat",sets:[[1,215,7]]}]}
 ];
 const S={me:{name:"Arnold",gender:"male",bw:86},fields:{sets:true,reps:true,load:true,rest:true,rpe:true},today:0,mon:null,sessions:[]};
@@ -1527,7 +1527,7 @@ const SEED={
   dip:{v:106,src:"+100 × 1 @8,5 (début 2026)"},
   pull:{v:48,src:"+45 × 1 @9 (début 2026)"},
   squat:{v:241,src:"215 × 1 @7 (début 2026) · record 243 (2024)"},
-  bench:{v:136,src:"145 @9,5 (2025) − 8 % de reprise"}
+  bench:{v:141,src:"150 @9,5 (2025) − 8 % de reprise"}
 };
 const P={last:{},cal:{},count:{dip:0,pull:0,squat:0,bench:0},est:Object.fromEntries(ROT.map(m=>[m,[SEED[m].v]])),adj:{},pick:null};
 const e1Of=m=>{ const a=P.est[m].slice(-3); return a.reduce((x,y)=>x+y,0)/a.length; };

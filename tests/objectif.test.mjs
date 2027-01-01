@@ -243,3 +243,12 @@ test('régularité : suivre Programme à la lettre n’est jamais compté comme 
     assert.doesNotMatch(r, /À ce rythme|La durée compte/, `${g} séances, ${n} visées : ${r}`);
   }
 });
+
+test('référence du couché corrigée : 150 et non 145, pour ce profil seulement', t => {
+  const c = open(t, four(3), profile({ aim: aim() }));
+  assert.deepEqual(c.run('recRefs("bench").map(x=>x.set).filter(Boolean)'), [[1, 150]]);
+  assert.equal(c.run('SEED.bench.v'), c.run('Math.round(150/(pctRTS(1,9.5)/100)*.92)')); // même calcul que les autres bases : 8 % de reprise
+  assert.equal(c.run('aimOf().done'), null); // la référence de 2025 n'atteint pas l'objectif d'aujourd'hui
+  const k = open(t, [], customProfile());
+  assert.equal(k.run('planMoves().ids.some(id=>recRefs(id).some(x=>x.set&&x.set[1]===150))'), false);
+});
