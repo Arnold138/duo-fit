@@ -223,6 +223,13 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Choix du mouvement** (`aimDue`) : le mouvement visé revient quand c'est son tour, jamais deux séances de suite ni plus que le nombre choisi sur 7 jours. Sans objectif, la rotation ne change pas. Avec un objectif, chaque mouvement prend le type (force, hypertrophie, mixte) qu'il attend depuis le plus de séances, sans répéter la dernière séance et en tenant compte des mouvements qui suivent : aucun type n'est sauté (`nextStyle`). Les charges sont calculées comme avant.
 - Pas encore là : test de record selon la forme, exercices choisis d'après le blocage en vidéo.
 
+## v1.28.2 — Séance du jour : plus rien ne se perd
+
+- **Quitter** : avec au moins une série validée, l'appli demande (continuer, mettre en pause, supprimer). La séance en cours est gardée sur l'appareil (`duofit:cur`) et se reprend dans Programme, même si l'iPhone ferme l'appli. Jamais terminée : au retour un autre jour (plus de 6 h après), ce qui était validé est noté à sa vraie date.
+- **Montée** : chaque série cochée compte dans les kilos et le nombre de séries (`it.wu=[[reps,charge],…]`, facultatif), partout : Journal, Stats, trophées, Duo. Jamais dans le 1RM, les records ni le volume utile. Une montée sautée ne compte pas.
+- **Vidéo d'une série** : depuis le repos ou la ligne de la série. La mesure reste avec la série, sans doublon, et le repos continue.
+- **Ouverture de la vidéo** : la lecture est lancée tout de suite ; après 5 s sans réponse, un bouton relance, et après 45 s un message le dit. Plus d'attente sans fin.
+
 ## v1.28.1 — Référence du couché corrigée
 
 - Profil Arnold seulement : la référence de juin 2025 était une faute de frappe, 145 devient 150 @9,5. La base de départ du couché passe de 136 à 141 kg. Dès qu'un couché est noté avec un RPE, ce sont les séances notées qui fixent les charges. La référence reste la barre à dépasser pour fêter un record à partir du 04/01/2027.
