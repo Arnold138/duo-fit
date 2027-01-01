@@ -714,6 +714,15 @@ button.avatar{cursor:pointer}
 .pg-b.go .on{animation:pgOn .7s ease-out both}
 @media (prefers-reduced-motion:reduce){.pg-b.go .on{animation:none}}
 @media (max-height:720px){.pg{gap:10px}.pg #pg-low{gap:10px}.pg-top{padding-bottom:6px}.pg-hero{min-height:208px}.pg-l{gap:8px}.pg-l h2{font-size:25px}.pg-s{margin-top:4px;font-size:14px}.pg-m{gap:4px;font-size:14px}.pg-w{font-size:34px}.pg-f{padding:9px 14px 9px}}
+#pg-aim:empty{display:none}.aim-0,.aim-c{width:100%;border:0;border-radius:20px;background:var(--surface);color:var(--fg);font:600 16px/1.3 var(--font);text-align:left;cursor:pointer;padding:0 16px}
+.aim-0{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px}.aim-0::after,.aim-h .go::after{content:"";display:inline-block;width:8px;height:8px;margin:0 3px 1px 7px;border:solid var(--fg2);border-width:2.4px 2.4px 0 0;transform:rotate(45deg);flex:none}.aim-c{display:block;padding:12px 16px 13px}
+.aim-c>span{display:block}.aim-c .aim-h,.aim-c .aim-f{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.aim-h b{font-size:17px;font-weight:700}.aim-h span{font-size:14px;font-weight:500;color:var(--fg2);flex:none}
+.aim-c .aim-b{height:8px;border-radius:4px;background:var(--surface3);margin:10px 0 9px;overflow:hidden}.aim-b i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.aim-c .aim-f{flex-wrap:wrap;gap:2px 10px}.aim-f{font-size:14px;font-weight:500}.aim-f b{color:var(--accent);font-weight:700;text-align:right}
+.aim-t{margin:0;font-size:28px;font-weight:800;letter-spacing:-.8px;line-height:1.1;overflow-wrap:break-word}.aim-d{font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.2}
+.aim-l>div{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding-left:30px}.aim-l b{font-size:18px;white-space:nowrap}.aim-l span{font-size:15px;color:var(--fg2);text-align:right}
+.aim-l>div::before{content:"";position:absolute;left:0;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:8px;background:var(--surface3);z-index:1}.aim-l>.on::before{background:var(--accent)}.aim-l>div:not(:last-child)::after{content:"";position:absolute;left:7px;top:50%;width:2px;height:100%;background:var(--surface3)}
+.aim-m .chip{max-width:100%;overflow-wrap:anywhere}.aim-m .chip,.aim-n button{min-height:44px}
 .pg-c{position:relative;margin:0 -16px;padding:0 16px 2px}.pg-c .chip{min-height:44px;border-radius:22px;padding:0 15px;font-size:15px;background:var(--surface)}
 .pg-c .chip[aria-pressed="true"]{background:#fff;color:#000}
 .pg-row{min-height:58px;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--fg);font:600 17px/1.3 var(--font);display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 4px;cursor:pointer}
@@ -917,6 +926,7 @@ button.avatar{cursor:pointer}
       <div class="largehead pg-top"><div><div class="eyebrow" id="plan-sub"></div><h1 class="ltitle">Programme</h1></div>
         <div class="pg-btns"><button type="button" class="pg-more" id="pg-more" data-pgo="menu" aria-label="Plus d'options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div></div>
       <div class="stack">
+        <div id="pg-aim"></div>
         <div class="stack" id="recap" hidden></div>
         <div class="pg" id="plan"></div>
       </div>
@@ -1231,6 +1241,13 @@ button.avatar{cursor:pointer}
       <div class="sheet-body plan" id="pg-body"></div>
     </div>
 
+    <!-- Sheet : objectif de force -->
+    <div class="sheet" id="sh-aim" role="dialog" aria-label="Objectif de force" aria-modal="true">
+      <div class="grabber"></div>
+      <div class="sheet-nav"><button type="button" id="aim-back" style="min-width:64px;text-align:left">Retour</button><span class="ttl" id="aim-ttl">Objectif</span><button type="button" data-close style="min-width:64px;text-align:right;font-weight:700">Fermer</button></div>
+      <div class="sheet-body plan" id="aim-body"></div>
+    </div>
+
     <!-- Sheet : séance du jour -->
     <div class="sheet" id="sh-plan" role="dialog" aria-label="Séance du jour" aria-modal="true">
       <div class="grabber"></div>
@@ -1327,6 +1344,7 @@ function mergeStates(a,b){ const map=new Map(); [...a.log,...b.log].forEach(e=>{
   if(a.profile.bwh||b.profile.bwh){ const o=prof===a.profile?b.profile:a.profile; const lo=bwKs(o.bwh||{}).slice(-1)[0], lp=bwKs(prof.bwh||{}).slice(-1)[0];
     pr={...pr,bwh:{...(o.bwh||{}),...(prof.bwh||{})}}; if(lo&&lo>(lp||"")) pr.bw=o.bwh[lo]; } // pesées des deux appareils ; la dernière pesée donne le poids actuel
   const pz=[a.profile.prize,b.profile.prize].filter(x=>x&&x.t).sort((x,y)=>y.t-x.t)[0]; if(pz) pr={...pr,prize:pz};
+  const am=[a.profile.aim,b.profile.aim].filter(x=>x&&x.t).sort((x,y)=>y.t-x.t)[0]; if(am) pr={...pr,aim:am};
   return {...a,...b,v:1,log:[...map.values()].sort((x,y)=>(x.date+x.t).localeCompare(y.date+y.t)),profile:pr}; }
 /* Poids de corps daté : profile.bwh = {"AAAA-MM-JJ": kg}. Chaque séance garde le poids de l'époque ; depuis la dernière pesée, c'est profile.bw. */
 const BWK=new WeakMap(), bwKs=h=>{ let k=BWK.get(h); if(!k) { BWK.set(h,k=Object.keys(h).sort()); k.m=new Map(); } return k; };
@@ -1532,8 +1550,8 @@ const repTxt=id=>!REP.n?`Reprise après ${Math.floor(REP.gap/7)} semaines sans m
    1RM = moyenne des 3 dernières séances du mouvement ; la base du profil ne sert que tant qu'aucune séance n'est notée.
    Par séance : meilleure série notée avec un RPE (6 à 10, 10 rép. max). Sinon une variante proche, avec son coefficient.
    Une série sans RPE ou très facile ne donne qu'un minimum : elle peut faire monter le 1RM, jamais le baisser. */
-function calib(id,base){ const est=[], fam=famOf(id); let n=0, last=null, key="", cur=base; const avg=()=>{ const a=est.slice(-3); return a.reduce((x,y)=>x+y,0)/a.length; };
-  live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; const its=(e.items||[]).filter(it=>!it.var&&it.sets&&it.sets.length); if(!its.some(it=>famOf(it.ex)===fam)) return;
+function calib(id,base,upto){ const est=[], fam=famOf(id); let n=0, last=null, key="", cur=base; const avg=()=>{ const a=est.slice(-3); return a.reduce((x,y)=>x+y,0)/a.length; };
+  live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain"||(upto&&e.date>upto)) return; const its=(e.items||[]).filter(it=>!it.var&&it.sets&&it.sets.length); if(!its.some(it=>famOf(it.ex)===fam)) return;
     n++; let own=null, vr=null, lo=null, top=null;
     its.forEach(it=>{ const same=it.ex===id, p=exParent(it.ex); if(famOf(it.ex)===fam) key=sortKey(e)+String(its.indexOf(it)).padStart(2,"0"); if(!same&&!(p&&p.parent===id&&(p.spec||0)>=.75)) return;
       it.sets.forEach(([r,l,p0])=>{ if(!(r>=1&&r<=12)||l==null||isNaN(l)) return; const ok=p0!=null&&p0>=6&&r<=10; let v=e1Any(id,l,r,ok?p0:10,e.date); if(v==null) return;
@@ -1549,7 +1567,7 @@ function replayPlan(){ P.count={}; P.est={}; P.adj={}; P.last={}; P.cal={};
 function loadFor(m,reps,rpe,f=1){ const mv=MOVES[m], bw=S.me.bw, e=e1Of(m)*(P.adj[m]||1);
   const tot=((mv.added?e+bw:e)*f)*pctRTS(reps,rpe)/100; return round(mv.added?tot-bw:tot,mv.step); }
 const showLoad=(m,l)=>MOVES[m].added?(l>0?`+${fmt1(l)}`:l<0?`−${fmt1(-l)}`:"PDC"):fmt1(l);
-function todayMove(){ if(P.pick) return P.pick; const L=ROT.slice().sort((a,b)=>(P.last[a]||"").localeCompare(P.last[b]||"")); return L.find(m=>!coachFor(m).susp)||L[0]; } // le mouvement fait il y a le plus longtemps
+function todayMove(skip){ if(P.pick) return P.pick; const L=ROT.slice().sort((a,b)=>(a===skip)-(b===skip)||(P.last[a]||"").localeCompare(P.last[b]||"")); return L.find(m=>!coachFor(m).susp)||L[0]; } // le mouvement fait il y a le plus longtemps
 const mulLoad=(id,l,mul,step)=>mul===1?l:round(isAdded(id)?(l+S.me.bw)*mul-S.me.bw:l*mul,step);
 function prescription(m){
   const mv=MOVES[m], n=P.count[m], cm=coachFor(m), cycleNo=Math.floor(n/4), deload=n%4===3||cm.deload;
@@ -2132,6 +2150,11 @@ function styleHist(){ const out=[]; live().forEach(e=>{ if(e.kind==="run"||e.kin
     Object.entries(by).forEach(([f,sets])=>{ const st=(e.kind==="plan"?e.style:((e.ex||[]).find(r=>famOf(r.id)===f)||{}).style)||styleOfSets(sets); if(st) out.push({f,st}); }); });
   return out; }
 function nextStyle(id){ const h=styleHist(), f=famOf(id), mine=h.filter(x=>x.f===f).pop(), last=h[h.length-1], nx=s=>STYLES[(STYLES.indexOf(s)+1)%3];
+  /* Avec un objectif, la rotation change et l'ordre fixe pouvait sauter toujours le même type. On prend donc le type que le mouvement attend depuis le plus de séances,
+     sans répéter celui de la dernière séance, et en laissant le leur aux deux mouvements qui peuvent suivre (le visé et le plus ancien). Plus une attente dure, plus elle pèse. */
+  const A=aimOf(); if(A&&!A.done){ const g=famOf(A.id), wait=(q,s)=>{ let n=0; for(let i=h.length-1;i>=0&&n<30;i--) if(h[i].f===q){ if(h[i].st===s) return n; n++; } return n; }, at=q=>h.reduce((a,x,i)=>x.f===q?i:a,-1);
+    const old=[...new Set((kind()==="custom"?planMoves().ids:ROT).map(famOf))].filter(q=>q!==f&&q!==g).sort((a,b)=>at(a)-at(b))[0], Nx=[f===g?null:g,old].filter(Boolean), sc=s=>wait(f,s)**2-Nx.reduce((a,q)=>a+wait(q,s)**2,0)/2;
+    return STYLES.filter(s=>!last||s!==last.st).sort((a,b)=>sc(b)-sc(a))[0]; }
   let st=mine?nx(mine.st):"force"; if(last&&last.st===st) st=nx(st); return st; }
 /* Répétitions et séries selon le type. top, bo, ex : comme TPL. */
 function shapeOf(T,st,adv,ad,cyc){ const x=T.ex;
@@ -2195,14 +2218,17 @@ function runPlan(o){ o=o||{}; const F=o.F||formNow(), pz=painOf(ZC.__run), PR=pa
 const PK={pick:null,add:[],mode:"swap",style:null};
 function planMoves(){ const cu=kind()==="custom"; return {ids:cu?cEx().map(x=>x.id):[...ROT,"deadlift"],run:cu?D.profile.run!==false:true}; }
 function mainId(){ const {ids,run}=planMoves(); if(PK.pick&&(ids.includes(PK.pick)||(PK.pick==="__run"&&run))) return PK.pick;
-  if(kind()==="custom"){ const all=ids.slice().sort((a,b)=>(Q.last[a]||"").localeCompare(Q.last[b]||"")); return all.find(id=>painOf(zcOf(id)).v<6)||all[0]||(run?"__run":null); }
-  return todayMove(); }
+  /* Objectif de force : le mouvement visé revient quand c'est son tour (aimDue) ; sinon il passe après les autres */
+  const A=aimOf(), g=A&&!A.done?A.id:null; if(g&&aimDue(A)) return g;
+  if(kind()==="custom"){ const all=ids.slice().sort((a,b)=>(a===g)-(b===g)||(Q.last[a]||"").localeCompare(Q.last[b]||"")); return all.find(id=>painOf(zcOf(id)).v<6)||all[0]||(run?"__run":null); }
+  return todayMove(g); }
 function overlaps(a,b){ const A=musOf(a),Bm=musOf(b); return Object.keys(A).some(k=>A[k]>=1&&(Bm[k]||0)>=.5)||Object.keys(Bm).some(k=>Bm[k]>=1&&(A[k]||0)>=.5); }
 function planBlocks(F0){ const F=F0||formNow(), cn=cycCounts(), m=mainId(); if(!m) return {F,list:[]};
   const sty=PK.style||(m==="__run"?null:nextStyle(m));
   const one=(id,add,ov,max)=>id==="__run"?runPlan({F,add,max:TMAX}):prescribe(id,{F,cn,add,overlap:ov,style:sty,max});
   PK.add=PK.add.filter(x=>x!==m); const nA=PK.add.filter(x=>x!=="__run").length, tl=TMAX<MAXMIN; /* temps compté : 10 min par mouvement en plus, le reste pour le principal */
   const list=[one(m,false,false,tl?Math.max(15,TMAX-10*nA):MAXMIN)];
+  const A=aimOf(); if(A&&!A.done&&A.id===m&&!PK.pick&&!list[0].block) list[0].why.push(`Ton objectif ${aimKg(A.id,A.kg)} : ce mouvement revient jusqu'à ${A.n} fois par semaine`);
   PK.add.forEach(id=>list.push(one(id,true,id!=="__run"&&m!=="__run"&&overlaps(m,id),tl?STY[sty||nextStyle(id)].warm+10:MAXMIN)));
   return {F,list}; }
 const F_TXT={2:"fatigué",1:"épuisé"};
@@ -2285,8 +2311,9 @@ function renderPlan(){ if(TMD!==todayISO()){ TMD=todayISO(); TMAX=MAXMIN; } cons
   $("plan-sub").textContent=""; $("pg-more").classList.toggle("pn",np>0);
   $("pg-more").setAttribute("aria-label",np?`Plus d'options, ${np} douleur${np>1?"s":""} en cours`:"Plus d'options");
   renderProg(R);
-  if(!L.length){ $("plan").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
+  if(!L.length){ $("pg-aim").innerHTML=""; $("plan").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
   if(!$("pg-hero")){ PG.key=""; pgInit(); }
+  $("pg-aim").innerHTML=aimCard(L[0]); if(openSheet==="sh-aim"&&!AIM.edit) renderAim();
   const v=TODAY.lvl||3; $("plan").dataset.l=F.lvl; $("pg-r").value=v; $("pg-r").setAttribute("aria-valuetext",FEELN[F.lvl]); $("pg-t").style.setProperty("--x",(v-1)/4); $("pg-fn").textContent=FEELN[F.lvl]; $("pg-e").textContent=pgEffect(R); $("pg-f").querySelectorAll("[data-tm]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.tm===TMAX)));
   const M=L[0], key0=PG.key, G=pgBody(L), add=L.slice(1), mus=Object.entries(G.W).sort((a,b)=>b[1]-a[1]).slice(0,4), can=L.some(B=>!B.block);
   const sub=[M.run||M.block?"":M.tol?"Test de tolérance":STY[M.style].n, M.min&&!M.block?`${planMin(L)} min`:""].filter(Boolean).join(" · ");
@@ -2324,6 +2351,95 @@ function renderProg(R){ R=R||planBlocks(); const L=R.list, M=L[0], v=PG.v, why=[
 document.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
   if(b.dataset.pgo){ tap(); openProg(b.dataset.pgo,!!b.closest("#pg-body")); }
   else if(b.id==="pg-back"){ tap(); openProg("menu"); } });
+/* ===== v1.27 : objectif de force =====
+   profile.aim={t,id,kg,n,d} ou {t,del} : mouvement, charge visée (le lest pour les mouvements lestés), séances de ce mouvement par semaine, jour de création.
+   Le max, la durée et les paliers se recalculent depuis le journal. Un seul objectif à la fois.
+   Durée : progression de RATE_F selon l'expérience (elle ralentit avec les années) et la fréquence, puis ta tendance mesurée si elle existe. Toujours une fourchette.
+   Une progression mesurée plus rapide (ou plus lente) que prévu compte surtout les premiers mois : on ne garde pas des années un rythme de quelques semaines. */
+const AIM={edit:false,id:null,kg:0,n:2};
+const aimTot=(id,v)=>isAdded(id)?S.me.bw+v:v;
+const aimKg=(id,v)=>showAny(id,v)+(isAdded(id)&&v===0?"":"\u00a0kg");
+const perWeek=()=>Math.max(2,Math.min(6,+D.profile.goal||3));
+function aimStart(id,d){ const ar=kind()==="arnold"&&MOVES[id], x=cInfo(id);
+  if(ar||x){ const a=calib(id,ar?SEED[id].v:baseE1(x),d).est.slice(-3); return a.reduce((p,q)=>p+q,0)/a.length; }
+  const h=exHist(id).filter(y=>!y.low&&y.date<=d).slice(-3); if(h.length) return h.reduce((p,q)=>p+q.e1,0)/h.length; const b=exBase(id); return b?b.e1:0; }
+function aimOf(){ const a=D.profile.aim; if(!a||typeof a!=="object"||a.del||!isFinite(a.kg)||!(a.n>=1&&a.n<=3)||!/^\d{4}-\d\d-\d\d$/.test(a.d)||!planMoves().ids.includes(a.id)) return null;
+  const hit=live().find(e=>e.date>=a.d&&(e.items||[]).some(it=>it.ex===a.id&&!it.var&&(it.sets||[]).some(x=>x[0]>=1&&x[1]>=a.kg)));
+  return {id:a.id,kg:+a.kg,n:Math.round(a.n),d:a.d,done:hit?hit.date:null}; }
+/* Charge la plus lourde vraiment soulevée depuis un jour donné */
+function aimTop(id,from){ let m=-1e9; live().forEach(e=>{ if(e.date>=from) (e.items||[]).forEach(it=>{ if(it.ex===id&&!it.var) (it.sets||[]).forEach(x=>{ if(x[0]>=1&&x[1]>m) m=x[1]; }); }); }); return m; }
+/* Jours de muscu, et jours où le mouvement visé (ou une de ses variantes) a été fait */
+function aimDays(id){ const all=new Set(), mine=new Set(), f=famOf(id); live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain"||e.date>todayISO()) return;
+    (e.items||[]).forEach(it=>{ if(!it.sets||!it.sets.length) return; all.add(e.date); if(!it.var&&famOf(it.ex)===f) mine.add(e.date); }); });
+  return {all:[...all].sort(),mine:[...mine].sort()}; }
+/* C'est le tour du mouvement visé ? Jamais plus de n fois sur 7 jours, ni deux séances de suite : les autres mouvements gardent au moins une séance sur deux. */
+function aimDue(A){ if(painOf(zcOf(A.id)).v>=6) return false; const {all,mine}=aimDays(A.id), last=mine[mine.length-1]; if(!last) return true;
+  const ago=d=>diffDays(dayStart(todayISO()),dayStart(d)); if(ago(last)<Math.floor(7/A.n)||mine.filter(d=>ago(d)<=6).length>=A.n) return false;
+  return planMoves().ids.length<2||all[all.length-1]!==last; }
+/* Part du volume utile selon le nombre de séances : même courbe que forceVol, pour une séance type. Au plus une séance sur deux. */
+const aimS=n=>(1-Math.exp(-2.4*n/2.5))*interp(n,[[1,.73],[2,1],[3,1.05]]);
+function aimPace(A){ const s=aimS(Math.max(1,Math.min(A.n,planMoves().ids.length<2?A.n:perWeek()/2)))*ageF(), yi=yrsIdx(), p=RATE_F[yi]*s, r=mesure(todayISO()).rows.find(x=>x.id===A.id);
+  let c=1, lo=.65, hi=1.25, k=r&&r.nc?"nc":"exp"; if(r&&r.st>0){ c=Math.sqrt(Math.max(.25,Math.min(36,r.pct/r.weeks*4.35/p))); lo=.75; hi=1.25; k="up"; } else if(r&&!r.nc){ lo=.45; hi=.9; k=r.st<0?"down":"flat"; }
+  return {s,yi,c,lo,hi,k,n:r?r.n:0,weeks:r?r.weeks:0}; }
+const AIMR=()=>[.5,2,4,7.5,12].map((y,i)=>[y,RATE_F[i]]); // % par mois au milieu de chaque tranche d'expérience
+/* Mois pour passer de e à kg ; l'expérience avance avec le temps, donc la progression ralentit. 121 = plus de 10 ans. */
+function aimMonths(id,e,kg,pc,f){ let x=aimTot(id,e), m=0, R=AIMR(), y=R[pc.yi][0]; const T=aimTot(id,kg); if(x>=T) return 0;
+  while(m<120){ const g=1+interp(y,R)/100*pc.s*f*(1+(pc.c-1)*Math.exp(-m/6)); if(x*g>=T) return m+Math.log(T/x)/Math.log(g); x*=g; m++; y+=1/12; } return 121; }
+function aimSpan(id,e,kg,pc){ const a=Math.max(1,Math.round(aimMonths(id,e,kg,pc,pc.hi))), b=Math.max(a+1,Math.round(aimMonths(id,e,kg,pc,pc.lo)));
+  if(a>60) return "plus de 5 ans"; if(b>60) return a>=24?`${Math.floor(a/12)} ans à plus de 5 ans`:`${a} mois à plus de 5 ans`;
+  if(a>=24){ const u=Math.floor(a/12); return `${u} à ${Math.max(u+1,Math.ceil(b/12))} ans`; } return `${a} à ${b} mois`; }
+/* Paliers : des charges rondes entre le max actuel et l'objectif, quatre au plus */
+function aimSteps(id,e,kg){ const st=[2.5,5,10,20,50,100].find(s=>(kg-e)/s<=4)||100, L=[]; for(let v=Math.ceil((e+st*.3)/st)*st;v<kg-st*.3;v+=st) L.push(v); return [...L.slice(-3),kg]; }
+function aimCard(M){ const A=aimOf(); if(!A) return `<button type="button" class="aim-0" data-aim><span>Fixer un objectif de force</span></button>`;
+  const nm=esc(shortNm(A.id)), e=curE1(A.id), s=aimStart(A.id,A.d), p=A.done?1:Math.max(0,Math.min(1,(e-s)/((A.kg-s)||1))), nx=aimSteps(A.id,e,A.kg)[0];
+  return `<button type="button" class="aim-c" data-aim><span class="aim-h"><b>${nm} ${aimKg(A.id,A.kg)}</b><span class="go">${A.done?"Atteint":M&&M.id===A.id&&!M.block&&aimWeek(A)||"Voir le plan"}</span></span><span class="aim-b"><i style="width:${Math.max(3,Math.round(p*100))}%"></i></span>
+    <span class="aim-f num">${A.done?`<span>Soulevé le ${shortDate(A.done)}</span><b>Choisir le suivant</b>`:`<span>Aujourd'hui ≈ ${aimKg(A.id,Math.round(e))}</span><b>${e>=A.kg?"À ta portée":nx<A.kg?`Prochain palier : ${aimKg(A.id,nx)}`:"Dernier palier"}</b>`}</span></button>`; }
+/* Séance de muscu déjà notée aujourd'hui : ce que Programme propose est pour la prochaine fois */
+const aimToday=()=>live().some(e=>e.date===todayISO()&&e.kind!=="run"&&e.kind!=="pain");
+function aimWeek(A){ if(aimToday()) return ""; const m=isoDay(monday()), T=todayISO(), k=aimDays(A.id).mine.filter(d=>d>=m&&d<T).length+1; return k<=A.n&&A.n>1?`Séance ${k}/${A.n}`:""; }
+function aimRow(B){ const q=x=>`${x.sets} × ${x.reps} à ${aimKg(B.id,x.load)}, RPE\u00a0${fmt1(x.rpe)}`;
+  return `<div class="pg-qr"><span class="n">${B.tol?"Test léger":STY[B.style].n}${B.now?`<small style="color:var(--accent)">Aujourd'hui</small>`:""}${B.bo?`<small>puis ${q(B.bo)}</small>`:""}${B.ex?`<small>${esc(B.ex.n)} ${q(B.ex)}</small>`:""}</span><span class="x num">${B.top.sets} × ${B.top.reps}</span><span class="c num">${aimKg(B.id,B.top.load)}<small>RPE ${fmt1(B.top.rpe)}</small></span></div>`; }
+/* Les séances types du mouvement : celle du jour si c'est son tour, puis les autres types avec les charges du moment, en forme « Normal » */
+function aimTypes(A){ const M=planBlocks().list[0], F={lvl:3,t:FT[3],why:[]}, t=M&&M.id===A.id&&!aimToday()?M:null; if(t&&(t.block||t.tol)) return [t]; const o=prescribe(A.id,{F}); if(o.block||o.tol) return [o];
+  return [...(t?[{...t,now:true}]:[]),...STYLES.filter(s=>!t||s!==t.style).map(style=>prescribe(A.id,{F,style}))]; }
+function renderAim(){ const A=aimOf(), B=$("aim-body"); if(!AIM.edit&&!A) AIM.edit=true; $("aim-ttl").textContent=AIM.edit?(A&&!A.done?"Modifier l'objectif":"Nouvel objectif"):"Objectif"; $("aim-back").style.visibility=AIM.edit&&A?"visible":"hidden";
+  if(AIM.edit){ renderAimEdit(); return; }
+  const e=curE1(A.id), pc=aimPace(A), nm=esc(nameOf(A.id)), ch=aimKg(A.id,A.kg), L=aimSteps(A.id,e,A.kg), up=e>=A.kg;
+  const say=pc.k==="up"?`D'après ta progression mesurée sur ${pc.weeks} semaines.`:pc.k==="flat"?"Ta force est stable en ce moment : la durée en tient compte.":pc.k==="down"?"Ta force baisse en ce moment : la durée en tient compte.":`D'après tes années de pratique (${YRS[yrsIdx()]}, réglables dans Profil). ${pc.k==="nc"?"Tes dernières séances sont trop irrégulières pour mesurer ta progression.":"Se précise avec 4 séances notées sur 3 semaines."}`;
+  let h=`<div><h2 class="aim-t" lang="fr">${nm} ${ch}</h2>${isAdded(A.id)?`<div class="note" style="padding:4px 0 0">Lest, sans ton poids du corps.</div>`:""}</div>`;
+  if(A.done) h+=`<div class="card"><div class="aim-d">Objectif atteint</div><div class="note" style="padding:4px 0 0">Soulevé le ${shortDate(A.done)}</div></div><button class="btn-primary" type="button" data-aimnew>Choisir le suivant</button>`;
+  else { h+=up?`<div class="card"><div class="aim-d">À ta portée</div><div class="note" style="padding:4px 0 0">Ton max estimé est à ${aimKg(A.id,Math.round(e))}. C'est un calcul : l'objectif sera atteint quand tu l'auras soulevé, un jour où tu es en forme, avec des barres de sécurité ou un pareur.</div></div>`
+      :`<div class="card"><div class="label">Durée estimée</div><div class="aim-d num">${cap(aimSpan(A.id,e,A.kg,pc))}</div><div class="note" style="padding:4px 0 0">${say}</div></div>
+      <div class="card aim-l">${[[e,"aujourd'hui, estimé"],...L.map(v=>[v,aimSpan(A.id,e,v,pc)])].map(([v,t],i)=>`<div${i?"":' class="on"'}><b class="num">${aimKg(A.id,i?v:Math.round(v))}</b><span class="num">${t}</span></div>`).join("")}</div>`;
+    const N=aimTypes(A); h+=`<div class="pg-q"><div class="pg-qh"><b>Tes séances types</b><span>${A.n} par semaine</span></div>${N[0].block?`<div class="note" style="padding:0 0 10px">${esc(N[0].why[0]||"")}.</div>`:N.map(aimRow).join("")}</div>`;
+    if(REP.cut>0) h+=`<div class="note">Tu reprends après une coupure : les charges sont allégées, puis reviennent à la normale.</div>`;
+    h+=`<button class="pill-btn" type="button" data-aimedit style="min-height:48px">Modifier l'objectif</button>`; }
+  B.innerHTML=h+`<button class="jlink" type="button" data-aimdel style="color:var(--bad);min-height:44px">Retirer l'objectif</button>`; }
+const aimSug=id=>{ const e=Math.max(curE1(id),aimTop(id,isoDay(addD(new Date(),-56)))), st=5; return Math.max(st*Math.ceil((e+.03*aimTot(id,e))/st),isAdded(id)?-55:st); };
+function openAim(edit){ const A=aimOf(); AIM.edit=!!edit||!A; if(AIM.edit) aimInit(A); renderAim(); if(openSheet!=="sh-aim") sheet("sh-aim"); $("aim-body").scrollTop=0; }
+function aimInit(A){ const ids=planMoves().ids, m=mainId(); AIM.id=A?A.id:ids.includes(m)?m:ids[0]; AIM.kg=A&&!A.done?A.kg:AIM.id?aimSug(AIM.id):0; AIM.n=A?A.n:Math.min(2,Math.round(perWeek()/2)); }
+function renderAimEdit(){ const ids=planMoves().ids, B=$("aim-body"); if(!ids.length){ B.innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
+  const id=AIM.id, ad=isAdded(id);
+  B.innerHTML=`<div><div class="label" style="margin-bottom:8px">Mouvement</div><div class="chips aim-m" style="flex-wrap:wrap">${ids.map(x=>`<button class="chip" type="button" data-aimid="${esc(x)}" aria-pressed="${x===id}">${esc(shortNm(x))}</button>`).join("")}</div></div>
+    <div class="nf"><div class="label" id="aim-kl">${ad?"Lest visé, sans ton poids du corps":"Charge visée, une répétition"}</div><div class="nf-row"><button class="rnd2" type="button" data-aimkg="-2.5" aria-label="Moins 2,5 kg">−</button><span class="nval"><input id="aim-kg" type="number" inputmode="decimal" step="any" aria-labelledby="aim-kl" value="${AIM.kg}"><span class="u">kg</span></span><button class="rnd2" type="button" data-aimkg="2.5" aria-label="Plus 2,5 kg">+</button></div></div>
+    <div><div class="label" style="margin-bottom:8px">Séances de ce mouvement par semaine</div><div class="seg3 aim-n">${[1,2,3].map(n=>`<button type="button" data-aimn="${n}" aria-pressed="${n===AIM.n}">${n}</button>`).join("")}</div><div class="note" id="aim-nn" style="padding:8px 2px 0"></div></div>
+    <div class="card" id="aim-pv" aria-live="polite"></div><button class="btn-primary" type="button" id="aim-save">Enregistrer</button>`; aimPreview(); autosize(); }
+function aimBad(){ const {id,kg}=AIM, e=curE1(id), A=aimOf(); if(!(aimTot(id,e)>0)) return "Note d'abord une série de ce mouvement dans le Journal.";
+  if(!isFinite(kg)||!(aimTot(id,kg)>0)) return "Indique une charge."; if(aimTot(id,kg)>600) return "Cette charge est trop haute."; const keep=A&&!A.done&&A.id===id&&A.kg===kg, top=aimTop(id,A&&A.done&&A.id===id?A.d:todayISO()); if(!keep&&kg<=top) return `Tu as déjà soulevé ${aimKg(id,top)}. Vise plus haut.`; if(e>=kg&&!keep) return `Ton max estimé est déjà à ${aimKg(id,Math.round(e))}. Vise plus haut.`; return ""; }
+function aimPreview(){ const bad=aimBad(), {id,kg,n}=AIM, pw=perWeek(), half=Math.max(1,Math.floor(pw/2)), e=curE1(id); $("aim-save").disabled=!!bad;
+  $("aim-nn").textContent=planMoves().ids.length>1&&n>pw/2?`Avec ${pw} séances par semaine au total, tu en feras plutôt ${pw%2?`${half} à ${half+1}`:half} : les autres mouvements gardent leur place.`:"";
+  $("aim-pv").innerHTML=bad?`<div style="font-weight:600">${esc(bad)}</div>`:`<div class="label">Durée estimée</div><div class="aim-d num">${e>=kg?"À ta portée":cap(aimSpan(id,e,kg,aimPace({id,n})))}</div><div class="note" style="padding:4px 0 0">Max estimé aujourd'hui : ${aimKg(id,Math.round(e))}</div>`; }
+function setAim(x){ D.profile.aim={t:Date.now(),...x}; D.profile.t=Date.now(); persist(); PK.pick=null; PK.style=null; PG.side=null; renderAll(); tap(); }
+document.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
+  if(b.dataset.aim!=null){ tap(); openAim(); return; } if(!b.closest("#sh-aim")) return;
+  if(b.dataset.aimid){ if(AIM.id!==b.dataset.aimid){ AIM.id=b.dataset.aimid; AIM.kg=aimSug(AIM.id); } tap(); renderAimEdit(); }
+  else if(b.dataset.aimkg){ AIM.kg=Math.round(((isFinite(AIM.kg)?AIM.kg:0)+ +b.dataset.aimkg)*100)/100; if(!isAdded(AIM.id)) AIM.kg=Math.max(0,AIM.kg); $("aim-kg").value=AIM.kg; tap(); aimPreview(); autosize(); }
+  else if(b.dataset.aimn){ AIM.n=+b.dataset.aimn; tap(); b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); aimPreview(); }
+  else if(b.dataset.aimedit!=null||b.dataset.aimnew!=null){ tap(); openAim(true); }
+  else if(b.id==="aim-back"){ tap(); AIM.edit=false; renderAim(); }
+  else if(b.dataset.aimdel!=null){ setAim({del:true}); sheet(null); toast("Objectif retiré"); }
+  else if(b.id==="aim-save"){ if(aimBad()) return; const A=aimOf(), same=A&&!A.done&&A.id===AIM.id; AIM.edit=false; setAim({id:AIM.id,kg:AIM.kg,n:AIM.n,d:same?A.d:todayISO()}); renderAim(); $("aim-body").scrollTop=0; toast("Objectif enregistré"); } });
+document.addEventListener("input",ev=>{ if(ev.target.id==="aim-kg"){ AIM.kg=parseFloat(String(ev.target.value).replace(",",".")); aimPreview(); autosize(); } });
 function coachFor(id){ return {mul:1,rpeD:0,setD:0,tempo:null,susp:painOf(zcOf(id)).v>=6,why:[],deload:false}; }
 function formBlock(why){ const C=COACH, F=formNow(); why=why||[]; const col=F.lvl===1?"#FF6961":F.lvl===2?"var(--warn)":"var(--accent)", np=Object.keys(C.pain).length;
   return `<div class="form">

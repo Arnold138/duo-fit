@@ -20,7 +20,7 @@ const S = (n, reps, kg, rpe) => Array.from({ length: n }, () => [reps, kg, rpe, 
 
 const film = (n, ex, kg, rpe, v, k) => { const e = free(n, ex, [[v.length, kg, rpe, null, { t: 2, id: `v${n}`, fps: 60, q: .98, cal: 'disc', cm: 45, r: v.map(x => [Math.round(x * 1000), 60, 350, 90, 140, 40, 30, 14, 'i0'.repeat(24)]), ...(k ? { k } : {}) }]]); e.id = `v${n}`; return e; };
 
-const ARNOLD = { v: 1, profile: { kind: 'arnold', name: 'Arnold', gender: 'male', bw: 86, age: 30, height: 178, goal: 4, t: 1 }, log: [
+const ARNOLD = { v: 1, profile: { kind: 'arnold', name: 'Arnold', gender: 'male', bw: 86, age: 30, height: 178, goal: 4, t: 1, aim: { t: 1, id: 'bench', kg: 140, n: 2, d: iso(20) } }, log: [
   ...[30, 23, 16, 9].map((n, i) => free(n, 'squat', S(4, 5, 170 + i * 5, 8))), ...[28, 21, 14, 7].map((n, i) => free(n, 'bench', S(4, 4, 105 + i * 2.5, 8))),
   ...[26, 12, 5].map(n => free(n, 'pull', S(3, 3, 30, 8))), ...[25, 11, 2].map(n => free(n, 'dip', S(3, 4, 70, 8))), run(3, 6, 1980), free(0, 'bench', S(3, 5, 105, 8)),
   film(18, 'squat', 160, 7, [.46, .43, .4]), film(4, 'squat', 170, 8, [.38, .35, .31]), film(13, 'dip', 40, 8, [.52, .47, .41])] };
@@ -36,6 +36,7 @@ const SHEETS = [
   ['niveau', 'openLevel("squat",80)', 'sh-lvl'], ['courbe', 'openCurve("squat")', 'sh-curve'], ['resume', 'renderSummary(), sheet("sh-sum")', 'sh-sum'], ['bilan', 'openBilan()', 'sh-bilan'],
   ['calendrier', 'openMonth()', 'sh-cal'], ['recap-mois', 'openRecap()', 'sh-rc'], ['trophees', 'openTrophies()', 'sh-trophies'],
   ['prog-menu', 'openProg("menu")', 'sh-prog'], ['prog-toute', 'openProg("all")', 'sh-prog'], ['prog-changer', 'openProg("chg")', 'sh-prog'], ['prog-forme', 'openProg("form")', 'sh-prog'],
+  ['objectif', 'openAim()', 'sh-aim'], ['objectif-modifier', 'openAim(true)', 'sh-aim'],
   ['seance', 'openPlanSheet()', 'sh-plan'], ['seance-repos', 'openPlanSheet(), document.querySelector("#pl-body [data-ck]").click()', 'sh-plan'], ['velo-chiffres', 'showTab("velo"), (document.querySelector("[data-vemore]") || document.body).click(), sheet("sh-velo")', 'sh-velo'], ['video', 'sheet("sh-vbt")', 'sh-vbt'],
   ['dictee', 'openSearch(), document.getElementById("q").value="bench 4 séries de 5 à 100 RPE 8", renderSearch()', 'sh-search'], ['duo-recompense', 'openPrize()', 'sh-prize'], ['duo-fiche', 'openDuoP("pa")', 'sh-duop'], ['duo-conversation', 'openConv()', 'sh-conv'], ['duo-fil', 'openFil()', 'sh-fil'], ['duo-options', 'openDuoO()', 'sh-duoo'],
   ['questionnaire', 'openSetup()', 'sh-setup'],
