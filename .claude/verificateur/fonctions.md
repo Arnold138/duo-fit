@@ -47,6 +47,9 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - Objectif de force (un seul à la fois) : mouvement, charge visée (le lest pour un mouvement lesté), 1 à 3 séances de ce mouvement par semaine ; modifier, retirer, atteint quand la charge est vraiment soulevée.
 - Plan de l'objectif : durée en fourchette (jamais une date), paliers, séances types complètes (force, hypertrophie, mixte) ; carte avec la progression en haut de Programme, même une fois la séance du jour faite.
 - Avec un objectif, le mouvement visé revient plus souvent, sans dépasser le nombre choisi sur 7 jours ni deux séances de suite, et jamais si une douleur le bloque. Sans objectif : rotation inchangée.
+- Objectif de course (en plus de celui de force, un seul à la fois) : 5 km, 10 km, semi ou marathon, temps visé, 2 à 4 sorties par semaine ; modifier, retirer, atteint quand la course est notée à la distance et à l'allure visées.
+- Plan de course : durée en fourchette, paliers, semaine complète (fractionné, seuil, sortie longue, footing avec 4 sorties) avec allures et récupérations ; fractionné et seuil seulement quand la sortie longue atteint 5 km.
+- Avec un objectif de course : la course revient à son tour, la muscu garde une séance sur deux ; jamais le même type rapide ou long deux fois de suite ; pas de fractionné la veille ni le lendemain d'un squat ou d'un soulevé de terre ; footing si fatigué, douleur légère ou manque de temps. « Noter ma course » remplit le type et la distance prévus.
 - Séances force, hypertrophie, mixte ; jamais deux fois de suite le même type ; type modifiable ; 45 min au plus, durée affichée.
 - Top set, back-offs, volume et accessoires, chacun avec séries, reps, charge et RPE (accessoires : charge libre) ; échauffement dont la montée suit le top set ; e1RM et cycle.
 - Curseur « Ma forme », de « Épuisé » à « Au top » : charge, séries et phrase changent en direct ; choix gardé pour la journée.
