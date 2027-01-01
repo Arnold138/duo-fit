@@ -36,7 +36,7 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - Jour rempli : total, liste, détail des séries, 1RM estimé, record, mini-courbe, piste de niveau, bulle « i », vidéo « + ».
 - Résumé de séance ; courbe d'un exercice (1 mois, 3 mois, 1 an) ; bulle « i » (salle, compétition, record).
 - Bilan du jour : force mesurée sur 8 semaines (en hausse, stable, en baisse, à confirmer, ou ce qu'il manque pour mesurer ; séries allégées d'une reprise non comptées), puis muscle, force et cardio prévus sur un mois d'après les 28 derniers jours (« Maintien », « Pause de N jours »), « Détails avancés » sur 7 jours. Même gain de muscle en % pour homme et femme.
-- Record : fêté pour une charge ou des reps jamais faites, ou un 1RM estimé battu sur deux séances ; sinon « à confirmer ». Jamais fêté sous la référence déclarée au profil (depuis 2027). Changer sa référence n'efface pas les records déjà gagnés.
+- Record : fêté pour une charge ou des reps jamais faites, ou un 1RM estimé battu sur deux séances ; sinon « à confirmer ». Jamais fêté sous la référence déclarée au profil (séances à partir du 04/01/2027). Changer sa référence n'efface pas les records déjà gagnés ; la nouvelle compte dès le lendemain.
 - Une séance nettement plus légère et sans série à RPE 6 ou plus ne fait pas chuter une courbe. Sans RPE, ou RPE noté de temps en temps : toutes les autres séances restent dessus. Trois séances légères de suite, ou 21 jours sans le mouvement : c'est le nouveau niveau, il s'affiche.
 - Changer son poids de corps ne modifie pas les séances passées ; moyenne 7 jours et évolution 30 jours dans le Profil.
 - Un mouvement lesté affiche le lest, et le calcul ajoute le poids du corps.

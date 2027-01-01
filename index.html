@@ -1941,20 +1941,22 @@ function cvHist(id){ const m=new Map(); exHist(id).forEach(x=>{ if(x.low) return
    real : charge jamais soulevée, ou 1RM estimé battu avec des reps jamais faites à cette charge. conf : 1RM estimé battu sur deux séances.
    est : 1RM estimé battu une seule fois, sur une série déjà faite (seul le RPE change) : à confirmer. Avant REC_NEW, l'ancienne règle reste : aucun trophée gagné ne disparaît. */
 const REC_NEW="2027-01-01", isRec=x=>x.kind==="real"||x.kind==="conf";
-/* Références déclarées au profil : un record doit les dépasser. d : la référence compte pour les séances d'après ce jour (x.refh = {"AAAA-MM-JJ":[reps,charge,rpe]}, écrit quand on change de référence). */
-function recRefs(id){ const o=[], add=(d,s,k)=>o.push({d,set:[s[0],s[1]],e1:e1Any(id,s[1],s[0],s[2]??null,k)});
+/* Références déclarées au profil : un record doit les dépasser, pour les séances à partir de REF_NEW (postérieur à la mise en ligne : aucun record déjà fêté ne disparaît).
+   d : la référence compte pour les séances d'après ce jour, jusqu'à end compris. x.refh = {"AAAA-MM-JJ":[reps,charge,rpe]}, écrit quand on change de référence : seule la dernière en vigueur compte. */
+const REF_NEW="2027-01-04";
+function recRefs(id){ const o=[], add=(d,s,k,end)=>o.push({d,end,set:[s[0],s[1]],e1:e1Any(id,s[1],s[0],s[2]??null,k)});
   if(kind()==="arnold"){ REFS.forEach(r=>r.items.forEach(it=>{ if(it.ex===id) it.sets.forEach(s=>add(r.date,s,r.date)); })); if(SEED[id]) o.push({d:"2000-01-01",set:null,e1:SEED[id].v}); return o; }
-  const x=cInfo(id); if(!x) return o; if(x.refh) Object.entries(x.refh).forEach(([d,s])=>add(d,s,d)); else if(x.ref) add("2000-01-01",x.ref,"2000-01-01"); else if(x.e1!=null) o.push({d:"2000-01-01",set:null,e1:x.e1}); return o; }
+  const x=cInfo(id); if(!x) return o; if(x.refh) Object.keys(x.refh).sort().forEach((d,i,A)=>add(d,x.refh[d],d,A[i+1])); else if(x.ref) add("2000-01-01",x.ref,"2000-01-01"); else if(x.e1!=null) o.push({d:"2000-01-01",set:null,e1:x.e1}); return o; }
 function recAll(){ const by={}, out={};
   live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.var||!it.sets) return; (it.sets||[]).forEach(([r,l,p])=>{ if(!(r>=1)||l==null||isNaN(l)) return;
     const L=by[it.ex]=by[it.ex]||[]; let d=L[L.length-1]; if(!d||d.date!==e.date) L.push(d={date:e.date,e1:null,top:null,sets:[]});
     d.sets.push([r,l]); const v=r<=12?e1Any(it.ex,l,r,p??null,e.date):null; if(v!=null&&(d.e1==null||v>d.e1)){ d.e1=v; d.top=[r,l]; } }); }); });
-  Object.entries(by).forEach(([id,L])=>{ let conf=null, pend=null; const prior=[], refs=recRefs(id); out[id]=L.map(d=>{ const rf=d.date<REC_NEW?[]:refs.filter(x=>x.d<d.date); if(conf!=null) conf=Math.max(conf,...rf.map(x=>x.e1??-1e9));
-      let k=null, set=d.top; const seen=[...prior,...rf.map(x=>x.set).filter(Boolean)], from=conf, up=d.e1!=null&&conf!=null&&d.e1>conf+.4, done=x=>seen.some(y=>y[1]>=x[1]&&y[0]>=x[0]);
+  Object.entries(by).forEach(([id,L])=>{ let conf=null, pend=null; const prior=[], refs=recRefs(id); out[id]=L.map(d=>{ const rf=d.date<REF_NEW?[]:refs.filter(x=>x.d<d.date&&(!x.end||d.date<=x.end)), from=conf==null?null:Math.max(conf,...rf.map(x=>x.e1??-1e9)); // à battre
+      let k=null, set=d.top; const seen=[...prior,...rf.map(x=>x.set).filter(Boolean)], up=d.e1!=null&&from!=null&&d.e1>from+.4, done=x=>seen.some(y=>y[1]>=x[1]&&y[0]>=x[0]);
       if(prior.length){ const mx=Math.max(...seen.map(x=>x[1])), hv=d.sets.reduce((a,x)=>x[1]>a[1]?x:a);
         if(d.date<REC_NEW){ if(up){ k="real"; conf=d.e1; } }
         else if(up&&!done(d.top)){ k="real"; conf=d.e1; pend=null; }
-        else if(up&&pend!=null&&pend>conf+.4){ k="conf"; conf=Math.min(d.e1,pend); pend=null; }
+        else if(up&&pend!=null&&pend>from+.4){ k="conf"; conf=Math.min(d.e1,pend); pend=null; }
         else if(up){ k="est"; pend=d.e1; }
         if(hv[1]>mx&&d.date>=REC_NEW&&k!=="real"){ k="real"; set=hv; } }
       if(conf==null) conf=d.e1; prior.push(...d.sets); return {date:d.date,e1:d.e1,from,kind:k,set}; }); });
@@ -2797,11 +2799,11 @@ function bilan(k){ const b=bilanW(k), f=live().find(e=>e.kind!=="pain"&&e.date<=
 /* ----- Force mesurée (v1.25) -----
    Tendance du 1RM estimé sur 8 semaines, poids du corps compris pour les mouvements lestés. Il faut 4 séances du mouvement étalées sur 3 semaines.
    Pente de Theil-Sen (médiane des pentes entre séances, peu sensible à une mauvaise séance). « En hausse » ou « en baisse » seulement si l'écart dépasse 1,5 %
-   et le bruit des séances (seuil de Student à 10 %) ; sinon « stable », ou « à confirmer » si l'écart atteint 3 % sans dépasser le bruit. Séances notées fatigué et séries allégées d'une reprise (RPE 7 ou moins, ou sans RPE) écartées. Sans assez de RPE : meilleure séance de chaque semaine, toutes calculées sans RPE, sans les séances légères. */
+   et le bruit des séances (seuil de Student à 10 %) ; sinon « stable », ou « à confirmer » si l'écart atteint 3 % sans dépasser le bruit. Séances notées fatigué et séries allégées d'une reprise (sous RPE 8, ou sans RPE) écartées. Sans assez de RPE : meilleure séance de chaque semaine, toutes calculées sans RPE, sans les séances légères. */
 function mesure(k){ const from=isoDay(addD(dayStart(k),-55)), by={}, seen={}, lowOf={}; let rep=false; const isLow=(id,e)=>(lowOf[id]=lowOf[id]||new Set(exHist(id).filter(x=>x.low).map(x=>x.id))).has(e.id);
   live().forEach(e=>{ if(e.date<from||e.date>k||e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.var||!it.sets) return; const ad=isAdded(it.ex), pe=(e.kind==="plan2"?((e.ex||[]).find(x=>x.id===it.ex)||{}).peff:e.peff)||0, o=by[it.ex]=by[it.ex]||{ok:{},no:{}};
     it.sets.forEach(([r,l,p])=>{ if(!(r>=1&&r<=12)||l==null||isNaN(l)) return; const v=e1Any(it.ex,l,r,p??null,e.date); if(v==null) return; (seen[it.ex]=seen[it.ex]||new Set()).add(e.date); if(tiredE(e,pe)) return;
-      const t=ad?v+bwAt(e.date):v, u=p==null?t:(x=>x==null?null:ad?x+bwAt(e.date):x)(e1Any(it.ex,l,r,null,e.date)); if(!(t>0)||r>10||(p!=null&&p<6)) return; if((p==null||p<=7)&&repWas(it.ex,e.date)){ rep=true; return; } // reprise : série allégée exprès
+      const t=ad?v+bwAt(e.date):v, u=p==null?t:(x=>x==null?null:ad?x+bwAt(e.date):x)(e1Any(it.ex,l,r,null,e.date)); if(!(t>0)||r>10||(p!=null&&p<6)) return; if((p==null||p<8)&&repWas(it.ex,e.date)){ rep=true; return; } // reprise : série allégée exprès
       if(p!=null) o.ok[e.date]=Math.max(o.ok[e.date]||0,t); if(u>0&&!isLow(it.ex,e)) o.no[e.date]=Math.max(o.no[e.date]||0,u); }); }); });
   const med=a=>{ const x=a.slice().sort((p,q)=>p-q), m=x.length>>1; return x.length%2?x[m]:(x[m-1]+x[m])/2; };
   const rows=[], wait=[];

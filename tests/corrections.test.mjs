@@ -57,6 +57,20 @@ test('record : un exercice ajouté sans référence garde la règle habituelle',
   assert.deepEqual(kinds(t, 'bench', [[5, 50, 8], [5, 55, 8]], withRef([5, 100, 8])), [null, 'real']);
 });
 
+test('record : un record fêté le jour de la mise en ligne reste', t => {
+  for (const [p, ws] of [[withRef([5, 100, 8]), [80, 90]], [profile(), [170, 180]]]) {
+    const a = open(t, ['2026-12-28', '2027-01-01'].map((x, i) => free('a' + i, x, 'squat', [[5, ws[i], 8]])), p);
+    assert.equal(a.run('stStats(myP()).prs'), 1);
+  }
+});
+
+test('record : une référence corrigée à la baisse ne bloque plus les records', t => {
+  const a = open(t, [free('a', '2026-06-10', 'squat', [[5, 80, 8]])], withRef([5, 200, 8]));
+  a.run('(openSetup(), SU.sel.squat.load=100, saveSetup(), 0)');
+  a.run('([95,102.5,110].forEach((w,i)=>D.log.push({id:"n"+i,t:1,date:"2027-01-1"+i,kind:"free",j:1,items:[{ex:"squat",sets:[[5,w,8]]}]})), rebuild(), 0)');
+  assert.deepEqual(a.run('recAll().squat.map(x=>x.kind)'), [null, null, 'real', 'real']);
+});
+
 test('record : les séances d’avant 2027 gardent l’ancienne règle', t => {
   const a = open(t, [free('a', '2026-06-01', 'squat', [[5, 80, 8]]), free('b', '2026-06-08', 'squat', [[5, 85, 8]])], withRef([5, 100, 8]));
   assert.equal(a.run('stStats(myP()).prs'), 1);
@@ -77,7 +91,7 @@ test('record : relever sa référence plus tard n’efface pas les records déj�
 /* ----- 3. « Force mesurée » et reprise ----- */
 const before = ex => [55, 51, 47, 43].map((n, i) => free('a' + i, ago(n), ex, [[5, 100, 8]])); // puis 4 semaines sans muscu
 for (const [n, prof] of PROFILES) test(`force mesurée : les séances allégées d’une reprise ne comptent pas (${n})`, t => {
-  const light = [14, 11, 8].map((x, i) => free('b' + i, ago(x), 'squat', [[3, 75, 5], [5, 75, 6]]));
+  const light = [14, 11, 8].map((x, i) => free('b' + i, ago(x), 'squat', [[3, 75, 5], [5, 85, i === 2 ? 7.5 : 6]]));
   const a = open(t, [...before('squat'), ...light], prof());
   assert.ok(light.every(e => a.run(`repWas("squat","${e.date}")`) > 0));
   assert.equal(a.run('mesure(TD).rows.length'), 0);
