@@ -216,3 +216,11 @@ test('seuil sans type un peu plus long que la plus longue sortie : compte comme 
   const log = [course(20, 5, 1680), course(14, 4.4, 1560, 'Fractionné'), course(8, 5.5, 2000, 'Sortie longue'), course(4, 6, 2040), free('b', day(1), 'bench', S(100))];
   assert.equal(B(open(t, log, profile({ aimRun: goal({ km: 21.0975, sec: 6600, n: 2, d: day(14) }) }))).rt, 'L');
 });
+
+test('vrai fractionné raccourci, noté sans type : compte comme fractionné, pas de squat le lendemain', t => {
+  const legs = [free('s', day(9), 'squat', S(170)), free('b', day(5), 'bench', S(100)), free('d', day(4), 'dip', S(30)), free('u', day(3), 'pull', S(30))];
+  const a = open(t, [course(20, 10, 2910, 'Footing'), course(10, 9.1, 3300, 'Sortie longue'), ...legs, course(1, 5.1, 1680)], profile({ aimRun: goal({ d: day(25) }) }));
+  assert.equal(a.run('raRuns().at(-1).rt'), 'F'); assert.equal(a.run('mainId()'), 'bench');
+  const b = open(t, [course(20, 5, 1400, 'Footing'), course(14, 5.5, 1900, 'Sortie longue'), ...legs, course(1, 4.4, 1440)], profile({ aimRun: goal({ km: 21.0975, sec: 6600, d: day(25) }) }));
+  assert.equal(b.run('raRuns().at(-1).rt'), 'F'); assert.equal(b.run('mainId()'), 'bench');
+});

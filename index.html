@@ -2457,11 +2457,11 @@ function raOf(){ const a=D.profile.aimRun; if(!a||typeof a!=="object"||a.del||!r
   const hit=live().find(e=>e.kind==="run"&&e.run&&e.date>=a.d&&raHit(e.run,a.km,a.sec)); return {km:a.km,sec:+a.sec,n:Math.round(a.n),d:a.d,done:hit?hit.date:null}; }
 /* Objectif couru : au moins la distance (à 0,5 % près, pour les arrondis), à l'allure visée ou plus vite */
 const raHit=(r,km,sec)=>r.km>=km*.995&&r.sec>0&&r.sec/Math.max(r.km,km)<=sec/km+1e-6&&r.sec/r.km<=sec/km*1.005;
-/* Courses du journal avec leur type. Sans type noté : depuis la création de l'objectif, la course compte pour la séance que le plan attendait (sauf distance trop courte : footing, ou bien plus longue : sortie longue) ;
+/* Courses du journal avec leur type. Sans type noté : depuis la création de l'objectif, la course compte pour la séance que le plan attendait (sauf sortie nettement plus courte et à allure facile : footing, ou bien plus longue : sortie longue) ;
    avant, une sortie proche de la plus longue des 30 jours d'avant compte comme sortie longue. */
 function raRuns(){ const T=todayISO(), A=raOf(), R=live().filter(e=>e.kind==="run"&&e.run&&e.run.km>0&&e.date<=T&&e.date>=isoDay(addD(dayStart(T),-90))), out=[];
   R.forEach((e,i)=>{ const f=isoDay(addD(dayStart(e.date),-30)), m=Math.max(0,...R.slice(0,i).filter(x=>x.date>=f).map(x=>x.run.km)), km=e.run.km; let rt=RTK[e.run.type];
-    if(!rt){ rt=m&&km>=.9*m?"L":"E"; if(A&&!A.done&&e.date>=A.d&&m>=3){ const w=raOrder(A,m*1.1,out)[0]; V=bestVdot(e.date,90), b=V&&(w==="F"||w==="S")?raBlock(w,A,V,Math.min(m*1.1,raD(A.km).lmax),MAXMIN):null; rt=km>1.11*m?"L":w==="L"?(km>=.7*m?"L":"E"):b&&km<.8*b.km?"E":w; } }
+    if(!rt){ rt=m&&km>=.9*m?"L":"E"; if(A&&!A.done&&e.date>=A.d&&m>=3){ const mx=Math.floor(m*11+1e-6)/10, w=raOrder(A,mx,out)[0], V=bestVdot(e.date,90), b=V&&(w==="F"||w==="S")?raBlock(w,A,V,Math.min(mx,raD(A.km).lmax),MAXMIN):null; rt=km>1.11*m?"L":w==="L"?(km>=.7*m?"L":"E"):b&&km<.8*b.km&&e.run.sec/km>=easyP(V)[0]?"E":w; } }
     out.push({date:e.date,rt}); }); return out; }
 const raAgo=d=>diffDays(dayStart(todayISO()),dayStart(d));
 const raNear=rt=>raRuns().some(r=>r.rt===rt&&raAgo(r.date)<=1);
