@@ -91,7 +91,7 @@ test('profil perso : les séances complètes restent, lourd et volume compris, l
   for (const [k, goal, n, gaps] of [[2, 2, 3, [3, 4]], [2, 3, 3, [2, 2, 3]], [2, 4, 4, [1, 2, 2, 2]], [3, 3, 4, [2, 2, 3]], [2, 5, 3, [1, 1, 2, 1, 2]], [3, 5, 4, [1, 1, 2, 1, 2]]]) {
     const a = open(t, log, customProfile({ yrs: goal === 3 ? 0 : 3, goal, ex: ex.slice(0, k), aim: me({ kg: 100, n }) })), o = a.run(`(${SIM})(10,${JSON.stringify(gaps)})`), nm = [k, goal, n].join();
     const F = o.filter(x => x.L[0].id === 'bench'), N = r => F.filter(x => x.L[0].role === r).length; assert.ok(F.length >= o.length * .35, `${nm} complètes : ${F.length}/${o.length}`); assert.ok(Math.min(N('S'), N('V')) >= 4, `${nm} lourd ${N('S')}, volume ${N('V')}`);
-    assert.ok(o.flatMap(x => x.L).filter(x => x.role === 'A').length >= 4, nm + ' variante'); assert.ok(o.every((x, i) => !i || x.L[0].st !== o[i - 1].L[0].st), nm + ' type répété'); assert.deepEqual(a.errors, []); }
+    assert.ok(o.flatMap(x => x.L).filter(x => x.role === 'A').length >= 4, nm + ' variante'); if (k + goal !== 7 || n !== 3) assert.ok(o.filter(x => x.L.length > 1).length >= 4, nm + ' séances courtes'); assert.ok(o.every((x, i) => !i || x.L[0].st !== o[i - 1].L[0].st), nm + ' type répété'); assert.deepEqual(a.errors, []); }
 });
 
 test('fatigué choisi pendant la séance : la séance courte s’allège aussi, et se note comme courte', t => {
@@ -108,6 +108,12 @@ test('fatigué choisi pendant une séance complète : chaque série baisse, aucu
     F.forEach((x, i) => { assert.ok(x[1] < N[i][1], `${role} ${n} ${x[0]} : ${N[i][1]} puis ${x[1]}`); assert.ok(E[i][1] <= x[1], `${role} ${x[0]} épuisé`); });
     for (const S of [F, E]) { const top = S.find(x => x[0] === 'Top set')[1]; for (const x of S) assert.ok(/^Développé|^Larsen|^Tempo|^Spoto/.test(x[0]) || x[1] <= top, `${role} ${x[0]} ${x[1]} > ${top}`); }
     assert.deepEqual(feel('Normal'), N); assert.deepEqual(a.errors, []); }
+});
+
+test('séance commencée fatigué puis épuisé : l’approche ne dépasse pas le top set', t => {
+  for (const kg of [35, 37.5, 40, 42.5, 45, 50]) { const a = open(t, [free('b', day(3), 'bench', [[5, kg, 8]])], customProfile({ yrs: 3, goal: 4, ex: [{ id: 'bench', name: 'Développé couché', type: 'bar', e1: 50, ref: [8, 40, 8] }], aim: me({ kg: 100 }) }));
+    a.run('window.__rf=roleFor,roleFor=(A,s)=>__rf(A,s,{k:"V"}),window.__pb=planBlocks,planBlocks=(F,...x)=>__pb(F||{lvl:2,t:FT[2],why:[]},...x),PK.pick="bench",openPlanSheet(),1'); q(a, '[data-feel="Épuisé"]').click();
+    const L = a.run('CUR.rows.map(r=>r.load)'), top = a.run('CUR.rows.find(r=>r.top).load'); assert.ok(L.every(x => x <= top), kg + ' : ' + L); assert.deepEqual(a.errors, []); }
 });
 
 test('séance courte faite seule : elle compte comme la dernière séance, son type n’est pas répété', t => {

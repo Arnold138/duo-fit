@@ -1677,6 +1677,7 @@ function setSheetFeel(f){ CUR.feel=f; if(f==="Douleur") return; const l=feelLvl(
   const plan=memoPlan(); let n=0;
   CUR.rows.forEach(r=>{ if(r.done||r.edited) return; if(r.b0==null){ r.b0=r.load; r.p0=r.target; r.l0=CUR.plvl; } if(feelRow(r,l,plan)){ n++; if(r.top) r.lv=l; }
     const top=r.bo&&CUR.rows.find(x=>x.top&&x.done&&x.exId===r.exId); if(top&&r.load>top.load) r.load=r.tl=top.load; });
+  CUR.rows.forEach(r=>{ if(!r.mid||r.done||r.edited) return; const top=CUR.rows.find(x=>x.top&&x.exId===r.exId); if(top&&r.load>top.tl) r.load=r.tl=top.tl; }); // arrondi : une approche ne dépasse jamais le top set
   CUR.plvl=l; CUR.msg=n?[`Ressenti « ${f} » : charge et RPE des séries restantes recalculés`]:[]; }
 function openPlanSheet(){ const R=planBlocks(), L=R.list.filter(B=>!B.block), mus=L.filter(B=>!B.run);
   if(!mus.length){ if(L.some(B=>B.run)){ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null,L.find(B=>B.run)); } return; }
