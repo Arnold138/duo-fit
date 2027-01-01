@@ -1626,8 +1626,8 @@ function renderPlanOld(){ if(kind()==="custom"){ renderPlanCustom(); return; }
   if(b.dataset.pick){ const id=b.dataset.pick; if(PK.mode==="add"){ if(!PK.add.includes(id)&&PK.add.length<3) PK.add.push(id); } else { pgMove(id); } tap(); renderPlan(); return; }
   if(b.dataset.rmadd){ PK.add=PK.add.filter(x=>x!==b.dataset.rmadd); tap(); renderPlan(); return; }
   if(b.hasAttribute("data-preset")){ PG.side=null; PK.pick=null; PK.add=[]; PK.style=null; tap(); renderPlan(); return; }
-  if(b.id==="plan-go"){ tap(); if(curBack()) toast("Ta séance en pause est rouverte"); else openPlanSheet(); } }));
-$("pg-cur").addEventListener("click",e=>{ if(e.target.closest("button")){ tap(); if(!curBack()) renderPlan(); } });
+  if(b.id==="plan-go"){ tap(); curOld(); if(curBack()) toast("Ta séance en pause est rouverte"); else openPlanSheet(); } }));
+$("pg-cur").addEventListener("click",e=>{ if(e.target.closest("button")){ tap(); curOld(); if(!curBack()) renderPlan(); } });
 
 let CUR=null;
 /* Séance en cours : gardée sur l'appareil à chaque geste (duofit:cur), jamais dans le journal. Elle se reprend le jour même, même si l'iPhone ferme l'appli. */
@@ -2850,7 +2850,7 @@ document.querySelectorAll(".tab[data-tab]").forEach(b=>b.addEventListener("click
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 
 let openSheet=null;
-function sheet(id){ const ser=openSheet==="sh-vbt"&&VB.row; if(ser&&!id) id="sh-plan"; if(!id){ setTimeout(()=>{ if(!openSheet&&!dayHas()) { $("j-start").classList.remove("loading"); $("j-empty").classList.remove("busy"); } },380); } if(openSheet) $(openSheet).classList.remove("on"); openSheet=id; $("scrim").classList.toggle("on",!!id); if(id) $(id).classList.add("on"); if(id!=="sh-plan"){ $("pl-ask").hidden=true; try{ if(!(id==="sh-vbt"&&VB.row)) rsLeave(); }catch(e){} } if(id!=="sh-vbt"){ try{ if(VB.step){ VB.step=""; vbWipe(); } }catch(e){} } if(ser){ VB.row=null; if(id==="sh-plan"){ renderPlanSheet(); renderRest(); curSave(); } } }
+function sheet(id){ const ser=openSheet==="sh-vbt"&&VB.row; if(ser&&!id) id="sh-plan"; if(!id){ setTimeout(()=>{ if(!openSheet&&!dayHas()) { $("j-start").classList.remove("loading"); $("j-empty").classList.remove("busy"); } },380); } if(openSheet) $(openSheet).classList.remove("on"); openSheet=id; $("scrim").classList.toggle("on",!!id); if(id) $(id).classList.add("on"); if(id!=="sh-plan"){ $("pl-ask").hidden=true; try{ if(!(id==="sh-vbt"&&VB.row)) rsLeave(); }catch(e){} } if(id!=="sh-vbt"){ try{ if(VB.step){ VB.step=""; vbWipe(); } }catch(e){} } if(ser){ VB.row=null; if(id==="sh-plan"){ renderPlanSheet(); renderRest(); curSave(); } } if(!id) curOld(); }
 $("scrim").addEventListener("click",()=>closeSheet());
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeSheet()));
 
@@ -3978,7 +3978,7 @@ function pWeek(p){ const ks=weekOf(TD), L=p.log.filter(e=>!e.del&&e.kind!=="pain
   const ton=L.reduce((a,e)=>a+(e.items||[]).reduce((b,it)=>b+(it.sets||[]).reduce((c,s)=>c+s[0]*(pAdded(p,it.ex)?(bwOf(p,e.date)||70)+s[1]:s[1]),0)+wuTon(it,l=>pAdded(p,it.ex)?(bwOf(p,e.date)||70)+l:l),0),0);
   return {sessions:new Set(L.map(e=>e.date)).size,ton,km:L.filter(e=>e.kind==="run"&&e.run).reduce((a,e)=>a+e.run.km,0)}; }
 function pLevels(p){ const best={}, g=p.profile.gender||"female", bw=p.profile.bw||60, ac=ageCoefOf(p.profile.age), since=isoDay(addD(new Date(),-120));
-  p.log.filter(e=>!e.del&&e.date>=since).forEach(e=>(e.items||[]).forEach(it=>{ if(it.var) return; const k=exById(it.ex).key; if(!k) return;
+  p.log.filter(e=>!e.del&&e.date>=since).forEach(e=>(e.items||[]).forEach(it=>{ if(it.var||it.up) return; const k=exById(it.ex).key; if(!k) return;
     (it.sets||[]).forEach(([r,l,rpe])=>{ if(r>12) return; const v=pE1(p,it.ex,l,r,rpe,e.date), ev=v!=null?evaluate(k,g,bw,v,1,10,ac):evaluate(k,g,bw,l,r,rpe,ac); if(!best[it.ex]||ev.score>best[it.ex].ev.score) best[it.ex]={ev,ex:it.ex}; }); }));
   return Object.values(best).sort((a,b)=>b.ev.score-a.ev.score); }
 function setsTxt(p,it){ const ad=pAdded(p,it.ex), sw=w=>ad?(w>0?`+${fmt1(w)}`:w<0?`−${fmt1(-w)}`:"PDC"):fmt1(w);

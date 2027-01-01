@@ -226,3 +226,18 @@ test('montée seule, sans historique : ni record ni niveau', t => {
   const a = start(t, profile(), []); q(a, '[data-rk="0"]').click(); a.click('pl-save');
   assert.ok(a.run('dayTot(todayISO()).ton') > 0); assert.equal(a.run('(recAll().squat||[]).length'), 0);
 });
+
+for (const [n, p] of PROFILES) test(`séance en pause la veille : jamais écrasée par celle du jour, même si un panneau était resté ouvert (${n})`, t => {
+  for (const geste of ['fermer', 'commencer']) {
+    const a = start(t, p); q(a, '[data-ck="0"]').click(); quit(a); q(a, '[data-ask="pause"]').click(); a.run('openTrophies(),1');
+    const o = JSON.parse(a.window.localStorage.getItem('duofit:cur')); a.window.localStorage.setItem('duofit:cur', JSON.stringify({ ...o, d: day(1), t: o.t - 12 * 36e5 }));
+    a.run('curOld(),1'); if (geste === 'fermer') a.run('closeSheet(),1'); else a.run('openSheet=null,1');
+    a.click('plan-go'); q(a, '[data-ck="0"]').click();
+    assert.equal(a.run(`dayTot("${day(1)}").sets`), 1); assert.equal(JSON.parse(a.window.localStorage.getItem('duofit:cur')).d, day(0)); assert.deepEqual(a.errors, []);
+    a.run('sheet(null),1');
+  }
+});
+
+test('montée seule : aucun niveau dans le Duo', t => {
+  const a = start(t, profile(), []); q(a, '[data-rk="0"]').click(); a.click('pl-save'); assert.equal(a.run('pLevels(myP()).length'), 0);
+});
