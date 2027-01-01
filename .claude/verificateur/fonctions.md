@@ -45,6 +45,7 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - Corps homme ou femme, muscles du jour allumés, face et dos.
 - Mouvement du jour : celui fait il y a le plus longtemps ; choix d'un autre mouvement, ou course si le profil court.
 - Objectif de force (un seul à la fois) : mouvement, charge visée (le lest pour un mouvement lesté), 1 à 3 séances de ce mouvement par semaine ; modifier, retirer, atteint quand la charge est vraiment soulevée.
+- Ancien record facultatif (ou charge la plus lourde du journal) : la durée est plus courte jusqu'à ce record, au rythme normal au-delà. Régularité : séances faites sur celles prévues depuis 4 semaines, et durée à ce rythme.
 - Plan de l'objectif : durée en fourchette (jamais une date), paliers, séances types complètes (force, hypertrophie, mixte) ; carte avec la progression en haut de Programme, même une fois la séance du jour faite.
 - Avec un objectif, le mouvement visé revient plus souvent, sans dépasser le nombre choisi sur 7 jours ni deux séances de suite, et jamais si une douleur le bloque. Sans objectif : rotation inchangée.
 - Objectif de course (en plus de celui de force, un seul à la fois) : 5 km, 10 km, semi ou marathon, temps visé, 2 à 4 sorties par semaine ; modifier, retirer, atteint quand la course est notée à la distance et à l'allure visées.

@@ -189,3 +189,40 @@ test('objectif abîmé ou mouvement retiré du profil : ignoré sans erreur', t 
     assert.deepEqual(c.errors, []);
   }
 });
+
+test('ancien record : la force déjà acquise revient plus vite, seulement jusqu’à ce record', t => {
+  const log = [20, 14, 8, 2].map(n => free('b' + n, day(n), 'bench', S(117.5)));
+  const c = open(t, log, profile({ goal: 4, aim: aim({ pr: 150 }) }));
+  const m = (pr, kg = 150, n = 2, f = 1) => c.run(`aimMonths("bench",136,${kg},{...aimPace({id:"bench",n:${n},pr:${pr}}),c:1},${f})`);
+  assert.ok(m(150) < m('null') / 2); assert.ok(m(150, 150, 1) > m(150)); assert.ok(m(145) > m(150) && m(145) < m('null'));
+  assert.ok(Math.abs((m(150, 160) - m(150)) - (m(150, 160) - m(150, 150))) < 1e-9);
+  assert.ok(m(150, 160) > m(150) + 5); // au-delà du record : rythme normal
+  assert.ok(m(150, 150, 2, 1.25) > 3 && m(150, 150, 2, .65) < 9, `${m(150, 150, 2, 1.25)} à ${m(150, 150, 2, .65)}`);
+  assert.equal(c.run('aimPace({id:"bench",n:2,pr:100}).pr'), null); // déjà dépassé : sans effet
+  c.run('openAim(),0'); assert.match(c.$('aim-body').textContent, /déjà soulevé 150/);
+});
+
+test('ancien record : trouvé dans le journal, pour n’importe quel mouvement et profil', t => {
+  const c = open(t, [free('o', day(300), 'squat', S(90, 1, 9)), ...[20, 9, 2].map(n => free('s' + n, day(n), 'squat', S(60, 5, 8)))], customProfile({ aim: aim({ id: 'squat', kg: 90, n: 1 }) }));
+  assert.equal(c.run('aimPace(aimOf()).pr'), 90);
+  const d = open(t, [free('p', day(2), 'pull', S(5, 5, 8))], customProfile({ aim: aim({ id: 'pull', kg: 30, n: 1, pr: 30 }) }));
+  assert.equal(d.run('aimPace(aimOf()).pr'), 30); assert.ok(d.run('aimMonths("pull",curE1("pull"),30,aimPace(aimOf()),1)') > 0);
+});
+
+test('ancien record : saisi, gardé, effacé depuis l’écran ; valeur absurde refusée', t => {
+  const c = open(t, four(3), profile({ goal: 4, aim: aim() }));
+  q(c, '[data-aim]').click(); q(c, '[data-aimedit]').click();
+  const avant = c.$('aim-pv').textContent; c.type('aim-pr', '152,5'.replace(',', '.')); assert.notEqual(c.$('aim-pv').textContent, avant);
+  c.click('aim-save'); assert.equal(c.saved().profile.aim.pr, 152.5);
+  q(c, '[data-aimedit]').click(); assert.equal(c.$('aim-pr').value, '152.5');
+  c.type('aim-pr', '5000'); assert.equal(c.$('aim-save').disabled, true); c.type('aim-pr', ''); c.click('aim-save');
+  assert.equal('pr' in c.saved().profile.aim, false); assert.deepEqual(c.errors, []);
+});
+
+test('régularité : séances faites sur 4 semaines, et durée à ce rythme', t => {
+  const log = [25, 11].map(n => free('b' + n, day(n), 'bench', S(117.5))), p = x => profile({ goal: 4, aim: aim({ pr: 150, ...x }) });
+  const c = open(t, log, p({ d: day(28) })); c.run('openAim(),0');
+  assert.match(c.$('aim-body').textContent, /4 dernières semaines2\/8 séances/); assert.match(c.$('aim-body').textContent, /À ce rythme : .*mois/);
+  const n = open(t, log, p({ d: day(5) })); n.run('openAim(),0'); assert.doesNotMatch(n.$('aim-body').textContent, /dernières semaines/); // trop tôt pour juger
+  const z = open(t, [], p({ d: day(28) })); z.run('openAim(),0'); assert.match(z.$('aim-body').textContent, /0\/8/); assert.doesNotMatch(z.$('aim-body').textContent, /NaN|undefined/);
+});

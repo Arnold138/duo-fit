@@ -723,6 +723,7 @@ button.avatar{cursor:pointer}
 .aim-l>div{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding-left:30px}.aim-l b{font-size:18px;white-space:nowrap}.aim-l span{font-size:15px;color:var(--fg2);text-align:right}
 .aim-l>div::before{content:"";position:absolute;left:0;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:8px;background:var(--surface3);z-index:1}.aim-l>.on::before{background:var(--accent)}.aim-l>div:not(:last-child)::after{content:"";position:absolute;left:7px;top:50%;width:2px;height:100%;background:var(--surface3)}
 .aim-m .chip{max-width:100%;overflow-wrap:anywhere}.aim-m .chip,.aim-n button{min-height:44px}.aim-n button{padding:0}@media (max-width:350px){.aim-n button{font-size:12.5px}}
+.aim-r{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep);font-size:15px}.aim-r span{color:var(--fg2)}
 .aim-g{border-radius:20px;background:var(--surface);overflow:hidden}.aim-g .aim-c{background:none;border-radius:0}.aim-g .aim-c+.aim-c{border-top:.5px solid var(--sep)}
 .pg-qr.rn{grid-template-columns:minmax(0,1fr) auto}.pg-qr.rn .c b{font-size:19px;font-weight:800;letter-spacing:-.3px}.pg-qr.rn .c small{font-size:14px;color:var(--fg)}
 .pg-c{position:relative;margin:0 -16px;padding:0 16px 2px}.pg-c .chip{min-height:44px;border-radius:22px;padding:0 15px;font-size:15px;background:var(--surface)}
@@ -2362,11 +2363,14 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(
   if(b.dataset.pgo){ tap(); openProg(b.dataset.pgo,!!b.closest("#pg-body")); }
   else if(b.id==="pg-back"){ tap(); openProg("menu"); } });
 /* ===== v1.27 : objectif de force =====
-   profile.aim={t,id,kg,n,d} ou {t,del} : mouvement, charge visée (le lest pour les mouvements lestés), séances de ce mouvement par semaine, jour de création.
+   profile.aim={t,id,kg,n,d,pr} ou {t,del} : mouvement, charge visée (le lest pour les mouvements lestés), séances de ce mouvement par semaine, jour de création, ancien record (facultatif, v1.28).
    Le max, la durée et les paliers se recalculent depuis le journal. Un seul objectif à la fois.
    Durée : progression de RATE_F selon l'expérience (elle ralentit avec les années) et la fréquence, puis ta tendance mesurée si elle existe. Toujours une fourchette.
+   v1.28 : sous un record déjà atteint, la force revient plus vite qu'elle ne s'est construite. Squat −13 % en 30 à 32 semaines d'arrêt, retrouvé en 6 semaines (Staron 1991, femmes) ; en général un tiers à deux tiers du temps d'arrêt (strongerbyscience.com/detraining).
+   Aucune étude trouvée sur d'anciens compétiteurs des années après : REGAIN est un choix prudent, 1,3 à 2,5 % par mois, autour des +4,9 % de couché en 12 semaines de préparation suivie chez des powerlifters (PubMed 38804455).
+   Au-delà du record : AIM_F, recalé sur les 10,5 à 12,8 kg par an au couché chez des compétiteurs (Latella). RATE_F, utilisé par Stats, ne change pas.
    Une progression mesurée plus rapide (ou plus lente) que prévu compte surtout les premiers mois : on ne garde pas des années un rythme de quelques semaines. */
-const AIM={edit:false,run:false,id:null,kg:0,n:2,km:10,sec:3000,rn:3};
+const AIM={edit:false,run:false,id:null,kg:0,n:2,pr:null,km:10,sec:3000,rn:3};
 const aimTot=(id,v)=>isAdded(id)?S.me.bw+v:v;
 const aimKg=(id,v)=>showAny(id,v)+(isAdded(id)&&v===0?"":"\u00a0kg");
 const perWeek=()=>Math.max(2,Math.min(6,+D.profile.goal||3));
@@ -2375,7 +2379,7 @@ function aimStart(id,d){ const ar=kind()==="arnold"&&MOVES[id], x=cInfo(id);
   const h=exHist(id).filter(y=>!y.low&&y.date<=d).slice(-3); if(h.length) return h.reduce((p,q)=>p+q.e1,0)/h.length; const b=exBase(id); return b?b.e1:0; }
 function aimOf(){ const a=D.profile.aim; if(!a||typeof a!=="object"||a.del||!isFinite(a.kg)||!(a.n>=1&&a.n<=3)||!/^\d{4}-\d\d-\d\d$/.test(a.d)||!planMoves().ids.includes(a.id)) return null;
   const hit=live().find(e=>e.date>=a.d&&(e.items||[]).some(it=>it.ex===a.id&&!it.var&&(it.sets||[]).some(x=>x[0]>=1&&x[1]>=a.kg)));
-  return {id:a.id,kg:+a.kg,n:Math.round(a.n),d:a.d,done:hit?hit.date:null}; }
+  return {id:a.id,kg:+a.kg,n:Math.round(a.n),d:a.d,pr:a.pr!=null&&isFinite(a.pr)?+a.pr:null,done:hit?hit.date:null}; }
 /* Charge la plus lourde vraiment soulevée depuis un jour donné */
 function aimTop(id,from){ let m=-1e9; live().forEach(e=>{ if(e.date>=from) (e.items||[]).forEach(it=>{ if(it.ex===id&&!it.var) (it.sets||[]).forEach(x=>{ if(x[0]>=1&&x[1]>m) m=x[1]; }); }); }); return m; }
 /* Jours de muscu, et jours où le mouvement visé (ou une de ses variantes) a été fait */
@@ -2387,13 +2391,18 @@ function aimDue(A){ if(painOf(zcOf(A.id)).v>=6) return false; const {all,mine}=a
   const ago=d=>diffDays(dayStart(todayISO()),dayStart(d)); if(ago(last)<Math.floor(7/A.n)||mine.filter(d=>ago(d)<=6).length>=A.n) return false;
   return planMoves().ids.length<2||all[all.length-1]!==last; }
 /* Part du volume utile selon le nombre de séances : même courbe que forceVol, pour une séance type. Au plus une séance sur deux. */
+const AIM_F=[5.5,1.5,.9,.6,.35], REGAIN=2;
+/* Ancien record : celui indiqué, ou la charge la plus lourde du journal. null s'il ne dépasse pas le max d'aujourd'hui. */
+function aimPr(A){ const v=Math.max(A.pr??-1e9,aimTop(A.id,"")); return v>curE1(A.id)?v:null; }
 const aimS=n=>(1-Math.exp(-2.4*n/2.5))*interp(n,[[1,.73],[2,1],[3,1.05]]);
-function aimPace(A){ const s=aimS(Math.max(1,Math.min(A.n,planMoves().ids.length<2?A.n:perWeek()/2)))*ageF(), yi=yrsIdx(), p=RATE_F[yi]*s, r=mesure(todayISO()).rows.find(x=>x.id===A.id);
+function aimPace(A){ const s=aimS(Math.max(.5,Math.min(A.n,planMoves().ids.length<2?A.n:Math.max(1,perWeek()/2))))*ageF(), yi=yrsIdx(), p=AIM_F[yi]*s, r=mesure(todayISO()).rows.find(x=>x.id===A.id);
   let c=1, lo=.65, hi=1.25, k=r&&r.nc?"nc":"exp"; if(r&&r.st>0){ c=Math.sqrt(Math.max(.25,Math.min(36,r.pct/r.weeks*4.35/p))); lo=.75; hi=1.25; k="up"; } else if(r&&!r.nc){ lo=.45; hi=.9; k=r.st<0?"down":"flat"; }
-  return {s,yi,c,lo,hi,k,n:r?r.n:0,weeks:r?r.weeks:0}; }
-const AIMR=()=>[.5,2,4,7.5,12].map((y,i)=>[y,RATE_F[i]]); // % par mois au milieu de chaque tranche d'expérience
+  return {s,yi,c,lo,hi,k,pr:aimPr(A),n:r?r.n:0,weeks:r?r.weeks:0}; }
+const AIMR=()=>[.5,2,4,7.5,12].map((y,i)=>[y,AIM_F[i]]); // % par mois au milieu de chaque tranche d'expérience
 /* Mois pour passer de e à kg ; l'expérience avance avec le temps, donc la progression ralentit. 121 = plus de 10 ans. */
 function aimMonths(id,e,kg,pc,f){ let x=aimTot(id,e), m=0, R=AIMR(), y=R[pc.yi][0]; const T=aimTot(id,kg); if(x>=T) return 0;
+  const P=pc.pr!=null?aimTot(id,pc.pr):0, back=1+REGAIN/100*pc.s/aimS(2)*f; // retour vers l'ancien record
+  if(x<P){ const q=Math.min(P,T); m=Math.log(q/x)/Math.log(back); x=q; if(q>=T) return Math.min(121,m); }
   while(m<120){ const g=1+interp(y,R)/100*pc.s*f*(1+(pc.c-1)*Math.exp(-m/6)); if(x*g>=T) return m+Math.log(T/x)/Math.log(g); x*=g; m++; y+=1/12; } return 121; }
 const aimSpan=(id,e,kg,pc)=>spanTxt(aimMonths(id,e,kg,pc,pc.hi),aimMonths(id,e,kg,pc,pc.lo));
 function spanTxt(x,y){ const a=Math.max(1,Math.round(x)), b=Math.max(a+1,Math.round(y));
@@ -2410,17 +2419,21 @@ const aimToday=()=>live().some(e=>e.date===todayISO()&&e.kind!=="run"&&e.kind!==
 function aimWeek(A){ if(aimToday()) return ""; const m=isoDay(monday()), T=todayISO(), k=aimDays(A.id).mine.filter(d=>d>=m&&d<T).length+1; return k<=A.n&&A.n>1?`Séance ${k}/${A.n}`:""; }
 function aimRow(B){ const q=x=>`${x.sets} × ${x.reps} à ${aimKg(B.id,x.load)}, RPE\u00a0${fmt1(x.rpe)}`;
   return `<div class="pg-qr"><span class="n">${B.tol?"Test léger":STY[B.style].n}${B.now?`<small style="color:var(--accent)">Aujourd'hui</small>`:""}${B.bo?`<small>puis ${q(B.bo)}</small>`:""}${B.ex?`<small>${esc(B.ex.n)} ${q(B.ex)}</small>`:""}</span><span class="x num">${B.top.sets} × ${B.top.reps}</span><span class="c num">${aimKg(B.id,B.top.load)}<small>RPE ${fmt1(B.top.rpe)}</small></span></div>`; }
+/* Régularité : séances du mouvement faites depuis 4 semaines (ou depuis la création, après 2 semaines), et la durée à ce rythme si elle est plus longue */
+function aimReg(A){ const k=Math.min(28,diffDays(dayStart(todayISO()),dayStart(A.d))); if(k<14) return ""; const n=aimDays(A.id).mine.filter(d=>raAgo(d)<k).length, want=Math.round(A.n*k/7); if(!want) return "";
+  const real=n*7/k, full=aimSpan(A.id,curE1(A.id),A.kg,aimPace(A)), slow=n?aimSpan(A.id,curE1(A.id),A.kg,aimPace({...A,n:real})):""; 
+  return `<div class="aim-r"><span>Tes ${Math.round(k/7)} dernières semaines</span><b class="num">${Math.min(n,want)}/${want} séances</b></div>${n>=want*.8?"":`<div class="note" style="padding:4px 0 0">${n&&slow!==full?`À ce rythme : ${slow}. `:""}La durée compte sur ${A.n} séance${A.n>1?"s":""} par semaine.</div>`}`; }
 /* Les séances types du mouvement : celle du jour si c'est son tour, puis les autres types avec les charges du moment, en forme « Normal » */
 function aimTypes(A){ const M=planBlocks().list[0], F={lvl:3,t:FT[3],why:[]}, t=M&&M.id===A.id&&!aimToday()?M:null; if(t&&(t.block||t.tol)) return [t]; const o=prescribe(A.id,{F}); if(o.block||o.tol) return [o];
   return [...(t?[{...t,now:true}]:[]),...STYLES.filter(s=>!t||s!==t.style).map(style=>prescribe(A.id,{F,style}))]; }
 function renderAim(){ if(AIM.run){ renderRa(); return; } const A=aimOf(), B=$("aim-body"); if(!AIM.edit&&!A) AIM.edit=true; $("aim-ttl").textContent=AIM.edit?(A&&!A.done?"Modifier l'objectif":"Nouvel objectif"):"Objectif"; $("aim-back").style.visibility=AIM.edit&&A?"visible":"hidden";
   if(AIM.edit){ renderAimEdit(); return; }
   const e=curE1(A.id), pc=aimPace(A), nm=esc(nameOf(A.id)), ch=aimKg(A.id,A.kg), L=aimSteps(A.id,e,A.kg), up=e>=A.kg;
-  const say=pc.k==="up"?`D'après ta progression mesurée sur ${pc.weeks} semaines.`:pc.k==="flat"?"Ta force est stable en ce moment : la durée en tient compte.":pc.k==="down"?"Ta force baisse en ce moment : la durée en tient compte.":`D'après tes années de pratique (${YRS[yrsIdx()]}, réglables dans Profil). ${pc.k==="nc"?"Tes dernières séances sont trop irrégulières pour mesurer ta progression.":"Se précise avec 4 séances notées sur 3 semaines."}`;
+  const reg=aimReg(A), say=pc.pr!=null?`Tu as déjà soulevé ${aimKg(A.id,pc.pr)} : la force déjà acquise revient plus vite. ${pc.k==="flat"||pc.k==="down"?"Ta force ne monte pas en ce moment, la durée en tient compte.":"Estimation prudente, qui dépend surtout de ta régularité."}`:pc.k==="up"?`D'après ta progression mesurée sur ${pc.weeks} semaines.`:pc.k==="flat"?"Ta force est stable en ce moment : la durée en tient compte.":pc.k==="down"?"Ta force baisse en ce moment : la durée en tient compte.":`D'après tes années de pratique (${YRS[yrsIdx()]}, réglables dans Profil). ${pc.k==="nc"?"Tes dernières séances sont trop irrégulières pour mesurer ta progression.":"Se précise avec 4 séances notées sur 3 semaines."}`;
   let h=aimSeg()+`<div><h2 class="aim-t" lang="fr">${nm} ${ch}</h2>${isAdded(A.id)?`<div class="note" style="padding:4px 0 0">Lest, sans ton poids du corps.</div>`:""}</div>`;
   if(A.done) h+=`<div class="card"><div class="aim-d">Objectif atteint</div><div class="note" style="padding:4px 0 0">Soulevé le ${shortDate(A.done)}</div></div><button class="btn-primary" type="button" data-aimnew>Choisir le suivant</button>`;
   else { h+=up?`<div class="card"><div class="aim-d">À ta portée</div><div class="note" style="padding:4px 0 0">Ton max estimé est à ${aimKg(A.id,Math.round(e))}. C'est un calcul : l'objectif sera atteint quand tu l'auras soulevé, un jour où tu es en forme, avec des barres de sécurité ou un pareur.</div></div>`
-      :`<div class="card"><div class="label">Durée estimée</div><div class="aim-d num">${cap(aimSpan(A.id,e,A.kg,pc))}</div><div class="note" style="padding:4px 0 0">${say}</div></div>
+      :`<div class="card"><div class="label">Durée estimée</div><div class="aim-d num">${cap(aimSpan(A.id,e,A.kg,pc))}</div><div class="note" style="padding:4px 0 0">${say}</div>${reg}</div>${pc.pr==null?`<button class="pill-btn" type="button" data-aimedit style="min-height:48px">J'ai déjà soulevé plus lourd</button>`:""}
       <div class="card aim-l">${[[e,"aujourd'hui, estimé"],...L.map(v=>[v,aimSpan(A.id,e,v,pc)])].map(([v,t],i)=>`<div${i?"":' class="on"'}><b class="num">${aimKg(A.id,i?v:Math.round(v))}</b><span class="num">${t}</span></div>`).join("")}</div>`;
     const N=aimTypes(A); h+=`<div class="pg-q"><div class="pg-qh"><b>Tes séances types</b><span>${A.n} par semaine</span></div>${N[0].block?`<div class="note" style="padding:0 0 10px">${esc(N[0].why[0]||"")}.</div>`:N.map(aimRow).join("")}</div>`;
     if(REP.cut>0) h+=`<div class="note">Tu reprends après une coupure : les charges sont allégées, puis reviennent à la normale.</div>`;
@@ -2428,18 +2441,19 @@ function renderAim(){ if(AIM.run){ renderRa(); return; } const A=aimOf(), B=$("a
   B.innerHTML=h+`<button class="jlink" type="button" data-aimdel style="color:var(--bad);min-height:44px">Retirer l'objectif</button>`; }
 const aimSug=id=>{ const e=Math.max(curE1(id),aimTop(id,isoDay(addD(new Date(),-56)))), st=5; return Math.max(st*Math.ceil((e+.03*aimTot(id,e))/st),isAdded(id)?-55:st); };
 function openAim(edit,run){ const pm=planMoves(); AIM.run=pm.run&&(run===true||!pm.ids.length||(run==null&&!aimOf()&&!!raOf())); const A=AIM.run?raOf():aimOf(); AIM.edit=!!edit||!A; if(AIM.edit) (AIM.run?raInit:aimInit)(A); renderAim(); if(openSheet!=="sh-aim") sheet("sh-aim"); $("aim-body").scrollTop=0; }
-function aimInit(A){ const ids=planMoves().ids, m=mainId(); AIM.id=A?A.id:ids.includes(m)?m:ids[0]; AIM.kg=A&&!A.done?A.kg:AIM.id?aimSug(AIM.id):0; AIM.n=A?A.n:Math.min(2,Math.round(perWeek()/2)); }
+function aimInit(A){ const ids=planMoves().ids, m=mainId(); AIM.id=A?A.id:ids.includes(m)?m:ids[0]; AIM.kg=A&&!A.done?A.kg:AIM.id?aimSug(AIM.id):0; AIM.n=A?A.n:Math.min(2,Math.round(perWeek()/2)); AIM.pr=A?A.pr:null; }
 function renderAimEdit(){ const ids=planMoves().ids, B=$("aim-body"); if(!ids.length){ B.innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
   const id=AIM.id, ad=isAdded(id);
   B.innerHTML=aimSeg()+`<div><div class="label" style="margin-bottom:8px">Mouvement</div><div class="chips aim-m" style="flex-wrap:wrap">${ids.map(x=>`<button class="chip" type="button" data-aimid="${esc(x)}" aria-pressed="${x===id}">${esc(shortNm(x))}</button>`).join("")}</div></div>
     <div class="nf"><div class="label" id="aim-kl">${ad?"Lest visé, sans ton poids du corps":"Charge visée, une répétition"}</div><div class="nf-row"><button class="rnd2" type="button" data-aimkg="-2.5" aria-label="Moins 2,5 kg">−</button><span class="nval"><input id="aim-kg" type="number" inputmode="decimal" step="any" aria-labelledby="aim-kl" value="${AIM.kg}"><span class="u">kg</span></span><button class="rnd2" type="button" data-aimkg="2.5" aria-label="Plus 2,5 kg">+</button></div></div>
     <div><div class="label" style="margin-bottom:8px">Séances de ce mouvement par semaine</div><div class="seg3 aim-n">${[1,2,3].map(n=>`<button type="button" data-aimn="${n}" aria-pressed="${n===AIM.n}">${n}</button>`).join("")}</div><div class="note" id="aim-nn" style="padding:8px 2px 0"></div></div>
+    <div class="nf"><div class="label" id="aim-prl">Ton ancien record${ad?" (lest)":""}, si tu as déjà fait mieux</div><div class="nf-row"><span class="nval"><input id="aim-pr" type="number" inputmode="decimal" step="any" placeholder="–" aria-labelledby="aim-prl" value="${AIM.pr??""}"><span class="u">kg</span></span></div></div>
     <div class="card" id="aim-pv" aria-live="polite"></div><button class="btn-primary" type="button" id="aim-save">Enregistrer</button>`; aimPreview(); autosize(); }
 function aimBad(){ const {id,kg}=AIM, e=curE1(id), A=aimOf(); if(!(aimTot(id,e)>0)) return "Note d'abord une série de ce mouvement dans le Journal.";
-  if(!isFinite(kg)||!(aimTot(id,kg)>0)) return "Indique une charge."; if(aimTot(id,kg)>600) return "Cette charge est trop haute."; const keep=A&&!A.done&&A.id===id&&A.kg===kg, top=aimTop(id,A&&A.done&&A.id===id?A.d:todayISO()); if(!keep&&kg<=top) return `Tu as déjà soulevé ${aimKg(id,top)}. Vise plus haut.`; if(e>=kg&&!keep) return `Ton max estimé est déjà à ${aimKg(id,Math.round(e))}. Vise plus haut.`; return ""; }
+  if(!isFinite(kg)||!(aimTot(id,kg)>0)) return "Indique une charge."; if(aimTot(id,kg)>600) return "Cette charge est trop haute."; if(AIM.pr!=null&&!(aimTot(id,AIM.pr)>0&&aimTot(id,AIM.pr)<=600)) return "Vérifie ton ancien record."; const keep=A&&!A.done&&A.id===id&&A.kg===kg, top=aimTop(id,A&&A.done&&A.id===id?A.d:todayISO()); if(!keep&&kg<=top) return `Tu as déjà soulevé ${aimKg(id,top)}. Vise plus haut.`; if(e>=kg&&!keep) return `Ton max estimé est déjà à ${aimKg(id,Math.round(e))}. Vise plus haut.`; return ""; }
 function aimPreview(){ const bad=aimBad(), {id,kg,n}=AIM, pw=perWeek(), half=Math.max(1,Math.floor(pw/2)), e=curE1(id); $("aim-save").disabled=!!bad;
   $("aim-nn").textContent=planMoves().ids.length>1&&n>pw/2?`Avec ${pw} séances par semaine au total, tu en feras plutôt ${pw%2?`${half} à ${half+1}`:half} : les autres mouvements gardent leur place.`:"";
-  $("aim-pv").innerHTML=bad?`<div style="font-weight:600">${esc(bad)}</div>`:`<div class="label">Durée estimée</div><div class="aim-d num">${e>=kg?"À ta portée":cap(aimSpan(id,e,kg,aimPace({id,n})))}</div><div class="note" style="padding:4px 0 0">Max estimé aujourd'hui : ${aimKg(id,Math.round(e))}</div>`; }
+  $("aim-pv").innerHTML=bad?`<div style="font-weight:600">${esc(bad)}</div>`:`<div class="label">Durée estimée</div><div class="aim-d num">${e>=kg?"À ta portée":cap(aimSpan(id,e,kg,aimPace({id,n,pr:AIM.pr})))}</div><div class="note" style="padding:4px 0 0">Max estimé aujourd'hui : ${aimKg(id,Math.round(e))}</div>`; }
 function setAim(x){ D.profile.aim={t:Date.now(),...x}; D.profile.t=Date.now(); persist(); PK.pick=null; PK.style=null; PG.side=null; renderAll(); tap(); }
 /* ===== v1.28 : objectif de course =====
    profile.aimRun={t,km,sec,n,d} ou {t,del} : distance, temps visé, sorties par semaine, jour de création. Indépendant de l'objectif de force.
@@ -2566,14 +2580,15 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(
   if(b.dataset.aim!=null){ tap(); openAim(false,b.dataset.aim?b.dataset.aim==="run":undefined); return; } if(!b.closest("#sh-aim")) return;
   if(b.dataset.aimtab){ tap(); openAim(false,b.dataset.aimtab==="run"); return; }
   if(AIM.run&&raClick(b)) return;
-  if(b.dataset.aimid){ if(AIM.id!==b.dataset.aimid){ AIM.id=b.dataset.aimid; AIM.kg=aimSug(AIM.id); } tap(); renderAimEdit(); }
+  if(b.dataset.aimid){ if(AIM.id!==b.dataset.aimid){ AIM.id=b.dataset.aimid; AIM.kg=aimSug(AIM.id); AIM.pr=null; } tap(); renderAimEdit(); }
   else if(b.dataset.aimkg){ AIM.kg=Math.round(((isFinite(AIM.kg)?AIM.kg:0)+ +b.dataset.aimkg)*100)/100; if(!isAdded(AIM.id)) AIM.kg=Math.max(0,AIM.kg); $("aim-kg").value=AIM.kg; tap(); aimPreview(); autosize(); }
   else if(b.dataset.aimn){ AIM.n=+b.dataset.aimn; tap(); b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); aimPreview(); }
   else if(b.dataset.aimedit!=null||b.dataset.aimnew!=null){ tap(); openAim(true,AIM.run); }
   else if(b.id==="aim-back"){ tap(); AIM.edit=false; renderAim(); }
   else if(b.dataset.aimdel!=null){ setAim({del:true}); sheet(null); toast("Objectif retiré"); }
-  else if(b.id==="aim-save"){ if(aimBad()) return; const A=aimOf(), same=A&&!A.done&&A.id===AIM.id; AIM.edit=false; setAim({id:AIM.id,kg:AIM.kg,n:AIM.n,d:same?A.d:todayISO()}); renderAim(); $("aim-body").scrollTop=0; toast("Objectif enregistré"); } });
+  else if(b.id==="aim-save"){ if(aimBad()) return; const A=aimOf(), same=A&&!A.done&&A.id===AIM.id; AIM.edit=false; setAim({id:AIM.id,kg:AIM.kg,n:AIM.n,d:same?A.d:todayISO(),...(AIM.pr!=null?{pr:AIM.pr}:{})}); renderAim(); $("aim-body").scrollTop=0; toast("Objectif enregistré"); } });
 document.addEventListener("input",ev=>{ if(ev.target.id==="ra-a"||ev.target.id==="ra-b"){ raRead(); raPreview(); autosize(); } });
+document.addEventListener("input",ev=>{ if(ev.target.id==="aim-pr"){ const v=parseFloat(String(ev.target.value).replace(",",".")); AIM.pr=isFinite(v)?v:null; aimPreview(); autosize(); } });
 document.addEventListener("input",ev=>{ if(ev.target.id==="aim-kg"){ AIM.kg=parseFloat(String(ev.target.value).replace(",",".")); aimPreview(); autosize(); } });
 function coachFor(id){ return {mul:1,rpeD:0,setD:0,tempo:null,susp:painOf(zcOf(id)).v>=6,why:[],deload:false}; }
 function formBlock(why){ const C=COACH, F=formNow(); why=why||[]; const col=F.lvl===1?"#FF6961":F.lvl===2?"var(--warn)":"var(--accent)", np=Object.keys(C.pain).length;
