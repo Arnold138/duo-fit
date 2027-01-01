@@ -131,16 +131,38 @@ test('objectif atteint aujourd’hui : la carte le dit, et le suivant vise plus 
   assert.ok(c.$('aim-save').disabled);
 });
 
-test('types : le mouvement visé fait les trois, force comprise, sans répéter la dernière séance', t => {
-  for (const pas of [[1, 1, 1, 1, 1, 2], [1, 1, 2, 3], [2, 2, 3]]) for (const st of ['force', 'hyper', 'mixte']) {
-    const R = { force: 3, hyper: 9, mixte: 6 };
-    const c = open(t, [free('b', day(3), 'bench', [[R[st], 90, 8]]), free('s', day(1), 'squat', S(170))], profile({ goal: pas.length, aim: aim() }));
-    const o = c.run(`(()=>{ const R=Date; let now=R.now(); const o=[]; window.Date=class extends R{ constructor(...a){ if(a.length) super(...a); else super(now); } static now(){ return now; } };
-      for(let w=0;w<8;w++) for(const g of ${JSON.stringify(pas)}){ now+=g*864e5; const B=planBlocks().list[0]; o.push([B.id,B.style]); D.log.push({id:"s"+now,t:now,date:todayISO(),kind:"plan2",style:B.style,ex:[{id:B.id,style:B.style}],items:[{ex:B.id,sets:[[B.top.reps,B.top.load,B.top.rpe]]}]}); rebuild(); }
-      return o; })()`);
-    for (const k of ['force', 'hyper', 'mixte']) assert.ok(o.filter(([m, s]) => m === 'bench' && s === k).length >= 2, `${k} ${pas} ${JSON.stringify(o)}`);
+test('types : tous les mouvements font les trois, force comprise, sans répéter la dernière séance', t => {
+  const R = { force: 3, hyper: 9, mixte: 6 }, K = Object.keys(R), c = open(t, [], profile({ aim: aim() }));
+  const jeu = (pas, n, deb) => c.run(`(()=>{ const R0=window.Date, N0=R0.now(); let now=N0; const o=[]; window.Date=class extends R0{ constructor(...a){ if(a.length) super(...a); else super(now); } static now(){ return now; } };
+    D.log=${JSON.stringify(deb)}; D.profile.goal=${pas.length}; D.profile.aim={t:1,id:"bench",kg:190,n:${n},d:"${day(0)}"}; rebuild();
+    try{ for(let i=0;i<48;i++){ now+=${JSON.stringify(pas)}[i%${pas.length}]*864e5; const B=planBlocks().list[0]; o.push([B.id,B.style]); D.log.push({id:"s"+i,t:now,date:todayISO(),kind:"plan2",style:B.style,ex:[{id:B.id,style:B.style}],items:[{ex:B.id,sets:[[B.top.reps,B.top.load,B.top.rpe]]}]}); rebuild(); } } finally{ window.Date=R0; }
+    return o; })()`);
+  // Départs tirés parmi les types possibles des quatre mouvements, dont ceux qui bloquaient la force (couché 3, squat 9, traction 6, dips 6)
+  const deps = [['force', 'hyper', 'mixte', 'mixte'], ['force', 'hyper', 'force', 'mixte'], ['hyper', 'force', 'mixte', 'force'], ['mixte', 'mixte', 'force', 'hyper'], [K[0], K[0], K[1], K[2]], [K[1], K[2], K[0], K[0]], [K[2], K[1], K[1], K[0]]];
+  for (const [pas, n] of [[[1, 1, 1, 1, 1, 2], 2], [[2, 2, 3], 1], [[2, 2, 3], 2], [[1, 2, 2, 2], 2], [[3, 4], 1], [[1, 1, 1, 2, 2], 3]]) for (const d of deps) {
+    const o = jeu(pas, n, ['bench', 'squat', 'pull', 'dip'].map((m, i) => free('d' + i, day(i + 1), m, [[R[d[i]], m === 'squat' ? 150 : m === 'bench' ? 100 : 20, 8]])));
+    for (const m of ['bench', 'squat', 'pull', 'dip']) for (const k of K) assert.ok(o.some(([a, s]) => a === m && s === k), `${m} sans ${k} : ${pas} / ${n} / ${d}\n${o.filter(x => x[0] === m).map(x => x[1])}`);
+    assert.ok(o.filter(([a, s]) => a === 'bench' && s === 'force').length >= o.filter(([a]) => a === 'bench').length / 5, `force trop rare : ${pas} / ${n} / ${d}`);
     o.forEach(([, s], i) => i && assert.notEqual(s, o[i - 1][1]));
   }
+});
+
+test('séance du jour déjà faite : le plan ne dit plus « Aujourd’hui »', t => {
+  const c = open(t, [free('s', day(0), 'squat', S(170)), free('b', day(4), 'bench', S(117.5)), free('p', day(2), 'pull', S(30)), free('d', day(3), 'dip', S(40))], profile({ aim: aim() }));
+  assert.equal(c.run('mainId()'), 'bench');
+  c.run('openAim(),0');
+  assert.doesNotMatch(c.$('aim-body').textContent, /Aujourd'hui/);
+  assert.doesNotMatch(c.$('pg-aim').textContent, /Séance \d/);
+});
+
+test('charge soulevée aujourd’hui : refusée comme nouvel objectif', t => {
+  const c = open(t, [...four(3), free('z', day(0), 'bench', S(150, 1, 10))], profile());
+  c.run('openAim(true),0');
+  q(c, '#aim-body [data-aimid="bench"]').click();
+  c.type('aim-kg', '150');
+  assert.ok(c.$('aim-save').disabled);
+  c.type('aim-kg', '155');
+  assert.ok(!c.$('aim-save').disabled);
 });
 
 test('durée : une progression mesurée plus rapide raccourcit la fourchette', t => {
