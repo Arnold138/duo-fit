@@ -77,7 +77,7 @@ for (const [n, p] of PROFILES) test(`séance guidée : cocher lance le repos, le
   assert.equal(a.run('CUR.rows[0].rest'), 185);
   a.click('pl-save');
   const e = a.saved().log.find(x => x.kind.startsWith('plan')), sets = e.items[0].sets;
-  assert.equal(sets.length, 1, 'la montée n’est pas notée'); assert.equal(sets[0][3], 185);
+  assert.equal(sets.length, 1, 'la montée reste à part des séries de travail'); assert.equal(e.items[0].wu.length, 1, 'seule la montée cochée est notée'); assert.equal(sets[0][3], 185);
   assert.equal(a.run('RS.end'), 0); assert.deepEqual(a.errors, []);
 });
 
@@ -126,4 +126,72 @@ test('repos : cocher la série suivante sans toucher « Je commence » garde qua
 test('course : la phrase suit « Mon temps »', t => {
   const a = open(t, [], customProfile({ run: true })); q(a, '[data-pgm="__run"]').click(); q(a, '[data-tm="20"]').click(); a.type('pg-r', 5);
   assert.match(a.$('pg-e').textContent, /raccourcie à 20 min/); assert.doesNotMatch(a.$('plan').textContent, /lignes droites/);
+});
+
+const start = (t, p, log = squats(4)) => { const a = open(t, log, p); q(a, '[data-pgm="squat"]').click(); a.click('plan-go'); return a; };
+const quit = a => q(a, '#sh-plan [data-close]').click();
+
+for (const [n, p] of PROFILES) test(`quitter la séance : on demande, rien n’est perdu (${n})`, t => {
+  const a = start(t, p); q(a, '[data-rk="0"]').click(); q(a, '[data-rk="1"]').click(); q(a, '[data-ck="0"]').click();
+  for (const fermer of [() => quit(a), () => a.click('scrim')]) {
+    fermer(); assert.equal(a.$('pl-ask').hidden, false); assert.match(a.$('pl-ask').textContent, /3 séries validées/); assert.equal(a.run('openSheet'), 'sh-plan');
+    q(a, '[data-ask="stay"]').click(); assert.equal(a.$('pl-ask').hidden, true); assert.equal(a.run('curN()'), 3);
+  }
+  quit(a); q(a, '[data-ask="pause"]').click(); assert.equal(a.run('openSheet'), null);
+  assert.match(a.$('pg-cur').textContent, /Reprendre ma séance · 3 séries/);
+  const avant = a.run('JSON.stringify([CUR.rows.map(r=>[r.load,r.reps,r.rpe,r.done]),CUR.ramp])');
+  a.run('CUR=null,1'); a.click('cur-go'); // comme si l’iPhone avait fermé l’appli
+  assert.equal(a.run('JSON.stringify([CUR.rows.map(r=>[r.load,r.reps,r.rpe,r.done]),CUR.ramp])'), avant);
+  q(a, '[data-feel="Fatigué"]').click(); assert.equal(a.run('curN()'), 3);
+  a.click('pl-save'); assert.equal(a.$('pg-cur').textContent, ''); assert.equal(a.window.localStorage.getItem('duofit:cur'), null);
+  assert.deepEqual(a.errors, []);
+});
+
+test('quitter la séance : sans rien de validé, pas de question ; supprimer efface vraiment', t => {
+  const a = start(t, profile()); quit(a); assert.equal(a.run('openSheet'), null);
+  a.click('plan-go'); q(a, '[data-ck="0"]').click(); quit(a); q(a, '[data-ask="drop"]').click();
+  assert.equal(a.run('openSheet'), null); assert.equal(a.$('pg-cur').textContent, ''); assert.equal(a.run('live().filter(e=>e.date===todayISO()).length'), 0);
+});
+
+test('séance en pause : celle d’hier ou d’un autre profil ne revient pas', t => {
+  const a = start(t, profile()); q(a, '[data-ck="0"]').click();
+  const o = JSON.parse(a.window.localStorage.getItem('duofit:cur'));
+  for (const x of [{ d: '2026-06-16' }, { k: 'custom' }, { all: 3 }]) { a.window.localStorage.setItem('duofit:cur', JSON.stringify({ ...o, ...x })); assert.equal(a.run('curGet()'), null); }
+});
+
+for (const [n, p] of PROFILES) test(`chaque kilo validé compte, montée comprise, sans toucher au 1RM (${n})`, t => {
+  const a = start(t, p), k = a.run('CUR.ramp.length'); for (let i = 0; i < k; i++) q(a, `[data-rk="${i}"]`).click();
+  q(a, '[data-ck="0"]').click();
+  const R = a.run('[...CUR.ramp,CUR.rows[0]].map(r=>[r.reps,r.load])'), kg = R.reduce((s, [r, l]) => s + r * l, 0);
+  assert.match(a.$('pl-sum').textContent.replace(/\s/g, ''), new RegExp(`${k + 1}sériesvalidées·${Math.round(kg)}kg`));
+  a.click('pl-save');
+  const T = a.run('dayTot(todayISO())'); assert.equal(T.ton, kg); assert.equal(T.sets, k + 1); assert.equal(T.reps, R.reduce((s, x) => s + x[0], 0));
+  assert.equal(a.run('exHist("squat").pop().ton'), kg); assert.equal(a.run('pWeek(myP()).ton-weekTonnage()'), 0);
+  const [e1, vol] = a.run('[curE1("squat"),weekSetsByGroup().Jambes]');
+  a.run('live().forEach(e=>(e.items||[]).forEach(i=>{ delete i.wu; })),rebuild(),1'); assert.deepEqual(a.run('[curE1("squat"),weekSetsByGroup().Jambes]'), [e1, vol]);
+  assert.deepEqual(a.errors, []);
+});
+
+test('top set coché sans la montée : elle est sautée, donc pas comptée ; on peut la cocher après', t => {
+  const a = start(t, profile()); q(a, '[data-ck="0"]').click();
+  assert.equal(a.run('curWu().length'), 0); assert.equal(q(a, '[data-rk="0"]').getAttribute('aria-pressed'), 'false');
+  q(a, '[data-rk="0"]').click(); assert.equal(a.run('curWu().length'), 1);
+  q(a, '[data-ck="0"]').click(); a.run('sheet(null),1');
+});
+
+test('montée seule : elle est quand même enregistrée', t => {
+  const a = start(t, profile()); const e1 = a.run('curE1("squat")'); q(a, '[data-rk="0"]').click(); a.click('pl-save');
+  const T = a.run('dayTot(todayISO())'); assert.equal(T.sets, 1); assert.ok(T.ton > 0); assert.equal(a.run('curE1("squat")'), e1);
+});
+
+test('vidéo d’une série : elle reste avec la série, sans doublon, et la séance continue', t => {
+  const a = start(t, profile()); q(a, '[data-ck="0"]').click(); q(a, '[data-rs="vid"]').click();
+  assert.equal(a.run('openSheet'), 'sh-vbt'); assert.ok(a.run('RS.end') > 0, 'le repos continue');
+  const load = a.run('CUR.rows[0].load'); assert.equal(a.run('VB.w'), load); assert.match(a.$('vb-panel').textContent, /Squat · Top set/);
+  a.run(`(vbPlay=()=>{}, VB.off=new Set(), VB.mode="disc", VB.mpp=.002, VB.q={fps:60,q:.98}, VB.pts=[{t:0,x:1,y:1}],
+    VB.reps=[0,1,2].map(i=>({v:.4,pv:.6,rom:.6,tc:1,te:1,tp:.3,dx:.01,path:[],t0:i,t1:i+1,gap:0})), VB.step="result", VB.sk="ok", vbPut(), 1)`);
+  assert.equal(a.run('live().filter(e=>e.date===todayISO()).length'), 0, 'rien au journal avant la fin');
+  q(a, '#sh-vbt [data-close]').click(); assert.equal(a.run('openSheet'), 'sh-plan'); assert.match(a.$('pl-body').textContent, /Vidéo ✓/);
+  a.click('pl-save'); const s = a.saved().log.filter(e => e.date === '2026-06-17').flatMap(e => e.items).flatMap(i => i.sets);
+  assert.equal(s.length, 1); assert.equal(s[0][1], load); assert.equal(s[0][4].r.length, 3); assert.deepEqual(a.errors.filter(e => !/Not implemented: HTMLMediaElement/.test(e)), []);
 });
