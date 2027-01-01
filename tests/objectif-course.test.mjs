@@ -1,9 +1,10 @@
 // Objectif de course : durée, paliers, séances, place dans la semaine, écran, synchro.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openApp, state, profile, customProfile, free, TODAY } from './app.mjs';
+import { openApp, state, profile as prof0, customProfile, free, TODAY } from './app.mjs';
 
 const day = n => new Date(Date.parse(TODAY + 'T12:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+const profile = x => prof0({ goal: 6, ...x }); // 6 séances par semaine : 3 courses possibles
 const course = (n, km, sec, type) => ({ id: `r${n}`, t: 1, date: day(n), kind: 'run', title: 'Course', run: { km, sec, rpe: 6, type } });
 const S = (kg, reps = 3, rpe = 8) => [[reps, kg, rpe]];
 const goal = (x = {}) => ({ t: 1, km: 10, sec: 2700, n: 3, d: day(0), ...x });
@@ -155,4 +156,43 @@ test('objectif abîmé ou course retirée du profil : ignoré ; synchro : le plu
   const c = open(t, base, profile());
   const m = c.run(`mergeStates({v:1,log:[],profile:{t:9,aimRun:{t:2,km:5}}},{v:1,log:[],profile:{t:3,aimRun:{t:8,km:10}}}).profile.aimRun.km`);
   assert.equal(m, 10);
+});
+
+test('mouvement « En plus » d’une course : ses séries restent à l’écran, sans fractionné le même jour que les jambes', t => {
+  const c = open(t, [...base, free('b', day(1), 'bench', S(100))], profile({ aimRun: goal() }));
+  c.window.eval('PK.add=["dip"];renderPlan()');
+  assert.equal(B(c).rt, 'F'); assert.match(c.$('pg-q').textContent, /5 × 400 m/); assert.match(c.$('pg-q').textContent, /Top set.*RPE/);
+  c.window.eval('PK.add=["squat"];renderPlan()');
+  assert.notEqual(B(c).rt, 'F'); assert.match(c.$('pg-q').textContent, /Top set.*RPE/);
+});
+
+test('fractionné impossible à cause des jambes, sortie longue juste avant : seuil, pas une deuxième sortie longue', t => {
+  const c = open(t, [course(20, 10, 2910), course(11, 7, 2500, 'Fractionné'), course(7, 7, 2500, 'Tempo'), course(4, 9, 3300, 'Sortie longue'), free('s', day(1), 'squat', S(170))], profile({ aimRun: goal({ n: 2 }) }));
+  assert.equal(B(c).rt, 'S');
+});
+
+test('courses notées sans type : le plan avance quand même, et les jambes restent protégées', t => {
+  const log = [...base, free('s', day(9), 'squat', S(170)), free('b', day(5), 'bench', S(100)), free('d', day(4), 'dip', S(30)), free('u', day(3), 'pull', S(30))], p = profile({ aimRun: goal({ d: day(8) }) });
+  assert.notEqual(open(t, [...log, course(1, 6.9, 2450)], p).run('mainId()'), 'squat');
+  const c = open(t, [...log, course(3, 6.9, 2450), free('b2', day(1), 'bench', S(100))], p);
+  assert.equal(B(c).rt, 'S');
+  c.run('openRun(null),0'); assert.equal(c.run('RN.opt.type'), true);
+  for (const n of [2, 3, 4]) {
+    const a = open(t, base, profile({ aimRun: goal({ n }) })), ks = a.run(`(()=>{ const R=Date; let now=R.now(); const o=[]; window.Date=class extends R{ constructor(...a){ if(a.length) super(...a); else super(now); } static now(){ return now; } };
+      for(let i=0;i<40;i++){ now+=(i%3?1:2)*864e5; const m=mainId(), b=planBlocks({lvl:3,t:FT[3],why:[]}).list[0]; if(b.rt) o.push(b.rt); D.log.push(b.rt?{id:"s"+now,t:now,date:todayISO(),kind:"run",run:{km:Math.round(b.km*10)/10,sec:Math.round(b.sec),type:null}}:{id:"s"+now,t:now,date:todayISO(),kind:"free",j:1,items:[{ex:m,sets:[[3,30,8]]}]}); rebuild(); } return o; })()`);
+    for (const k of ['F', 'S', 'L']) assert.ok(ks.filter(x => x === k).length >= 2, `${n} sorties : ${ks.join(' ')}`);
+  }
+});
+
+test('fractionné et seuil : jamais plus longs que la sortie longue permise, même rapide ou lent', t => {
+  const c = open(t, base, profile());
+  for (const V of [25, 30, 38, 45, 55]) for (const L of [5, 5.5, 7, 10, 20]) for (const n of [2, 3, 4]) for (const rt of ['F', 'S']) {
+    const b = c.run(`raBlock("${rt}",{km:10,sec:2700,n:${n}},${V},${L},45)`);
+    assert.ok(b.km <= L + 0.01, `${rt} VDOT ${V}, ${L} km : ${b.km}`);
+  }
+});
+
+test('durée et volume : tiennent compte des séances vraiment possibles', t => {
+  const span = g => open(t, base, profile({ goal: g, aimRun: goal({ n: 4 }) })).run('raMonths(41.5,45.3,raN(raOf()),1)');
+  assert.ok(span(2) > span(4) && span(4) > span(6));
 });

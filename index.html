@@ -722,7 +722,7 @@ button.avatar{cursor:pointer}
 .aim-t{margin:0;font-size:28px;font-weight:800;letter-spacing:-.8px;line-height:1.1;overflow-wrap:break-word}.aim-d{font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.2}
 .aim-l>div{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding-left:30px}.aim-l b{font-size:18px;white-space:nowrap}.aim-l span{font-size:15px;color:var(--fg2);text-align:right}
 .aim-l>div::before{content:"";position:absolute;left:0;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:8px;background:var(--surface3);z-index:1}.aim-l>.on::before{background:var(--accent)}.aim-l>div:not(:last-child)::after{content:"";position:absolute;left:7px;top:50%;width:2px;height:100%;background:var(--surface3)}
-.aim-m .chip{max-width:100%;overflow-wrap:anywhere}.aim-m .chip,.aim-n button{min-height:44px}
+.aim-m .chip{max-width:100%;overflow-wrap:anywhere}.aim-m .chip,.aim-n button{min-height:44px}.aim-n button{padding:0}@media (max-width:350px){.aim-n button{font-size:12.5px}}
 .aim-g{border-radius:20px;background:var(--surface);overflow:hidden}.aim-g .aim-c{background:none;border-radius:0}.aim-g .aim-c+.aim-c{border-top:.5px solid var(--sep)}
 .pg-qr.rn{grid-template-columns:minmax(0,1fr) auto}.pg-qr.rn .c b{font-size:19px;font-weight:800;letter-spacing:-.3px}.pg-qr.rn .c small{font-size:14px;color:var(--fg)}
 .pg-c{position:relative;margin:0 -16px;padding:0 16px 2px}.pg-c .chip{min-height:44px;border-radius:22px;padding:0 15px;font-size:15px;background:var(--surface)}
@@ -2285,14 +2285,14 @@ const nSets=x=>(x.top?x.top.sets:0)+(x.bo?x.bo.sets:0)+(x.ex?x.ex.sets:0)+x.acc.
 function pgRows(B){ const L=[], add=(n,q)=>L.push({n,s:q.sets,r:q.reps,load:q.load,rpe:q.rpe});
   if(B.top) add(B.tol?"Test léger":"Top set",B.top); if(B.bo) add("Back-offs",B.bo); if(B.ex) add(B.ex.n,B.ex);
   B.acc.forEach(a=>{ if(!a.off) L.push({n:a.n,s:a.s,r:a.r,rpe:a.rpe}); }); return L; }
-function pgList(R){ const M0=R.list[0]; if(M0&&M0.parts) return `<div class="pg-qh"><b>Ta séance</b><span class="num">${fmt1(M0.km)} km en tout</span></div>`+M0.parts.map(raPart).join("");
+function pgList(R){ const M0=R.list[0]; if(M0&&M0.parts) return `<div class="pg-qh"><b>Ta séance</b><span class="num">${fmt1(M0.km)} km en tout</span></div>`+M0.parts.map(raPart).join("")+(R.list.length>1?`<div style="height:14px"></div>`+pgList({...R,list:R.list.slice(1),sub:true}):"");
   const L=R.list.filter(B=>!B.block&&!B.run); if(!L.length) return "";
   const N=R.F.lvl===3?[]:planBlocks({lvl:3,t:FT[3],why:[]}).list, tot=L.reduce((a,B)=>a+nSets(B),0);
   const kg=(B,x)=>showAny(B.id,x.load)+(isAdded(B.id)&&x.load===0?"":" kg"), sr=x=>`${x.s} × ${x.r}`;
   const row=(B,x,o,i)=>{ const old=o&&(o.s!==x.s||o.r!==x.r||o.load!==x.load||o.rpe!==x.rpe)?`au lieu de ${sr(o)}${o.load!=null&&o.load!==x.load?` à ${kg(B,o)}`:""}${o.load===x.load&&o.rpe!==x.rpe?` @${fmt1(o.rpe)}`:""}`:"";
     return `<div class="pg-qr"><span class="n">${esc(x.n)}${old?`<small class="ch">${esc(old)}</small>`:""}${B.bonus&&x.n==="Back-offs"?`<small class="ch">+1 si le top set sort facile</small>`:""}</span><span class="x num">${esc(sr(x))}</span><span class="c num">${x.load!=null?`${kg(B,x)}<small>RPE ${fmt1(x.rpe)}</small>`:`RPE ${fmt1(x.rpe)}`}</span></div>`; };
   return `<div class="pg-qh"><b class="num">${tot} série${tot>1?"s":""}</b><span>séries × reps</span></div>`+L.map(B=>{ const rs=pgRows(B), nb=N.find(x=>x.id===B.id&&!x.block), os=nb?pgRows(nb):[];
-    return (R.list.length>1?`<div class="pg-qb">${esc(B.nm)}</div>`:"")+rs.map(x=>row(B,x,os.find(o=>o.n===x.n))).join("")+
+    return (R.list.length>1||R.sub?`<div class="pg-qb">${esc(B.nm)}</div>`:"")+rs.map(x=>row(B,x,os.find(o=>o.n===x.n))).join("")+
       os.filter(o=>!rs.some(x=>x.n===o.n)).map(o=>`<div class="pg-qr off"><span class="n">${esc(o.n)}</span><span class="x">retiré aujourd'hui</span></div>`).join(""); }).join(""); }
 const planMin=L=>L.reduce((a,B)=>a+(B.min&&!B.block?B.min-(B.add?STY[B.style].warm:0):0),0);
 /* Ce que la forme change, dit en clair (comparé à la même séance en forme « Normal ») */
@@ -2324,7 +2324,7 @@ function renderPlan(){ if(TMD!==todayISO()){ TMD=todayISO(); TMAX=MAXMIN; } cons
   if(!L.length){ $("pg-aim").innerHTML=""; $("plan").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
   if(!$("pg-hero")){ PG.key=""; pgInit(); }
   $("pg-aim").innerHTML=aimCards(L[0]); if(openSheet==="sh-aim"&&!AIM.edit) renderAim();
-  const v=TODAY.lvl||3; $("plan").dataset.l=F.lvl; $("pg-r").value=v; $("pg-r").setAttribute("aria-valuetext",FEELN[F.lvl]); $("pg-t").style.setProperty("--x",(v-1)/4); $("pg-fn").textContent=FEELN[F.lvl]; $("pg-e").textContent=pgEffect(R); $("pg-f").querySelectorAll("[data-tm]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.tm===TMAX)));
+  const v=TODAY.lvl||3; $("plan").dataset.l=F.lvl; $("pg-r").value=v; $("pg-r").setAttribute("aria-valuetext",FEELN[F.lvl]); $("pg-t").style.setProperty("--x",(v-1)/4); $("pg-fn").textContent=FEELN[F.lvl]; $("pg-e").textContent=pgEffect(R); $("pg-f").querySelectorAll("[data-tm]").forEach(b=>{ b.setAttribute("aria-pressed",String(+b.dataset.tm===TMAX)); if(+b.dataset.tm===MAXMIN) b.textContent=L[0].parts&&(TMAX===MAXMIN?L[0].min>MAXMIN:L[0].was==="L")?"Libre":`${MAXMIN} min`; });
   const M=L[0], key0=PG.key, G=pgBody(L), add=L.slice(1), mus=Object.entries(G.W).sort((a,b)=>b[1]-a[1]).slice(0,4), can=L.some(B=>!B.block);
   const sub=[M.block?"":M.run?(M.rt?RT[M.rt]:""):M.tol?"Test de tolérance":STY[M.style].n, M.min&&!M.block?`${planMin(L)} min`:"",M.run&&!M.block?raWeek(raOf()):""].filter(Boolean).join(" · ");
   const chip=id=>{ const w=painOf(id==="__run"?ZC.__run:zcOf(id)).v>=6; return `<button class="chip" type="button" data-pgm="${esc(id)}" aria-pressed="${id===M.id}"${w?' style="opacity:.6"':""}>${id==="__run"?"Course à pied":esc(shortNm(id))}${w?" ⚠":""}</button>`; };
@@ -2457,12 +2457,15 @@ function raOf(){ const a=D.profile.aimRun; if(!a||typeof a!=="object"||a.del||!r
   const hit=live().find(e=>e.kind==="run"&&e.run&&e.date>=a.d&&raHit(e.run,a.km,a.sec)); return {km:a.km,sec:+a.sec,n:Math.round(a.n),d:a.d,done:hit?hit.date:null}; }
 /* Objectif couru : au moins la distance (à 0,5 % près, pour les arrondis), à l'allure visée ou plus vite */
 const raHit=(r,km,sec)=>r.km>=km*.995&&r.sec>0&&r.sec/Math.max(r.km,km)<=sec/km+1e-6&&r.sec/r.km<=sec/km*1.005;
-/* Courses du journal avec leur type ; sans type noté, une sortie proche de la plus longue des 30 jours d'avant compte comme sortie longue */
-function raRuns(){ const T=todayISO(), R=live().filter(e=>e.kind==="run"&&e.run&&e.run.km>0&&e.date<=T&&e.date>=isoDay(addD(dayStart(T),-90)));
-  return R.map((e,i)=>{ const f=isoDay(addD(dayStart(e.date),-30)), m=Math.max(0,...R.slice(0,i).filter(x=>x.date>=f).map(x=>x.run.km)); return {date:e.date,rt:RTK[e.run.type]||(m&&e.run.km>=.9*m?"L":"E")}; }); }
+/* Courses du journal avec leur type. Sans type noté : depuis la création de l'objectif, la course compte pour la séance que le plan attendait (sauf distance qui ne colle pas) ;
+   avant, une sortie proche de la plus longue des 30 jours d'avant compte comme sortie longue. */
+function raRuns(){ const T=todayISO(), A=raOf(), R=live().filter(e=>e.kind==="run"&&e.run&&e.run.km>0&&e.date<=T&&e.date>=isoDay(addD(dayStart(T),-90))), out=[];
+  R.forEach((e,i)=>{ const f=isoDay(addD(dayStart(e.date),-30)), m=Math.max(0,...R.slice(0,i).filter(x=>x.date>=f).map(x=>x.run.km)), km=e.run.km; let rt=RTK[e.run.type];
+    if(!rt){ rt=m&&km>=.9*m?"L":"E"; if(A&&!A.done&&e.date>=A.d&&m>=3){ const w=raOrder(A,m*1.1,out)[0]; rt=w==="L"?(km>=.7*m?"L":"E"):km>1.05*m?"L":w; } }
+    out.push({date:e.date,rt}); }); return out; }
 const raAgo=d=>diffDays(dayStart(todayISO()),dayStart(d));
 const raNear=rt=>raRuns().some(r=>r.rt===rt&&raAgo(r.date)<=1);
-const legNear=()=>live().some(e=>e.kind!=="run"&&e.kind!=="pain"&&e.date<=todayISO()&&raAgo(e.date)<=1&&(e.items||[]).some(it=>!it.var&&(it.sets||[]).length&&isLeg(it.ex)));
+const legNear=()=>PK.add.some(id=>id!=="__run"&&isLeg(id))||live().some(e=>e.kind!=="run"&&e.kind!=="pain"&&e.date<=todayISO()&&raAgo(e.date)<=1&&(e.items||[]).some(it=>!it.var&&(it.sets||[]).length&&isLeg(it.ex)));
 /* C'est le tour de la course ? Jamais plus de n sur 7 jours, sorties espacées, et la muscu garde au moins une séance sur deux */
 const raSoon=(A,days)=>raAgo(days[days.length-1])<Math.floor(7/A.n)||days.filter(d=>raAgo(d)<=6).length>=A.n;
 function raDue(A){ if(painOf(ZC.__run).v>=6) return false; const days=[...new Set(raRuns().map(r=>r.date))], last=days[days.length-1]; if(!last) return true;
@@ -2470,22 +2473,26 @@ function raDue(A){ if(painOf(ZC.__run).v>=6) return false; const days=[...new Se
   const m=aimDays("").all; return !!m.length&&m[m.length-1]>last; }
 /* Sortie longue du moment. Fractionné et seuil seulement à partir de 5 km : avant, on allonge d'abord. */
 function raLong(A,V){ const c=runCap(); if(!c||!V) return 0; return Math.floor(Math.min(c.cap,raD(A.km).lmax,9000/((easyP(V)[0]+easyP(V)[1])/2))*10+1e-6)/10; }
+/* Sorties vraiment possibles : au plus une séance sur deux quand il y a aussi de la muscu */
+const raN=A=>planMoves().ids.length?Math.min(A.n,perWeek()/2):A.n;
 function raKinds(A,L){ return !L?["E"]:L<5?["E","L"]:A.n===4?["F","E","S","L"]:["F","S","L"]; }
 /* Type du jour : celui attendu depuis le plus longtemps. Avec 2 sorties : une rapide, une longue. Pas de fractionné à côté d'une séance de jambes. */
-function raNext(A,L){ const R=raRuns(), at=k=>R.reduce((a,r,i)=>r.rt===k?i:a,-1), last=R[R.length-1]; let K=raKinds(A,L);
+function raOrder(A,L,R){ const at=k=>R.reduce((a,r,i)=>r.rt===k?i:a,-1), last=R[R.length-1]; let K=raKinds(A,L);
   if(A.n===2&&K.length===3){ const q=at("F")<=at("S")?"F":"S"; K=Math.max(at("F"),at("S"))>at("L")?["L",q]:[q,"L"]; }
   else K=K.slice().sort((a,b)=>at(a)-at(b));
-  if(K.length>1&&last&&K[0]===last.rt) K.push(K.shift());
-  return K[0]==="F"&&legNear()?K.find(k=>k!=="F"&&!(last&&last.rt===k))||K[1]||"E":K[0]; }
+  if(K.length>1&&last&&K[0]===last.rt) K.push(K.shift()); return K; }
+function raNext(A,L){ const R=raRuns(), k=raOrder(A,L,R)[0], last=R[R.length-1]; if(k!=="F"||!legNear()) return k;
+  const at=x=>R.reduce((a,r,i)=>r.rt===x?i:a,-1); return raKinds(A,L).filter(x=>x!=="F"&&!(last&&last.rt===x)).sort((a,b)=>at(a)-at(b))[0]||"E"; }
 /* Une séance complète. max : minutes disponibles (45 = pas de limite pour la course) ; null si elle ne tient pas. */
-function raBlock(rt,A,V,L,max){ const W=L*({2:1.7,3:2.4,4:3})[A.n], ep=easyP(V), em=(ep[0]+ep[1])/2, eT=`${durStr(Math.round(ep[0]))} à ${durStr(Math.round(ep[1]))} /km`, tl=max<MAXMIN;
+function raBlock(rt,A,V,L,max){ const W=L*interp(raN(A),[[1,1],[2,1.7],[3,2.4],[4,3]]), ep=easyP(V), em=(ep[0]+ep[1])/2, eT=`${durStr(Math.round(ep[0]))} à ${durStr(Math.round(ep[1]))} /km`, tl=max<MAXMIN;
   if(rt==="L"){ const sec=L*em; if(tl&&sec>max*60) return null; return {rt,km:L,sec,min:Math.round(sec/60),txt:`${fmt1(L)} km`,big:`${fmt1(L)}<small> km</small>`,sub:eT,pz1:eT,parts:[{n:RT.L,q:`${fmt1(L)} km`,p:eT,s:"Tu dois pouvoir parler en courant"}]}; }
   if(rt==="E"){ const m=tl?max:40, km=m*60/em; return {rt,km,sec:m*60,min:m,txt:`${m} min`,big:`${m}<small> min</small>`,sub:eT,pz1:eT,parts:[{n:RT.E,q:`${m} min`,p:eT,s:"Tu dois pouvoir parler en courant"}]}; }
-  const wu=tl?10:15, cd=tl?5:10, p=fracP(V,rt==="F"?.975:.87), pT=`${durStr(Math.round(p))} /km`; let n,one,rec,q,chac="";
+  let wu=tl?10:15, cd=tl?5:10; const p=fracP(V,rt==="F"?.975:.87), pT=`${durStr(Math.round(p))} /km`; let n,one,rec,q,chac="";
   if(rt==="F"){ const vol=W*80, d=[1000,800,600,400].find(x=>vol/x>=4&&x*p/1000<=300)||400; one=d*p/1000; rec=Math.max(1,Math.round(one/60)); n=Math.max(3,Math.min(8,Math.round(vol/d))); q=k=>`${k} × ${d} m`; chac=`${durStr(Math.round(one))} chacun · `; }
   else { const t=W*.1*p/60, b=t<15?4:t<24?6:t<32?8:10; one=b*60; rec=b>=8?2:1; n=Math.max(2,Math.min(4,Math.round(t/b))); q=k=>`${k} × ${b} min`; }
   if(tl){ n=Math.min(n,Math.floor((max-wu-cd+rec)*60/(one+rec*60))); if(n<(rt==="F"?3:2)) return null; }
-  const sec=(wu+cd+(n-1)*rec)*60+n*one, km=(wu+cd+(n-1)*rec)*60/em+n*one/p, r=`${rec} min de trot entre chaque`;
+  const dist=()=>(wu+cd+(n-1)*rec)*60/em+n*one/p; while(dist()>L&&(wu>8||n>(rt==="F"?3:2))){ if(wu>10) { wu=10; cd=5; } else if(n>(rt==="F"?3:2)) n--; else { wu=8; cd=5; } } // jamais plus long que la sortie longue
+  const sec=(wu+cd+(n-1)*rec)*60+n*one, km=dist(), r=`${rec} min de trot entre chaque`;
   return {rt,km,sec,min:Math.round(sec/60),txt:q(n),big:q(n).replace(/ (m|min)$/,"<small> $1</small>"),sub:chac+pT,pz1:pT,rec:r,parts:[{n:"Échauffement",q:`${wu} min`,p:eT,s:"Footing facile"},{n:RT[rt],q:q(n),p:pT,s:r},{n:"Retour au calme",q:`${cd} min`,p:"très facile",s:"Sans regarder l'allure"}]}; }
 function raApply(B,A,F,PR,max){ const V=bestVdot(todayISO(),90), L=raLong(A,V), rt=raNext(A,L); B.aim=true;
   if(!L||PR.m!=="ok"){ B.rt="E"; if(rt!=="E") B.was=rt; if(!L&&F.lvl>2&&PR.m==="ok"&&!(max<MAXMIN)){ B.txt="Footing 20-30 min en aisance"; B.why.push("Ton objectif de course : on commence par des footings. La sortie longue arrive dès que tu notes une course de 3 km"); } return; }
@@ -2502,9 +2509,9 @@ const raPart=x=>`<div class="pg-qr rn"><span class="n">${x.n}${x.s?`<small>${esc
 function raWeek(A){ if(!A||A.done) return ""; const m=isoDay(monday()), T=todayISO(), R=[...new Set(raRuns().map(r=>r.date))].filter(d=>d>=m); if(R.includes(T)) return ""; return R.length<A.n?`séance ${R.length+1}/${A.n}`:""; }
 /* Mois pour atteindre un temps : gain de VDOT (il ralentit avec le niveau), et au moins le temps d'allonger la sortie longue pour la distance */
 const raG=V=>interp(V,[[30,3],[40,2],[50,1.2],[60,.6]])/100;
-function raMonths(V,T,n,f){ let m=0; const s=({2:.74,3:.91,4:.98})[n]*ageF()*f; if(V>=T) return 0; while(m<120){ const g=1+raG(V)*s; if(V*g>=T) return m+Math.log(T/V)/Math.log(g); V*=g; m++; } return 121; }
+function raMonths(V,T,n,f){ let m=0; const s=interp(n,[[1,.45],[2,.74],[3,.91],[4,.98]])*ageF()*f; if(V>=T) return 0; while(m<120){ const g=1+raG(V)*s; if(V*g>=T) return m+Math.log(T/V)/Math.log(g); V*=g; m++; } return 121; }
 function raEnd(km){ const c=runCap(), L=c?c.max:3, N=raD(km).need; return L>=N?0:Math.log(N/L)/Math.log(1.1)*4/3/4.35; } // une semaine sur quatre plus légère
-function raSpan(V,A,sec){ const T=vdot(A.km,sec), e=raEnd(A.km); return spanTxt(Math.max(e,raMonths(V,T,A.n,1.25)),Math.max(e*1.4,raMonths(V,T,A.n,.55))); }
+function raSpan(V,A,sec){ const T=vdot(A.km,sec), e=raEnd(A.km); return spanTxt(Math.max(e,raMonths(V,T,raN(A),1.25)),Math.max(e*1.4,raMonths(V,T,raN(A),.55))); }
 function raSteps(e,sec){ const st=[15,30,60,120,300,600,1200].find(s=>(e-sec)/s<=4)||1800, L=[]; for(let v=Math.floor((e-st*.6)/st)*st;v>sec+st*.3;v-=st) L.push(v); return [...L.slice(-3),sec]; }
 const raUp=(A,V)=>predT(V,A.km)<=A.sec&&!raEnd(A.km);
 function raCard(M){ const A=raOf(); if(!A) return ""; const V=bestVdot(todayISO(),90), V0=bestVdot(A.d,90)||V, e=V?predT(V,A.km):0, s=V0?predT(V0,A.km):0, p=A.done?1:V?Math.max(0,Math.min(1,(s-e)/((s-A.sec)||1))):0, nx=V?raSteps(e,A.sec)[0]:0, w=M&&M.run&&!M.block?raWeek(A):"";
@@ -2529,7 +2536,7 @@ function raPlan(A,V,L){ if(!L) return `<div class="pg-q"><div class="pg-qh"><b>P
   const M=planBlocks().list[0], now=M&&M.run&&M.aim&&!M.was&&!raRuns().some(r=>r.date===todayISO())?M.rt:null, K=raKinds(A,L), X=K.map(k=>raBlock(k,A,V,L,MAXMIN)), alt=A.n===2&&K.length===3, rep=K.length===2; X.forEach(x=>{ if(x.rt==="E"&&x.km>L) x.km=L,x.txt=`${fmt1(L)} km`; });
   const k=t=>X.find(x=>x.rt===t).km, km=alt?(k("F")+k("S"))/2+k("L"):rep?X.reduce((a,x)=>a+x.km,0)*A.n/2:X.reduce((a,x)=>a+x.km,0);
   return `<div class="pg-q"><div class="pg-qh"><b>Ta semaine</b><span class="num">${A.n} sorties, environ ${Math.round(km)} km</span></div>${X.map(x=>`<div class="pg-qr rn"><span class="n">${RT[x.rt]}${x.rt===now?`<small style="color:var(--accent)">Aujourd'hui</small>`:""}<small>${x.rec?`${x.rec} · ${fmt1(Math.round(x.km))} km en tout${alt?" · une semaine sur deux":""}`:"Tu dois pouvoir parler en courant"}</small></span><span class="c num"><b>${x.txt}</b><small>${x.pz1}</small></span></div>`).join("")}</div>`+
-    (K.includes("F")?(planMoves().ids.some(isLeg)?`<div class="card"><b>Avec la muscu</b><div class="note" style="padding:4px 0 0">Pas de fractionné la veille ni le lendemain d'un squat ou d'un soulevé de terre.</div></div>`:""):`<div class="note">Le fractionné et le seuil arrivent quand ta sortie longue atteint 5 km.</div>`); }
+    (raNote(A.n)?`<div class="note">${raNote(A.n)}</div>`:"")+(K.includes("F")?(planMoves().ids.some(isLeg)?`<div class="card"><b>Avec la muscu</b><div class="note" style="padding:4px 0 0">Pas de fractionné la veille ni le lendemain d'un squat ou d'un soulevé de terre.</div></div>`:""):`<div class="note">Le fractionné et le seuil arrivent quand ta sortie longue atteint 5 km.</div>`); }
 const raH=km=>km>10; // semi et marathon : heures et minutes ; sinon minutes et secondes
 function raSug(km){ const V=bestVdot(todayISO(),90), st=raD(km).st, e=V?predT(V,km):km*360; return Math.max(st,Math.floor(e*.97/st)*st); }
 function raInit(A){ const pw=perWeek(); AIM.km=A?A.km:10; AIM.sec=A&&!A.done?A.sec:raSug(AIM.km); AIM.rn=A?A.n:Math.max(2,Math.min(3,Math.round(pw/2))); }
@@ -2537,14 +2544,16 @@ function renderRaEdit(){ const h=raH(AIM.km), d=raD(AIM.km), st=d.st<60?`${d.st}
   $("aim-body").innerHTML=aimSeg()+`<div><div class="label" style="margin-bottom:8px">Distance</div>${seg(RAD.map(x=>[x.km,x.n]),"rakm",AIM.km)}</div>
     <div class="nf"><div class="label">Temps visé</div><div class="nf-row"><button class="rnd2" type="button" data-rast="-1" aria-label="Moins ${st}">−</button><span class="nval"><input id="ra-a" type="number" inputmode="numeric" aria-label="${h?"Heures":"Minutes"}"><span class="u">${h?"h":"min"}</span><input id="ra-b" type="number" inputmode="numeric" aria-label="${h?"Minutes":"Secondes"}"><span class="u">${h?"min":"s"}</span></span><button class="rnd2" type="button" data-rast="1" aria-label="Plus ${st}">+</button></div><div class="note num" id="ra-p" style="text-align:center;padding:6px 0 0"></div></div>
     <div><div class="label" style="margin-bottom:8px">Sorties par semaine</div>${seg([2,3,4].map(n=>[n,n]),"ran",AIM.rn)}<div class="note" id="ra-nn" style="padding:8px 2px 0"></div></div>
-    <div class="card" id="aim-pv" aria-live="polite"></div><button class="btn-primary" type="button" id="aim-save">Enregistrer</button>`; raFill(); raPreview(); autosize(); }
+    <div class="card" id="aim-pv" aria-live="polite"></div><div class="card"><b>Ce que tu feras chaque semaine</b><div class="note" id="ra-w" style="padding:4px 0 0"></div></div><button class="btn-primary" type="button" id="aim-save">Enregistrer</button>`; raFill(); raPreview(); autosize(); }
 function raFill(){ const h=raH(AIM.km), u=h?60:1, s=Math.round(AIM.sec/u); $("ra-a").value=Math.floor(s/60); $("ra-b").value=pad2(s%60); }
 function raRead(){ const u=raH(AIM.km)?60:1; AIM.sec=((parseInt($("ra-a").value)||0)*60+(parseInt($("ra-b").value)||0))*u; }
 function raBad(){ const {km,sec}=AIM, V=bestVdot(todayISO(),90), A=raOf(); if(!V) return "Note d'abord une course d'au moins 1,5 km dans le Journal."; if(!(sec>0)) return "Indique un temps."; if(vdot(km,sec)>(S.me.gender==="female"?76:86)) return "Ce temps est trop rapide."; if(sec/km>900) return "Ce temps est trop long.";
   if(A&&!A.done&&A.km===km&&A.sec===sec) return ""; const T=todayISO(), f=A&&A.done&&A.km===km?A.d:T, hit=live().filter(e=>e.kind==="run"&&e.run&&e.date>=f&&raHit(e.run,km,sec)).pop(); if(hit) return `Tu l'as déjà couru le ${shortDate(hit.date)}. Vise plus vite.`;
   if(raUp({km,sec},V)) return `Ton temps estimé est déjà de ${hms(raR(predT(V,km)))}. Vise plus vite.`; return ""; }
-function raPreview(){ const bad=raBad(), {km,sec,rn}=AIM, pw=perWeek(), half=Math.max(1,Math.floor(pw/2)), V=bestVdot(todayISO(),90); $("aim-save").disabled=!!bad; $("ra-p").textContent=sec>0?`${paceStr(sec,km)} /km`:"";
-  $("ra-nn").textContent=planMoves().ids.length&&rn>pw/2?`Avec ${pw} séances par semaine au total, tu en feras plutôt ${pw%2?`${half} à ${half+1}`:half} : la muscu garde sa place. Ton nombre de séances se règle dans Profil.`:"";
+function raNote(n){ const pw=perWeek(), h=Math.floor(pw/2); return planMoves().ids.length&&n>pw/2?`Avec ${pw} séances par semaine au total, tu courras plutôt ${pw%2?`${h} à ${h+1}`:h} fois : la muscu garde sa place, et la durée en tient compte. Ton nombre de séances se règle dans Profil.`:""; }
+function raPreview(){ const bad=raBad(), {km,sec,rn}=AIM, V=bestVdot(todayISO(),90); $("aim-save").disabled=!!bad; $("ra-p").textContent=sec>0?`${paceStr(sec,km)} /km`:"";
+  $("ra-nn").textContent=raNote(rn); const L=raLong({km,n:rn},V);
+  $("ra-w").textContent=!L?"Des footings faciles pour commencer, puis une sortie longue.":L<5?"Des footings et une sortie longue facile. Le fractionné et le seuil arrivent quand ta sortie longue atteint 5 km.":rn===2?"Une sortie rapide (fractionné, puis seuil la fois suivante) et une sortie longue facile.":`Un fractionné, une séance au seuil et une sortie longue facile${rn===4?", plus un footing":""}.`;
   $("aim-pv").innerHTML=bad?`<div style="font-weight:600">${esc(bad)}</div>`:`<div class="label">Durée estimée</div><div class="aim-d num">${cap(raSpan(V,{km,n:rn},sec))}</div><div class="note" style="padding:4px 0 0">Aujourd'hui, tu ferais environ ${hms(raR(predT(V,km)))}.</div>`; }
 function setRa(x){ D.profile.aimRun={t:Date.now(),...x}; D.profile.t=Date.now(); persist(); PK.pick=null; PK.style=null; PG.side=null; renderAll(); tap(); }
 function raClick(b){ const x=b.dataset; if(x.rakm){ if(AIM.km!==+x.rakm){ AIM.km=+x.rakm; AIM.sec=raSug(AIM.km); } tap(); renderRaEdit(); }
@@ -2587,7 +2596,7 @@ function painPicker(){ const active=Object.entries(COACH.pain);
     <div class="note" style="padding:0;color:var(--warn)">Arrête et consulte si : douleur vive et soudaine, claquement, gonflement, fourmillements, douleur qui irradie ou qui réveille la nuit.</div>
     <button class="pill-btn" type="button" id="pn-save" ${PN.zone?"":"disabled"}>Enregistrer</button></div>`; }
 function nextBlock(){ try{ const B=planBlocks().list[0]; if(!B||B.block) return "";
-  const txt=B.run?(B.parts?`${RT[B.rt].toLowerCase()} · `:"")+esc(B.txt)+(B.parts?` à ${B.pz1}`:""):`${esc(B.nm)} · ${B.tol?`test léger ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`:`${STY[B.style].n.toLowerCase()} · ${nSets(B)} séries, dont top set ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`}`;
+  const txt=B.run?(B.parts?`${RT[B.rt].toLowerCase()} · `:"")+esc(B.txt)+(B.parts?` · ${B.pz1}`:""):`${esc(B.nm)} · ${B.tol?`test léger ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`:`${STY[B.style].n.toLowerCase()} · ${nSets(B)} séries, dont top set ${B.top.sets} × ${B.top.reps} × ${showAny(B.id,B.top.load)}${isAdded(B.id)&&B.top.load===0?"":" kg"} @${fmt1(B.top.rpe)}`}`;
   return `<div class="next"><span class="eyebrow">Prochaine séance</span><div style="font-size:15px;font-weight:600">${txt}</div></div>`; }catch(e){ return ""; } }
 /* Pendant la séance : le top set réel règle les back-offs */
 /* Rejouable : à chaque top set coché ou corrigé, on repart des back-offs prévus. Une série faite, changée ou retirée à la main est respectée. */
@@ -3570,7 +3579,7 @@ function openRun(id,B){ RN.id=id; const e=id?D.log.find(x=>x.id===id):null, last
   RN.opt=e?{rpe:r.rpe!=null,type:!!r.type,terrain:!!(r.terrain||r.elev),hr:!!(r.hr||r.hrmax),note:!!r.note}:{...def};
   RN.rpe=r.rpe!=null?r.rpe:6; RN.type=r.type||null; RN.terr=r.terrain||null; RN.lock="time";
   $("rq-elev").value=r.elev||""; $("rq-hr").value=r.hr||""; $("rq-hrmax").value=r.hrmax||""; $("rq-note").value=r.note||"";
-  if(B&&B.rt){ RN.opt.type=true; RN.type=RTT[B.rt]; if(B.km&&B.sec){ $("rq-dist").value=Math.round(B.km*10)/10; setRunSec(Math.round(B.sec/60)*60); } } // séance du plan : type et distance prévus, à corriger
+  if(!id&&raOf()) RN.opt.type=true; if(B&&B.rt){ RN.opt.type=true; RN.type=RTT[B.rt]; if(B.km&&B.sec){ $("rq-dist").value=Math.round(B.km*10)/10; setRunSec(Math.round(B.sec/60)*60); } } // séance du plan : type et distance prévus, à corriger
   $("rq-save").textContent=id?"OK":"Ajouter"; $("rq-sub").textContent=longDate(SEL)+(id?" · modification":"");
   $("rq-del").hidden=!id; renderRunQ(); autosize(); sheet("sh-runq"); }
 function readRunQ(){ return {km:parseFloat(String($("rq-dist").value).replace(",","."))||0, sec:(parseInt($("rq-min").value)||0)*60+(parseInt($("rq-sec").value)||0)}; }
