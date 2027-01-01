@@ -228,7 +228,7 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Facultatif**, pour tous les mouvements et les deux profils (`profile.aim.m={d,b,v}`). Sans elle, rien ne change.
 - **Rôles** (`roleFor`) : simple lourd, volume, puis les variantes choisies. Le rôle est noté avec la séance (`role`, facultatif), une variante est notée sous son propre nom et compte pour le mouvement visé.
 - **Phases** (`PHASE`) : volume, charge, pic, test. Les répétitions baissent, la charge monte, la dernière semaine est allégée. Seules les semaines travaillées comptent.
-- **Jusqu'à 4 fois par semaine** : 3 les deux premières semaines. Les séances en plus (`meMore`) sont courtes et se posent sur un mouvement qui ne prend pas les mêmes muscles ; jamais avec fatigue, douleur, reprise ou peu de temps.
+- **Jusqu'à 4 fois par semaine** : 3 les deux premières semaines. Deux séances complètes gardent le lourd et le volume (`meSplit`), les variantes viennent en séances courtes, notées `more` (facultatif). Les séances en plus (`meMore`) sont courtes et se posent sur un mouvement qui ne prend pas les mêmes muscles ; jamais avec fatigue, douleur, reprise ou peu de temps.
 - **Bilan tous les 28 jours** (`meAdj`), recalculé depuis le journal : garder, une série de plus, une autre variante, ou une séance de moins. Les seuils sont des choix prudents, pas des résultats d'étude.
 - **Charges d'une variante** : coefficient du catalogue, puis tes propres séances dès qu'il y en a deux (`varK`).
 

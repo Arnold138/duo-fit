@@ -12,7 +12,7 @@ const sortie = a => { a.run('openSheet&&sheet(null),1'); };
 // Avance dans le temps : une séance complète à chaque date proposée par l'appli
 const SIM = `(weeks,gaps)=>{ const R=Date; let now=R.now(); const o=[]; window.Date=class extends R{ constructor(...a){ if(a.length) super(...a); else super(now); } static now(){ return now; } };
   for(let w=0;w<weeks;w++) for(const g of gaps){ now+=g*864e5; rebuild(); const L=planBlocks().list.filter(B=>!B.block&&!B.run); o.push({w,L:L.map(B=>({id:B.id,role:B.role||null,rid:B.rid||null,add:!!B.add,min:B.min,n:nSets(B),top:B.top,pre:B.pre,mid:B.mid,bo:B.bo,st:B.style}))});
-    L.forEach((B,i)=>D.log.push({id:"s"+now+i,t:now+i,date:todayISO(),kind:"plan2",ex:[{id:B.rid||B.id,style:B.style,role:B.role}],items:[{ex:B.rid||B.id,sets:[...(B.pre||[]),B.top,...(B.mid||[]),B.bo].map(x=>[x.reps,x.load,x.rpe])}]})); } rebuild(); return o; }`;
+    L.forEach((B,i)=>D.log.push({id:"s"+now+i,t:now+i,date:todayISO(),kind:"plan2",ex:[{id:B.rid||B.id,style:B.style,role:B.role,...(B.auto?{more:1}:{})}],items:[{ex:B.rid||B.id,sets:[...(B.pre||[]),B.top,...(B.mid||[]),B.bo].map(x=>[x.reps,x.load,x.rpe])}]})); } rebuild(); return o; }`;
 
 test('sans méthode : rien ne change', t => {
   const a = open(t, base, profile({ aim: { t: 1, id: 'bench', kg: 150, n: 2, d: day(0) } }));
@@ -28,7 +28,7 @@ test('méthode sur 18 semaines : 3 séances puis 4, chaque rôle revient, les re
   const V = w => B.find(x => x.role === 'V' && !x.add && x.w >= w); assert.deepEqual([V(0), V(4), V(10)].map(x => x.top.reps), [7, 6, 3]); assert.ok(V(0).top.load < V(10).top.load);
   for (const x of o) { assert.ok(x.L.reduce((s, y) => s + y.min, 0) <= 53, JSON.stringify(x.L.map(y => y.min))); for (const m of ['dip', 'pull', 'squat']) assert.ok(o.some(y => y.L[0].id === m)); }
   for (const x of B) { for (const s of [...(x.pre || []), ...(x.mid || []), x.bo]) assert.ok(s.load > 0 && s.rpe >= 5.5 && s.rpe <= 10); assert.ok(x.bo.load <= x.top.load); if (x.add) assert.ok(x.role !== 'S' && x.n <= 4, x.n); }
-  let prev = null; let rep = 0; o.forEach(x => { if (prev && x.L[0].st === prev) rep++; prev = x.L[x.L.length - 1].st; }); assert.ok(rep <= o.length * .1, `types répétés : ${rep}/${o.length}`);
+  let prev = null; let rep = 0; o.forEach(x => { if (x.L[0].st === prev) rep++; prev = x.L[0].st; }); assert.equal(rep, 0, `types répétés : ${rep}/${o.length}`);
   assert.deepEqual(a.errors, []);
 });
 
@@ -83,6 +83,22 @@ test('écran : méthode, 4 séances et variantes se choisissent, se gardent, et 
 test('objectif déjà créé : la méthode se propose, sans s’imposer', t => {
   const a = open(t, base, profile({ aim: { t: 1, id: 'bench', kg: 150, n: 2, d: day(9) } })); a.run('openAim(),1'); q(a, '[data-aimedit="me"]').click(); q(a, '[data-aimn="4"]').click(); a.click('aim-save');
   const A = a.saved().profile.aim; assert.equal(A.d, day(9)); assert.deepEqual(A.m, { d: TODAY, b: TODAY, v: ['bench_larsen', 'bench_p3'] });
+});
+
+test('profil perso : les séances complètes restent, lourd et volume compris, les courtes s’ajoutent', t => {
+  const ex = [{ id: 'bench', name: 'Développé couché', type: 'bar', e1: 50, ref: [8, 40, 8] }, { id: 'squat', name: 'Squat', type: 'bar', e1: 75, ref: [8, 55, 8] }, { id: 'pull', name: 'Tractions', type: 'added', e1: -12, ref: [5, -20, 8] }];
+  const log = [free('b', day(3), 'bench', [[8, 40, 8]]), free('s', day(4), 'squat', [[8, 55, 8]])];
+  for (const [k, goal, n, gaps] of [[2, 2, 3, [3, 4]], [2, 3, 3, [2, 2, 3]], [2, 4, 4, [1, 2, 2, 2]], [3, 3, 4, [2, 2, 3]], [3, 5, 4, [1, 1, 2, 1, 2]]]) {
+    const a = open(t, log, customProfile({ yrs: goal === 3 ? 0 : 3, goal, ex: ex.slice(0, k), aim: me({ kg: 100, n }) })), o = a.run(`(${SIM})(10,${JSON.stringify(gaps)})`), nm = [k, goal, n].join();
+    const F = o.filter(x => x.L[0].id === 'bench'), N = r => F.filter(x => x.L[0].role === r).length; assert.ok(F.length >= o.length * .35, `${nm} complètes : ${F.length}/${o.length}`); assert.ok(Math.min(N('S'), N('V')) >= 4, `${nm} lourd ${N('S')}, volume ${N('V')}`);
+    assert.ok(o.some(x => x.L.length > 1), nm); assert.ok(o.every((x, i) => !i || x.L[0].st !== o[i - 1].L[0].st), nm + ' type répété'); assert.deepEqual(a.errors, []); }
+});
+
+test('fatigué choisi pendant la séance : la séance courte s’allège aussi, et se note comme courte', t => {
+  const a = open(t, [free('b', day(2), 'bench', [[3, 117.5, 8]]), free('p', day(1), 'pull', [[3, 30, 8]]), free('s', day(4), 'squat', [[3, 180, 8]]), free('d', day(5), 'dip', [[3, 60, 8]])], profile({ goal: 4, aim: me({}, { d: day(30), b: day(2) }) }));
+  a.run('PK.pick="squat",renderPlan(),openPlanSheet(),1'); const L = () => a.run('CUR.rows.filter(r=>r.more).map(r=>r.load)'), n = L(); assert.ok(n.length >= 3); const feel = f => { q(a, `[data-feel="${f}"]`).click(); return L(); };
+  const f = feel('Fatigué'); assert.ok(f.every((x, i) => x < n[i]), f.join()); const e = feel('Épuisé'); assert.ok(e.every((x, i) => x <= f[i]) && e[0] < f[0], e.join()); assert.deepEqual(feel('Normal'), n);
+  const i = a.run('CUR.rows.findIndex(r=>r.more)'); q(a, `[data-ck="${i}"]`).click(); a.click('pl-save'); assert.ok(a.saved().log.some(x => x.date === TODAY && (x.more || (x.ex || []).some(y => y.more)))); assert.equal(a.run('aimDays("bench").full.at(-1)'), day(2)); assert.deepEqual(a.errors, []);
 });
 
 test('mouvement sans variante et données abîmées : pas d’erreur', t => {
