@@ -1,0 +1,137 @@
+// Objectif de force : durée, paliers, choix du mouvement, écran, synchro.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { openApp, state, profile, customProfile, free, TODAY } from './app.mjs';
+
+const day = n => new Date(Date.parse(TODAY + 'T12:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+const S = (kg, reps = 3, rpe = 8) => [[reps, kg, rpe]];
+const aim = (x = {}) => ({ t: 1, id: 'bench', kg: 150, n: 2, d: day(0), ...x });
+const open = (t, log, prof) => { const app = openApp({ state: state(log, prof) }); t.after(app.close); app.window.eval('showTab("prog")'); return app; };
+const q = (app, s) => app.window.document.querySelector(s);
+// Les quatre mouvements faits, le couché il y a `b` jours
+const four = (b, others = [2, 4, 6]) => [free('b', day(b), 'bench', S(117.5)), ...['dip', 'pull', 'squat'].map((m, i) => free(m, day(others[i]), m, S(m === 'squat' ? 170 : 30)))];
+
+test('sans objectif : la rotation ne change pas', t => {
+  const c = open(t, four(3), profile());
+  assert.equal(c.run('mainId()'), 'squat');
+  assert.match(c.$('pg-aim').textContent, /Fixer un objectif/);
+});
+
+test('objectif : le mouvement visé revient quand c’est son tour', t => {
+  assert.equal(open(t, four(3), profile({ aim: aim() })).run('mainId()'), 'bench'); // 3 jours après, un autre mouvement entre-temps
+  assert.equal(open(t, four(2, [1, 4, 6]), profile({ aim: aim() })).run('mainId()'), 'squat'); // trop tôt pour 2 par semaine
+  assert.match(open(t, four(3), profile({ aim: aim() })).$('pg-aim').textContent, /Séance \d\/2/);
+  assert.equal(open(t, four(3, [4, 5, 6]), profile({ aim: aim() })).run('mainId()'), 'squat'); // jamais deux séances de suite
+  assert.equal(open(t, four(3), profile({ aim: aim({ n: 1 }) })).run('mainId()'), 'squat');
+  assert.equal(open(t, four(5, [0, 4, 6]), profile({ aim: aim({ id: 'deadlift', kg: 250 }) })).run('mainId()'), 'deadlift'); // hors rotation d'habitude
+});
+
+test('pas son tour : il passe après les autres, même s’il est le plus ancien', t => {
+  const c = open(t, four(6, [1, 2, 3]), profile({ aim: aim({ n: 1 }) }));
+  assert.equal(c.run('mainId()'), 'squat');
+});
+
+test('douleur bloquante : l’objectif ne force pas le mouvement', t => {
+  const pain = { id: 'p', t: 1, date: day(0), kind: 'pain', pain: { zone: 'Épaules', lvl: 8 } };
+  const c = open(t, [...four(4), pain], profile({ aim: aim() }));
+  assert.equal(c.run('mainId()'), 'squat');
+  c.run('openAim(),0');
+  assert.doesNotMatch(c.$('aim-body').textContent, /NaN|undefined/);
+  assert.match(c.$('aim-body').textContent, /en pause/);
+});
+
+test('simulation de 8 semaines : environ 2 séances visées par semaine, les autres mouvements gardent la moitié', t => {
+  const c = open(t, four(3), profile({ goal: 4, aim: aim() }));
+  const n = c.run(`(()=>{ const R=Date; let now=R.now(); const o={}; window.Date=class extends R{ constructor(...a){ if(a.length) super(...a); else super(now); } static now(){ return now; } };
+    for(let w=0;w<8;w++) for(const g of [1,1,2,3]){ now+=g*864e5; const m=mainId(); o[m]=(o[m]||0)+1; D.log.push({id:"s"+now,t:now,date:todayISO(),kind:"free",j:1,items:[{ex:m,sets:[[3,m==="bench"?117.5:m==="squat"?170:30,8]]}]}); rebuild(); }
+    return o; })()`);
+  assert.ok(n.bench >= 12 && n.bench <= 16, JSON.stringify(n));
+  for (const m of ['dip', 'pull', 'squat']) assert.ok(n[m] >= 4, JSON.stringify(n));
+});
+
+test('durée : une fourchette, plus longue pour plus lourd, plus de pratique ou moins de séances', t => {
+  const c = open(t, four(3), profile({ aim: aim() }));
+  const m = (kg, n, yrs, f = 1) => c.run(`(D.profile.yrs=${yrs},aimMonths("bench",135,${kg},aimPace({id:"bench",n:${n}}),${f}))`);
+  assert.ok(m(150, 2, 2) > m(140, 2, 2));
+  assert.ok(m(150, 1, 2) > m(150, 2, 2));
+  assert.ok(m(150, 2, 3) > m(150, 2, 2));
+  assert.ok(m(150, 2, 2, 0.6) > m(150, 2, 2, 1));
+  // 15 kg avec 2 séances sur 4 : la fourchette contient le rythme de compétiteurs (10,5 à 12,8 kg par an, soit 14 à 17 mois)
+  c.run('D.profile.goal=4');
+  const [vite, lent] = [m(150, 2, 2, 1.25), m(150, 2, 2, 0.65)];
+  assert.ok(vite > 10 && vite < 17 && lent > 17, `${vite} à ${lent}`);
+  assert.equal(m(130, 2, 2), 0);
+  assert.match(c.run('aimSpan("bench",135,150,aimPace({id:"bench",n:2}))'), /^\d+ à \d+ (mois|ans)$/);
+  assert.match(c.run('aimSpan("bench",135,300,aimPace({id:"bench",n:2}))'), /plus de 5 ans/);
+});
+
+test('paliers : croissants, ronds, quatre au plus, l’objectif à la fin', t => {
+  const c = open(t, [], profile());
+  assert.deepEqual(c.run('aimSteps("bench",134.6,150)'), [140, 145, 150]);
+  for (const [e, kg] of [[60, 200], [100, 101], [-20, 10], [47.3, 52.5], [0, 2.5]]) {
+    const L = c.run(`aimSteps("bench",${e},${kg})`);
+    assert.ok(L.length <= 4 && L.at(-1) === kg && L[0] > e, `${e} → ${kg} : ${L}`);
+    L.forEach((v, i) => i && assert.ok(v > L[i - 1]));
+  }
+});
+
+test('créer, modifier et retirer un objectif depuis l’écran', t => {
+  const c = open(t, four(3), profile());
+  q(c, '[data-aim]').click();
+  q(c, '#aim-body [data-aimid="bench"]').click();
+  c.type('aim-kg', '100');
+  assert.ok(c.$('aim-save').disabled);
+  assert.match(c.$('aim-pv').textContent, /Vise plus haut/);
+  c.type('aim-kg', '');
+  assert.ok(c.$('aim-save').disabled);
+  c.type('aim-kg', '150');
+  assert.ok(!c.$('aim-save').disabled);
+  c.click('aim-save');
+  const a = c.saved().profile.aim;
+  assert.deepEqual([a.id, a.kg, a.n, a.d], ['bench', 150, 2, TODAY]);
+  const txt = c.$('aim-body').textContent.replace(/\u00a0/g, ' ');
+  for (const k of ['150 kg', 'Durée estimée', 'Prochaines séances', 'RPE', 'puis']) assert.ok(txt.includes(k), k);
+  assert.match(c.$('pg-aim').textContent, /150\s?kg/);
+  q(c, '[data-aimdel]').click();
+  assert.equal(c.saved().profile.aim.del, true);
+  assert.match(c.$('pg-aim').textContent, /Fixer un objectif/);
+  assert.deepEqual(c.errors, []);
+});
+
+test('profil perso : lest sans le poids du corps, sous l’assistance aussi', t => {
+  const p = customProfile({ aim: aim({ id: 'pull', kg: 20 }) });
+  const c = open(t, [free('a', day(9), 'pull', S(0)), free('b', day(5), 'pull', S(2.5)), free('s', day(1), 'squat', S(60))], p);
+  assert.match(c.$('pg-aim').textContent, /\+20\s?kg/);
+  c.run('openAim(),0');
+  assert.match(c.$('aim-body').textContent, /sans ton poids du corps/);
+  assert.doesNotMatch(c.$('aim-body').textContent, /NaN|undefined|Infinity/);
+  const d = open(t, [free('a', day(5), 'pull', S(-25))], customProfile({ ex: [{ id: 'pull', name: 'Tractions', type: 'added', e1: -20, ref: [3, -25, 8] }], aim: aim({ id: 'pull', kg: 0 }) }));
+  d.run('openAim(),0');
+  assert.doesNotMatch(d.$('aim-body').textContent, /NaN|undefined|Infinity/);
+});
+
+test('atteint : seulement quand la charge est soulevée, après la création', t => {
+  const old = open(t, [free('a', day(30), 'bench', S(150, 1, 9)), ...four(3)], profile({ aim: aim({ d: day(10) }) }));
+  assert.equal(old.run('aimOf().done'), null);
+  const c = open(t, [...four(3), free('z', day(1), 'bench', S(150, 1, 10))], profile({ aim: aim({ d: day(10) }) }));
+  assert.equal(c.run('aimOf().done'), day(1));
+  assert.match(c.$('pg-aim').textContent, /Atteint/);
+  assert.equal(c.run('mainId()'), 'squat'); // la rotation normale reprend
+});
+
+test('synchro : l’objectif le plus récent gagne, même si le profil de l’autre appareil est plus récent', t => {
+  const c = open(t, [], profile());
+  const r = c.run(`mergeStates({v:1,log:[],profile:{t:5,aim:{t:5,id:"bench",kg:150,n:2,d:"2026-06-01"}}},{v:1,log:[],profile:{t:9,bw:80}}).profile`);
+  assert.equal(r.aim.kg, 150);
+  assert.equal(r.bw, 80);
+  assert.equal(c.run(`mergeStates({v:1,log:[],profile:{t:9,aim:{t:5,id:"bench",kg:150,n:2,d:"2026-06-01"}}},{v:1,log:[],profile:{t:7,aim:{t:7,del:true}}}).profile.aim.del`), true);
+});
+
+test('objectif abîmé ou mouvement retiré du profil : ignoré sans erreur', t => {
+  for (const a of ['x', { t: 1 }, aim({ kg: 'abc' }), aim({ n: 9 }), aim({ id: 'inconnu' }), aim({ d: null })]) {
+    const c = open(t, four(3), profile({ aim: a }));
+    assert.equal(c.run('aimOf()'), null);
+    assert.equal(c.run('mainId()'), 'squat');
+    assert.deepEqual(c.errors, []);
+  }
+});

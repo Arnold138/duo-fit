@@ -44,6 +44,9 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 ## Programme
 - Corps homme ou femme, muscles du jour allumés, face et dos.
 - Mouvement du jour : celui fait il y a le plus longtemps ; choix d'un autre mouvement, ou course si le profil court.
+- Objectif de force (un seul à la fois) : mouvement, charge visée (le lest pour un mouvement lesté), 1 à 3 séances de ce mouvement par semaine ; modifier, retirer, atteint quand la charge est vraiment soulevée.
+- Plan de l'objectif : durée en fourchette (jamais une date), paliers, deux prochaines séances complètes ; carte avec la progression en haut de Programme.
+- Avec un objectif, le mouvement visé revient plus souvent, sans dépasser le nombre choisi sur 7 jours ni deux séances de suite, et jamais si une douleur le bloque. Sans objectif : rotation inchangée.
 - Séances force, hypertrophie, mixte ; jamais deux fois de suite le même type ; type modifiable ; 45 min au plus, durée affichée.
 - Top set, back-offs, volume et accessoires, chacun avec séries, reps, charge et RPE (accessoires : charge libre) ; échauffement dont la montée suit le top set ; e1RM et cycle.
 - Curseur « Ma forme », de « Épuisé » à « Au top » : charge, séries et phrase changent en direct ; choix gardé pour la journée.
