@@ -86,6 +86,7 @@ test('créer, modifier et retirer un objectif depuis l’écran', t => {
   assert.ok(c.$('aim-save').disabled);
   c.type('aim-kg', '150');
   assert.ok(!c.$('aim-save').disabled);
+  q(c, '[data-aimme="0"]').click(); // progression simple ; la méthode par phases est testée dans methode.test.mjs
   c.click('aim-save');
   const a = c.saved().profile.aim;
   assert.deepEqual([a.id, a.kg, a.n, a.d], ['bench', 150, 2, TODAY]);

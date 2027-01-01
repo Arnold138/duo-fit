@@ -223,6 +223,15 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Choix du mouvement** (`aimDue`) : le mouvement visé revient quand c'est son tour, jamais deux séances de suite ni plus que le nombre choisi sur 7 jours. Sans objectif, la rotation ne change pas. Avec un objectif, chaque mouvement prend le type (force, hypertrophie, mixte) qu'il attend depuis le plus de séances, sans répéter la dernière séance et en tenant compte des mouvements qui suivent : aucun type n'est sauté (`nextStyle`). Les charges sont calculées comme avant.
 - Pas encore là : test de record selon la forme, exercices choisis d'après le blocage en vidéo.
 
+## v1.29 — Méthode par phases pour un objectif de force
+
+- **Facultatif**, pour tous les mouvements et les deux profils (`profile.aim.m={d,b,v}`). Sans elle, rien ne change.
+- **Rôles** (`roleFor`) : simple lourd, volume, puis les variantes choisies. Le rôle est noté avec la séance (`role`, facultatif), une variante est notée sous son propre nom et compte pour le mouvement visé.
+- **Phases** (`PHASE`) : volume, charge, pic, test. Les répétitions baissent, la charge monte, la dernière semaine est allégée. Seules les semaines travaillées comptent.
+- **Jusqu'à 4 fois par semaine** : 3 les deux premières semaines. Les séances en plus (`meMore`) sont courtes et se posent sur un mouvement qui ne prend pas les mêmes muscles ; jamais avec fatigue, douleur, reprise ou peu de temps.
+- **Bilan tous les 28 jours** (`meAdj`), recalculé depuis le journal : garder, une série de plus, une autre variante, ou une séance de moins. Les seuils sont des choix prudents, pas des résultats d'étude.
+- **Charges d'une variante** : coefficient du catalogue, puis tes propres séances dès qu'il y en a deux (`varK`).
+
 ## v1.28.2 — Séance du jour : plus rien ne se perd
 
 - **Quitter** : avec au moins une série validée, l'appli demande (continuer, mettre en pause, supprimer). La séance en cours est gardée sur l'appareil (`duofit:cur`) et se reprend dans Programme, même si l'iPhone ferme l'appli. Jamais terminée : au retour un autre jour (plus de 6 h après), ce qui était validé est noté à sa vraie date.
