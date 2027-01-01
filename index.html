@@ -1639,7 +1639,7 @@ function openPlanSheet(){ const R=planBlocks(), L=R.list.filter(B=>!B.block), mu
   if(!mus.length){ if(L.some(B=>B.run)){ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null,L.find(B=>B.run)); } return; }
   const multi=mus.length>1, rows=mkRows(R.list), B0=lv=>planBlocks({lvl:lv,t:FT[lv],why:[]}).list;
   const wu=mus[0];
-  RS.end=0; CUR={wu:wu.add?null:wu.id,ramp:[],rows,run:L.some(B=>B.run),feel:FEELN[R.F.lvl],lvl:R.F.lvl,plvl:R.F.lvl,mk:lv=>mkRows(B0(lv)),acc:lv=>B0(lv).filter(B=>CUR.rows.some(r=>r.exId===B.id)).flatMap(B=>B.acc.filter(a=>!a.off)),note:"",msg:[]};
+  RS.end=0; CUR={wu:wu.add?null:wu.id,ramp:[],rows,run:L.find(B=>B.run)||null,feel:FEELN[R.F.lvl],lvl:R.F.lvl,plvl:R.F.lvl,mk:lv=>mkRows(B0(lv)),acc:lv=>B0(lv).filter(B=>CUR.rows.some(r=>r.exId===B.id)).flatMap(B=>B.acc.filter(a=>!a.off)),note:"",msg:[]};
   $("pl-ttl").textContent=multi?"Séance du jour":mus[0].nm; renderPlanSheet(); sheet("sh-plan"); }
 const rowAdded=r=>isAdded(r.exId);
 const rowShow=(r,l)=>showAny(r.exId,l);
@@ -2216,7 +2216,7 @@ function runPlan(o){ o=o||{}; const F=o.F||formNow(), pz=painOf(ZC.__run), PR=pa
   else if(PR.m==="leger"){ B.txt+=" · durée −25 %, terrain plat"; why.push(`${pz.zone} ${pz.raw}/10 : course raccourcie de 25 %, terrain plat`); }
   if(F.lvl>1&&PR.m!=="variante"){ B.cap=runCap(); if(B.cap&&PR.m==="leger") B.cap.cap=Math.floor(B.cap.max*7.5+1e-6)/10; }
   const vd=bestVdot(TD,90); if(vd&&F.lvl>1) B.pace=easyP(vd);
-  const A=o.add||PR.m==="variante"?null:raOf(); if(A&&!A.done) raApply(B,A,F,PR,o.max); // objectif de course : la séance du plan remplace le footing
+  const A=o.add||PR.m==="variante"?null:raOf(); if(A&&!A.done) raApply(B,A,F,PR,o.max); else if(o.add&&raOf()) B.rt="E"; // objectif de course : la séance du plan remplace le footing
   return B; }
 /* Choix du jour : mouvement prévu (rotation), « à la place » ou « en plus » */
 const PK={pick:null,add:[],mode:"swap",style:null};
@@ -2457,11 +2457,11 @@ function raOf(){ const a=D.profile.aimRun; if(!a||typeof a!=="object"||a.del||!r
   const hit=live().find(e=>e.kind==="run"&&e.run&&e.date>=a.d&&raHit(e.run,a.km,a.sec)); return {km:a.km,sec:+a.sec,n:Math.round(a.n),d:a.d,done:hit?hit.date:null}; }
 /* Objectif couru : au moins la distance (à 0,5 % près, pour les arrondis), à l'allure visée ou plus vite */
 const raHit=(r,km,sec)=>r.km>=km*.995&&r.sec>0&&r.sec/Math.max(r.km,km)<=sec/km+1e-6&&r.sec/r.km<=sec/km*1.005;
-/* Courses du journal avec leur type. Sans type noté : depuis la création de l'objectif, la course compte pour la séance que le plan attendait (sauf distance qui ne colle pas) ;
+/* Courses du journal avec leur type. Sans type noté : depuis la création de l'objectif, la course compte pour la séance que le plan attendait (sauf distance trop courte : footing, ou bien plus longue : sortie longue) ;
    avant, une sortie proche de la plus longue des 30 jours d'avant compte comme sortie longue. */
 function raRuns(){ const T=todayISO(), A=raOf(), R=live().filter(e=>e.kind==="run"&&e.run&&e.run.km>0&&e.date<=T&&e.date>=isoDay(addD(dayStart(T),-90))), out=[];
   R.forEach((e,i)=>{ const f=isoDay(addD(dayStart(e.date),-30)), m=Math.max(0,...R.slice(0,i).filter(x=>x.date>=f).map(x=>x.run.km)), km=e.run.km; let rt=RTK[e.run.type];
-    if(!rt){ rt=m&&km>=.9*m?"L":"E"; if(A&&!A.done&&e.date>=A.d&&m>=3){ const w=raOrder(A,m*1.1,out)[0]; rt=w==="L"?(km>=.7*m?"L":"E"):km>1.05*m?"L":w; } }
+    if(!rt){ rt=m&&km>=.9*m?"L":"E"; if(A&&!A.done&&e.date>=A.d&&m>=3){ const w=raOrder(A,m*1.1,out)[0]; V=bestVdot(e.date,90), b=V&&(w==="F"||w==="S")?raBlock(w,A,V,Math.min(m*1.1,raD(A.km).lmax),MAXMIN):null; rt=km>1.11*m?"L":w==="L"?(km>=.7*m?"L":"E"):b&&km<.8*b.km?"E":w; } }
     out.push({date:e.date,rt}); }); return out; }
 const raAgo=d=>diffDays(dayStart(todayISO()),dayStart(d));
 const raNear=rt=>raRuns().some(r=>r.rt===rt&&raAgo(r.date)<=1);
@@ -2635,7 +2635,7 @@ function saveSession(){ const done=CUR.rows.filter(r=>r.done); if(!done.length){
     ex:rest.map(x=>({id:x.id,style:x.style,target:x.target,topRpe:x.topRpe,sets:x.sets,peff:x.peff})),items:rest.flatMap(x=>x.items)});
   const goRun=CUR.run; PK.pick=null; PK.add=[]; PK.style=null; P.pick=null; persist(); rebuild(); sheet(null); renderAll(); showTab("journal");
   toast(`${names.join(" + ")} enregistré · ${done.length} série${done.length>1?"s":""}`); success();
-  if(goRun) setTimeout(()=>{ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null); },800); }
+  if(goRun) setTimeout(()=>{ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null,goRun); },800); }
 /* ===== Récap du jour : héros + escalier ===== */
 let SHOWPLAN=false;
 const rpeColor=p=>p==null?"var(--surface3)":p<7?"var(--rpe1)":p<8?"var(--rpe2)":p<9?"var(--accent)":p<9.5?"var(--warn)":"var(--bad)";

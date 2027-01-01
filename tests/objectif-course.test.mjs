@@ -196,3 +196,23 @@ test('durée et volume : tiennent compte des séances vraiment possibles', t => 
   const span = g => open(t, base, profile({ goal: g, aimRun: goal({ n: 4 }) })).run('raMonths(41.5,45.3,raN(raOf()),1)');
   assert.ok(span(2) > span(4) && span(4) > span(6));
 });
+
+test('petit footing sans type : ne compte ni comme fractionné ni comme seuil', t => {
+  const p = profile({ aimRun: goal({ d: day(16) }) }), L = course(16, 9.1, 3300, 'Sortie longue');
+  const c = open(t, [base[0], L, ...[12, 8, 4].map(n => course(n, 3.3, 1200)), free('b', day(1), 'bench', S(100))], p);
+  assert.equal(B(c).rt, 'F');
+  const legs = [free('s', day(9), 'squat', S(170)), free('b', day(5), 'bench', S(100)), free('d', day(4), 'dip', S(30)), free('u', day(3), 'pull', S(30))];
+  assert.equal(open(t, [base[0], L, ...legs, course(1, 2.5, 960)], p).run('mainId()'), 'squat');
+});
+
+test('course « En plus » ou après la muscu : le type du plan est prérempli', t => {
+  const c = open(t, [...base, free('b', day(1), 'bench', S(100))], profile({ aimRun: goal() }));
+  c.window.eval('PK.add=["dip"];openPlanSheet()'); assert.equal(c.run('CUR.run.rt'), 'F');
+  c.window.eval('PK.pick="dip";PK.add=["__run"];openPlanSheet()'); assert.equal(c.run('CUR.run.rt'), 'E');
+  c.window.eval('openRun(null,CUR.run)'); assert.equal(c.run('RN.type'), 'Footing');
+});
+
+test('seuil sans type un peu plus long que la plus longue sortie : compte comme seuil', t => {
+  const log = [course(20, 5, 1680), course(14, 4.4, 1560, 'Fractionné'), course(8, 5.5, 2000, 'Sortie longue'), course(4, 6, 2040), free('b', day(1), 'bench', S(100))];
+  assert.equal(B(open(t, log, profile({ aimRun: goal({ km: 21.0975, sec: 6600, n: 2, d: day(14) }) }))).rt, 'L');
+});
