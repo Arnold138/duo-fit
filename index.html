@@ -1959,7 +1959,7 @@ function recAll(){ const by={}, out={};
         else if(up&&pend!=null&&pend>from+.4){ k="conf"; conf=Math.min(d.e1,pend); pend=null; }
         else if(up){ k="est"; pend=d.e1; }
         if(hv[1]>mx&&d.date>=REC_NEW&&k!=="real"){ k="real"; set=hv; } }
-      if(conf==null) conf=d.e1; prior.push(...d.sets); return {date:d.date,e1:d.e1,from,kind:k,set}; }); });
+      if(conf==null||(!up&&d.e1!=null&&from>conf&&d.e1>conf)) conf=d.e1; prior.push(...d.sets); return {date:d.date,e1:d.e1,from,kind:k,set}; }); });
   return out; }
 const recDay=(id,k)=>(recAll()[id]||[]).find(x=>x.date===k)||null;
 function exBase(id){

@@ -71,6 +71,13 @@ test('record : une référence corrigée à la baisse ne bloque plus les records
   assert.deepEqual(a.run('recAll().squat.map(x=>x.kind)'), [null, null, 'real', 'real']);
 });
 
+test('record : référence corrigée à la baisse, une séance moins bonne qu’une ancienne n’est pas un record', t => {
+  const go = (L, refh) => open(t, L.map(([day, s]) => free('r' + day, `2027-01-${day}`, 'squat', [s])), withRef([5, 100, 8], { refh })).run('recAll().squat.map(x=>x.kind)');
+  const typo = { [BASE]: [5, 200, 8], '2027-01-15': [5, 100, 8] };
+  assert.deepEqual(go([['05', [5, 80, 8]], ['10', [5, 150, 8]], ['20', [5, 140, 8]], ['24', [5, 140, 8]]], typo), [null, null, null, null]);
+  assert.deepEqual(go([['05', [5, 80, 8]], ['10', [5, 150, 8]], ['20', [6, 135, 8]], ['24', [5, 155, 8]]], typo), [null, null, null, 'real']);
+});
+
 test('record : les séances d’avant 2027 gardent l’ancienne règle', t => {
   const a = open(t, [free('a', '2026-06-01', 'squat', [[5, 80, 8]]), free('b', '2026-06-08', 'squat', [[5, 85, 8]])], withRef([5, 100, 8]));
   assert.equal(a.run('stStats(myP()).prs'), 1);
