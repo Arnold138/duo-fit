@@ -1522,7 +1522,7 @@ function repCalc(){ const T=todayISO(), D0={}, o={cut:0,k:0,by:{},done:[],back:n
     if(k>c){ c=o.k=k; o.back=d; o.gap=g; o.n=0; o.done=[]; } else o.n++; o.cut=c;
     if(d<T){ o.by[d]={}; D0[d].forEach(f=>{ o.by[d][f]=repOf(o,f,d); }); D0[d].forEach(f=>{ if(!o.done.includes(f)) o.done.push(f); }); } }); return o; }
 const repOf=(o,f,d)=>o.back&&!o.done.includes(f)&&diffDays(dayStart(d),dayStart(o.back))<42?Math.max(o.cut,o.k/2):o.cut;
-const repCut=id=>repOf(REP,famOf(id),todayISO()), repWas=(id,d)=>(REP.by[d]||{})[famOf(id)]||0;
+const repCut=id=>repOf(REP,famOf(id),todayISO()), repWas=(id,d)=>d===todayISO()?repCut(id):(REP.by[d]||{})[famOf(id)]||0;
 /* Charge de reprise. Au poids du corps, on enlève du lest, sans ajouter plus de 10 % du poids du corps en aide. */
 function repLoad(id,l,st){ const c=repCut(id), f=1-c, bw=S.me.bw; if(!c) return l; if(!isAdded(id)) return l<=20?l:Math.max(20,Math.min(l-st,round(l*f,st)));
   const lo=l>0?0:l-round(bw*.1,st); return Math.min(l,Math.max(lo,round((l+bw)*f-bw,st))); }
@@ -1855,12 +1855,15 @@ $("su-body").addEventListener("click",ev=>{ const b=ev.target.closest("button");
   else return;
   SU.err=""; tap(); renderSetup(); });
 const isAddedSU=id=>{ const c=setupItems().find(x=>x.id===id); return c&&c.type==="added"; };
+/* Référence changée après coup : elle est datée, pour que les records déjà gagnés restent. */
+function refHist(id,ref){ const old=cInfo(id), was=old&&old.ref; if(was&&String(was)===String(ref)) return old.refh; if(!D.log.some(e=>!e.del&&(e.items||[]).some(it=>it.ex===id))) return null;
+  return {...((old&&old.refh)||(was?{"2000-01-01":was}:{})),[isoDay(new Date())]:ref}; }
 function saveSetup(){
   const name=(SU.name||"").trim(); const ids=setupItems().filter(x=>SU.sel[x.id]);
   if(!name){ SU.err="Indique ton prénom."; renderSetup(); return; }
   if(!ids.length){ SU.err="Choisis au moins un exercice."; renderSetup(); return; }
   const bw=SU.bw; S.me.bw=bw;
-  const ex=ids.map(x=>{ const s=SU.sel[x.id], e=e1For(x.type,s.load,s.reps,s.rpe); return {id:x.id,name:x.name,type:x.type,e1:Math.round((e??s.load)*10)/10,ref:[s.reps,s.load,s.rpe]}; });
+  const ex=ids.map(x=>{ const s=SU.sel[x.id], e=e1For(x.type,s.load,s.reps,s.rpe); const o={id:x.id,name:x.name,type:x.type,e1:Math.round((e??s.load)*10)/10,ref:[s.reps,s.load,s.rpe]}, h=refHist(x.id,o.ref); if(h) o.refh=h; return o; });
   setBw(bw);
   Object.assign(D.profile,{kind:"custom",name,gender:SU.gender,bw,age:SU.age||undefined,height:SU.height||undefined,ex,minEx:Math.min(SU.min,ex.length),maxEx:Math.min(SU.max,ex.length),run:SU.run,t:Date.now()});
   persist(); rebuild(); sheet(null); $("welcome").hidden=true; renderAll(); showTab("journal");
@@ -1938,15 +1941,20 @@ function cvHist(id){ const m=new Map(); exHist(id).forEach(x=>{ if(x.low) return
    real : charge jamais soulevée, ou 1RM estimé battu avec des reps jamais faites à cette charge. conf : 1RM estimé battu sur deux séances.
    est : 1RM estimé battu une seule fois, sur une série déjà faite (seul le RPE change) : à confirmer. Avant REC_NEW, l'ancienne règle reste : aucun trophée gagné ne disparaît. */
 const REC_NEW="2027-01-01", isRec=x=>x.kind==="real"||x.kind==="conf";
+/* Références déclarées au profil : un record doit les dépasser. d : la référence compte pour les séances d'après ce jour (x.refh = {"AAAA-MM-JJ":[reps,charge,rpe]}, écrit quand on change de référence). */
+function recRefs(id){ const o=[], add=(d,s,k)=>o.push({d,set:[s[0],s[1]],e1:e1Any(id,s[1],s[0],s[2]??null,k)});
+  if(kind()==="arnold"){ REFS.forEach(r=>r.items.forEach(it=>{ if(it.ex===id) it.sets.forEach(s=>add(r.date,s,r.date)); })); if(SEED[id]) o.push({d:"2000-01-01",set:null,e1:SEED[id].v}); return o; }
+  const x=cInfo(id); if(!x) return o; if(x.refh) Object.entries(x.refh).forEach(([d,s])=>add(d,s,d)); else if(x.ref) add("2000-01-01",x.ref,"2000-01-01"); else if(x.e1!=null) o.push({d:"2000-01-01",set:null,e1:x.e1}); return o; }
 function recAll(){ const by={}, out={};
   live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.var||!it.sets) return; (it.sets||[]).forEach(([r,l,p])=>{ if(!(r>=1)||l==null||isNaN(l)) return;
     const L=by[it.ex]=by[it.ex]||[]; let d=L[L.length-1]; if(!d||d.date!==e.date) L.push(d={date:e.date,e1:null,top:null,sets:[]});
     d.sets.push([r,l]); const v=r<=12?e1Any(it.ex,l,r,p??null,e.date):null; if(v!=null&&(d.e1==null||v>d.e1)){ d.e1=v; d.top=[r,l]; } }); }); });
-  Object.entries(by).forEach(([id,L])=>{ let conf=null, pend=null; const prior=[]; out[id]=L.map(d=>{ let k=null, set=d.top; const from=conf, up=d.e1!=null&&conf!=null&&d.e1>conf+.4, done=x=>prior.some(y=>y[1]>=x[1]&&y[0]>=x[0]);
-      if(prior.length){ const mx=Math.max(...prior.map(x=>x[1])), hv=d.sets.reduce((a,x)=>x[1]>a[1]?x:a);
+  Object.entries(by).forEach(([id,L])=>{ let conf=null, pend=null; const prior=[], refs=recRefs(id); out[id]=L.map(d=>{ const rf=d.date<REC_NEW?[]:refs.filter(x=>x.d<d.date); if(conf!=null) conf=Math.max(conf,...rf.map(x=>x.e1??-1e9));
+      let k=null, set=d.top; const seen=[...prior,...rf.map(x=>x.set).filter(Boolean)], from=conf, up=d.e1!=null&&conf!=null&&d.e1>conf+.4, done=x=>seen.some(y=>y[1]>=x[1]&&y[0]>=x[0]);
+      if(prior.length){ const mx=Math.max(...seen.map(x=>x[1])), hv=d.sets.reduce((a,x)=>x[1]>a[1]?x:a);
         if(d.date<REC_NEW){ if(up){ k="real"; conf=d.e1; } }
         else if(up&&!done(d.top)){ k="real"; conf=d.e1; pend=null; }
-        else if(up&&pend!=null){ k="conf"; conf=Math.min(d.e1,pend); pend=null; }
+        else if(up&&pend!=null&&pend>conf+.4){ k="conf"; conf=Math.min(d.e1,pend); pend=null; }
         else if(up){ k="est"; pend=d.e1; }
         if(hv[1]>mx&&d.date>=REC_NEW&&k!=="real"){ k="real"; set=hv; } }
       if(conf==null) conf=d.e1; prior.push(...d.sets); return {date:d.date,e1:d.e1,from,kind:k,set}; }); });
@@ -1976,8 +1984,9 @@ function coachState(){
     else (e.ex||[]).forEach(r=>{ if(r.topRpe!=null&&r.target!=null) drifts.push(r.topRpe-r.target); }); });
   const drift=drifts.length?drifts.reduce((a,b)=>a+b,0)/drifts.length:0;
   const drops=[]; profileMoves().forEach(id=>{ const h=exHist(id).filter(x=>!x.low); if(h.length<4||h.slice(-2).some(x=>repWas(id,x.date))) return;
-    const tot=x=>x.e1+(isAdded(id)?bwAt(x.date):0), ratio=i=>{ const prev=h.slice(Math.max(0,i-3),i).map(tot); return tot(h[i])/(prev.reduce((a,b)=>a+b,0)/prev.length); };
-    if(ratio(h.length-1)<0.97&&ratio(h.length-2)<0.97) drops.push(id); });
+    /* k : poids de corps pris à cette date pour toutes les séances comparées ; sans k, chacune garde le sien. Il faut une baisse dans les deux cas : perdre ou prendre du poids n'est pas une baisse de performance. */
+    const tot=(x,k)=>isAdded(id)?e1Any(id,x.top[1],x.top[0],x.top[2],k||x.date)+bwAt(k||x.date):x.e1, ratio=(i,k)=>{ const prev=h.slice(Math.max(0,i-3),i).map(x=>tot(x,k)); return tot(h[i],k)/(prev.reduce((a,b)=>a+b,0)/prev.length); };
+    if([h.length-1,h.length-2].every(i=>ratio(i)<0.97&&ratio(i,h[i].date)<0.97)) drops.push(id); });
   const last=L.filter(e=>e.kind==="plan"||e.kind==="plan2"||e.kind==="free").slice(-1)[0];
   if(last&&daysAgo(last.date)<=4){ if(last.feel==="Frais"||last.feel==="Au top") score+=6; if(last.feel==="Fatigué"||last.feel==="Épuisé"){ score-=12; why.push("Tu étais fatigué à la dernière séance"); } }
   if(acwr!=null){ if(acwr>1.5){ score-=18; why.push(`Charge des 7 derniers jours très haute (×${fmt1(acwr)} ta moyenne)`); }
@@ -2788,11 +2797,11 @@ function bilan(k){ const b=bilanW(k), f=live().find(e=>e.kind!=="pain"&&e.date<=
 /* ----- Force mesurée (v1.25) -----
    Tendance du 1RM estimé sur 8 semaines, poids du corps compris pour les mouvements lestés. Il faut 4 séances du mouvement étalées sur 3 semaines.
    Pente de Theil-Sen (médiane des pentes entre séances, peu sensible à une mauvaise séance). « En hausse » ou « en baisse » seulement si l'écart dépasse 1,5 %
-   et le bruit des séances (seuil de Student à 10 %) ; sinon « stable », ou « à confirmer » si l'écart atteint 3 % sans dépasser le bruit. Séances notées fatigué écartées. Sans assez de RPE : meilleure séance de chaque semaine, toutes calculées sans RPE, sans les séances légères. */
-function mesure(k){ const from=isoDay(addD(dayStart(k),-55)), by={}, seen={}, lowOf={}, isLow=(id,e)=>(lowOf[id]=lowOf[id]||new Set(exHist(id).filter(x=>x.low).map(x=>x.id))).has(e.id);
+   et le bruit des séances (seuil de Student à 10 %) ; sinon « stable », ou « à confirmer » si l'écart atteint 3 % sans dépasser le bruit. Séances notées fatigué et séries allégées d'une reprise (RPE 7 ou moins, ou sans RPE) écartées. Sans assez de RPE : meilleure séance de chaque semaine, toutes calculées sans RPE, sans les séances légères. */
+function mesure(k){ const from=isoDay(addD(dayStart(k),-55)), by={}, seen={}, lowOf={}; let rep=false; const isLow=(id,e)=>(lowOf[id]=lowOf[id]||new Set(exHist(id).filter(x=>x.low).map(x=>x.id))).has(e.id);
   live().forEach(e=>{ if(e.date<from||e.date>k||e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.var||!it.sets) return; const ad=isAdded(it.ex), pe=(e.kind==="plan2"?((e.ex||[]).find(x=>x.id===it.ex)||{}).peff:e.peff)||0, o=by[it.ex]=by[it.ex]||{ok:{},no:{}};
     it.sets.forEach(([r,l,p])=>{ if(!(r>=1&&r<=12)||l==null||isNaN(l)) return; const v=e1Any(it.ex,l,r,p??null,e.date); if(v==null) return; (seen[it.ex]=seen[it.ex]||new Set()).add(e.date); if(tiredE(e,pe)) return;
-      const t=ad?v+bwAt(e.date):v, u=p==null?t:(x=>x==null?null:ad?x+bwAt(e.date):x)(e1Any(it.ex,l,r,null,e.date)); if(!(t>0)||r>10||(p!=null&&p<6)) return;
+      const t=ad?v+bwAt(e.date):v, u=p==null?t:(x=>x==null?null:ad?x+bwAt(e.date):x)(e1Any(it.ex,l,r,null,e.date)); if(!(t>0)||r>10||(p!=null&&p<6)) return; if((p==null||p<=7)&&repWas(it.ex,e.date)){ rep=true; return; } // reprise : série allégée exprès
       if(p!=null) o.ok[e.date]=Math.max(o.ok[e.date]||0,t); if(u>0&&!isLow(it.ex,e)) o.no[e.date]=Math.max(o.no[e.date]||0,u); }); }); });
   const med=a=>{ const x=a.slice().sort((p,q)=>p-q), m=x.length>>1; return x.length%2?x[m]:(x[m-1]+x[m])/2; };
   const rows=[], wait=[];
@@ -2805,13 +2814,13 @@ function mesure(k){ const from=isoDay(addD(dayStart(k),-55)), by={}, seen={}, lo
     const tm=P.reduce((a,x)=>a+x[0],0)/n, sd=Math.sqrt(P.reduce((a,[x,y])=>a+(y-c-m*x)**2,0)/(n-2)), se=sd/Math.sqrt(P.reduce((a,x)=>a+(x[0]-tm)**2,0))*span, pct=kg/base*100;
     rows.push({id,n:N,kg,pct,weeks:Math.max(3,Math.round(span/7)),st:Math.abs(pct)>=1.5&&Math.abs(kg)>=(1.645+2.5/(n-2))*se?(kg>0?1:-1):0}); });
   rows.forEach(r=>{ r.nc=!r.st&&Math.abs(r.pct)>=3; }); // écart visible mais séances trop irrégulières pour trancher
-  const o=(a,b)=>(LIFTS.includes(b.id)-LIFTS.includes(a.id))||b.n-a.n; return {rows:rows.sort(o),wait:wait.sort((a,b)=>b.n-a.n)}; }
+  const o=(a,b)=>(LIFTS.includes(b.id)-LIFTS.includes(a.id))||b.n-a.n; return {rep,rows:rows.sort(o),wait:wait.sort((a,b)=>b.n-a.n)}; }
 const sKg=x=>`${x>=0?"+":"−"}${fmt1(Math.abs(x))} kg`, sPct=x=>Math.abs(x)<.05?"0 %":`${x>0?"+":"−"}${fmt1(Math.abs(x))} %`;
 function msRow(r){ const c=r.st>0?"var(--partner)":r.st<0?"var(--warn)":"var(--fg)", ad=isAdded(r.id);
   return `<div class="frow" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-size:15.5px;font-weight:600">${esc(exById(r.id).name)}</div><div class="note" style="padding:1px 0 0">${r.n} séances en ${r.weeks} semaines${ad?" · poids du corps compris":""}</div></div>
     <div style="text-align:right;flex:none"><b class="num" style="font-size:19px;color:${c}">${r.st?sKg(r.kg):r.nc?"À confirmer":"Stable"}</b><div class="note num" style="padding:0">${r.st>0?"En hausse · ":r.st<0?"En baisse · ":""}${sPct(r.pct)}</div></div></div>`; }
 function msHTML(M){ const w=M.wait[0], p=n=>`${n} séance${n>1?"s":""} utilisable${n>1?"s":""}`;
-  return `<div class="section-h" style="margin-top:0"><h2>Force mesurée</h2><span>8 dernières semaines</span></div><div class="card" id="bl-ms">${M.rows.length?M.rows.slice(0,3).map(msRow).join(""):`<div class="note" style="padding:4px 0">Il faut 4 séances d'un même mouvement, sur au moins 3 semaines, avec des séries de 10 reps au plus, à RPE 6 ou plus. Sans RPE, une seule séance compte par semaine.${w?` ${esc(exById(w.id).name)} : ${p(w.n)}${w.n>1?` sur ${w.span} jours`:""} pour l'instant.`:""}</div>`}</div>`; }
+  return `<div class="section-h" style="margin-top:0"><h2>Force mesurée</h2><span>8 dernières semaines</span></div><div class="card" id="bl-ms">${M.rows.length?M.rows.slice(0,3).map(msRow).join(""):`<div class="note" style="padding:4px 0">Il faut 4 séances d'un même mouvement, sur au moins 3 semaines, avec des séries de 10 reps au plus, à RPE 6 ou plus. Sans RPE, une seule séance compte par semaine.${M.rep?" Les séances allégées de ta reprise ne comptent pas.":""}${w?` ${esc(exById(w.id).name)} : ${p(w.n)}${w.n>1?` sur ${w.span} jours`:""} pour l'instant.`:""}</div>`}</div>`; }
 
 /* ----- Bulle du jour ----- */
 const BL={adv:false};

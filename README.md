@@ -210,3 +210,9 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Records** (`recAll`) : fêté si la charge ou les reps n'ont jamais été faites, ou si le 1RM estimé est battu sur deux séances. Sinon « à confirmer ». Les séances d'avant le 01/01/2027 gardent l'ancienne règle, donc aucun trophée ne disparaît.
 - **Alerte « Performance en baisse »** : tractions et dips comparés poids du corps compris. Avant, réduire l'aide pouvait passer pour une baisse.
 - **Poids de corps daté** : `profile.bwh` (`{"AAAA-MM-JJ": kg}`, facultatif). Changer son poids ne modifie plus les anciennes tractions et dips. `mergeStates` réunit les pesées des deux appareils. Le profil affiche la moyenne sur 7 jours et l'évolution sur 30 jours.
+
+## v1.26 — Trois corrections de calcul
+- **Alerte « Performance en baisse »** : une perte de poids saisie d'un coup ne déclenche plus l'alerte aux tractions et aux dips. Il faut une baisse avec le poids de chaque séance **et** à poids de corps égal.
+- **Records** : plus de record fêté sous la référence déclarée au profil (`recRefs`). Les séances d'avant le 01/01/2027 gardent l'ancienne règle. Si la référence change alors que le mouvement est déjà noté, elle est datée dans un champ facultatif, `profile.ex[].refh` (`{"AAAA-MM-JJ": [reps, charge, RPE]}`) : les records déjà gagnés restent.
+- **Force mesurée** : les séries allégées d'une reprise (RPE 7 ou moins, ou sans RPE) ne comptent plus. Une série plus dure compte. Quand il manque des séances, le bilan le dit.
+- **Reprise** : la séance allégée du jour est reconnue tout de suite (`repWas`). Avant, elle faisait baisser le 1RM jusqu'au lendemain.
