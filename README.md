@@ -223,6 +223,10 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 - **Choix du mouvement** (`aimDue`) : le mouvement visé revient quand c'est son tour, jamais deux séances de suite ni plus que le nombre choisi sur 7 jours. Sans objectif, la rotation ne change pas. Avec un objectif, chaque mouvement prend le type (force, hypertrophie, mixte) qu'il attend depuis le plus de séances, sans répéter la dernière séance et en tenant compte des mouvements qui suivent : aucun type n'est sauté (`nextStyle`). Les charges sont calculées comme avant.
 - Pas encore là : test de record selon la forme, exercices choisis d'après le blocage en vidéo.
 
+## v1.28.1 — Référence du couché corrigée
+
+- Profil Arnold seulement : la référence de juin 2025 était une faute de frappe, 145 devient 150 @9,5. La base de départ du couché passe de 136 à 141 kg. Dès qu'un couché est noté avec un RPE, ce sont les séances notées qui fixent les charges. La référence reste la barre à dépasser pour fêter un record à partir du 04/01/2027.
+
 ## v1.28 — Objectif de course dans Programme
 - **Objectif** : 5 km, 10 km, semi ou marathon, un temps visé et 2 à 4 sorties par semaine (`profile.aimRun`, facultatif ; `mergeStates` garde le plus récent). Il vit à côté de l'objectif de force, dans la même carte et le même panneau.
 - **Séances** (`raBlock`) : fractionné (≈ 97,5 % de VO2max, ≈ 8 % des km de la semaine, répétitions de 1 à 5 min), seuil (≈ 87 %, ≈ 10 %), sortie longue (+10 % au plus de la plus longue des 30 derniers jours), footing. Allures tirées du VDOT de la meilleure sortie des 90 derniers jours. Repères de volume : Daniels (vdoto2.com). Sous 5 km de sortie longue, on allonge d'abord.
