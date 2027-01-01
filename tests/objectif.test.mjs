@@ -226,3 +226,20 @@ test('régularité : séances faites sur 4 semaines, et durée à ce rythme', t 
   const n = open(t, log, p({ d: day(5) })); n.run('openAim(),0'); assert.doesNotMatch(n.$('aim-body').textContent, /dernières semaines/); // trop tôt pour juger
   const z = open(t, [], p({ d: day(28) })); z.run('openAim(),0'); assert.match(z.$('aim-body').textContent, /0\/8/); assert.doesNotMatch(z.$('aim-body').textContent, /NaN|undefined/);
 });
+
+test('ancien record : ne rallonge jamais la durée (débutant, progression rapide)', t => {
+  const c = open(t, [20, 13, 6].map(n => free('b' + n, day(n), 'bench', S(60, 5, 8))), profile({ goal: 4 }));
+  for (const yrs of [0, 1, 2, 3, 4]) for (const k of [1, 3]) for (const pr of [76, 85, 90, 120]) for (const f of [.65, 1.25]) {
+    const m = x => c.run(`(D.profile.yrs=${yrs},aimMonths("bench",74,90,{...aimPace({id:"bench",n:2,pr:${x}}),c:${k}},${f}))`);
+    assert.ok(m(pr) <= m('null') + .05, `${yrs} ${k} ${pr} ${f} : ${m(pr)} contre ${m('null')}`);
+  }
+});
+
+test('régularité : suivre Programme à la lettre n’est jamais compté comme irrégulier', t => {
+  for (const [g, gaps] of [[2, [3, 4]], [3, [2, 2, 3]], [4, [1, 2, 1, 3]], [5, [1, 1, 2, 1, 2]]]) for (const n of [1, 2, 3]) {
+    const c = open(t, four(3), profile({ goal: g, aim: aim({ n }) }));
+    const r = c.run(`(()=>{ const R=Date; let now=R.now(); window.Date=class extends R{ constructor(...a){ if(a.length) super(...a); else super(now); } static now(){ return now; } };
+      for(let w=0;w<6;w++) for(const g of ${JSON.stringify(gaps)}){ now+=g*864e5; const m=mainId(); D.log.push({id:"s"+now,t:now,date:todayISO(),kind:"free",j:1,items:[{ex:m,sets:[[3,m==="bench"?117.5:m==="squat"?170:30,8]]}]}); rebuild(); } return aimReg(aimOf()); })()`);
+    assert.doesNotMatch(r, /À ce rythme|La durée compte/, `${g} séances, ${n} visées : ${r}`);
+  }
+});
