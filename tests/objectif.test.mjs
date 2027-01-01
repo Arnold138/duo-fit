@@ -90,7 +90,7 @@ test('créer, modifier et retirer un objectif depuis l’écran', t => {
   const a = c.saved().profile.aim;
   assert.deepEqual([a.id, a.kg, a.n, a.d], ['bench', 150, 2, TODAY]);
   const txt = c.$('aim-body').textContent.replace(/\u00a0/g, ' ');
-  for (const k of ['150 kg', 'Durée estimée', 'Prochaines séances', 'RPE', 'puis']) assert.ok(txt.includes(k), k);
+  for (const k of ['150 kg', 'Durée estimée', 'Tes séances types', 'Force', 'Hypertrophie', 'Mixte', 'RPE', 'puis']) assert.ok(txt.includes(k), k);
   assert.match(c.$('pg-aim').textContent, /150\s?kg/);
   q(c, '[data-aimdel]').click();
   assert.equal(c.saved().profile.aim.del, true);
@@ -117,6 +117,38 @@ test('atteint : seulement quand la charge est soulevée, après la création', t
   assert.equal(c.run('aimOf().done'), day(1));
   assert.match(c.$('pg-aim').textContent, /Atteint/);
   assert.equal(c.run('mainId()'), 'squat'); // la rotation normale reprend
+});
+
+test('objectif atteint aujourd’hui : la carte le dit, et le suivant vise plus haut que la charge soulevée', t => {
+  const c = open(t, [...four(3), free('z', day(0), 'bench', S(150, 1, 10))], profile({ aim: aim({ d: day(10) }) }));
+  assert.equal(c.$('plan').hidden, true); // séance du jour faite
+  assert.ok(!c.$('pg-aim').closest('[hidden]'));
+  assert.match(c.$('pg-aim').textContent, /Atteint/);
+  c.run('openAim(true),0');
+  assert.equal(c.$('aim-ttl').textContent, 'Nouvel objectif');
+  assert.ok(+c.$('aim-kg').value > 150);
+  c.type('aim-kg', '150');
+  assert.ok(c.$('aim-save').disabled);
+});
+
+test('types : le mouvement visé fait les trois, force comprise, sans répéter la dernière séance', t => {
+  for (const pas of [[1, 1, 1, 1, 1, 2], [1, 1, 2, 3], [2, 2, 3]]) for (const st of ['force', 'hyper', 'mixte']) {
+    const R = { force: 3, hyper: 9, mixte: 6 };
+    const c = open(t, [free('b', day(3), 'bench', [[R[st], 90, 8]]), free('s', day(1), 'squat', S(170))], profile({ goal: pas.length, aim: aim() }));
+    const o = c.run(`(()=>{ const R=Date; let now=R.now(); const o=[]; window.Date=class extends R{ constructor(...a){ if(a.length) super(...a); else super(now); } static now(){ return now; } };
+      for(let w=0;w<8;w++) for(const g of ${JSON.stringify(pas)}){ now+=g*864e5; const B=planBlocks().list[0]; o.push([B.id,B.style]); D.log.push({id:"s"+now,t:now,date:todayISO(),kind:"plan2",style:B.style,ex:[{id:B.id,style:B.style}],items:[{ex:B.id,sets:[[B.top.reps,B.top.load,B.top.rpe]]}]}); rebuild(); }
+      return o; })()`);
+    for (const k of ['force', 'hyper', 'mixte']) assert.ok(o.filter(([m, s]) => m === 'bench' && s === k).length >= 2, `${k} ${pas} ${JSON.stringify(o)}`);
+    o.forEach(([, s], i) => i && assert.notEqual(s, o[i - 1][1]));
+  }
+});
+
+test('durée : une progression mesurée plus rapide raccourcit la fourchette', t => {
+  const m = pas => { const c = open(t, [35, 28, 21, 14, 7, 1].map((n, i) => free('b' + n, day(n), 'bench', S(105 + i * pas))), profile({ goal: 4, aim: aim() }));
+    return c.run('(p=>[p.k,aimMonths("bench",130,150,p,1)])(aimPace(aimOf()))'); };
+  const a = m(0.75), b = m(1.25), d = m(2.5);
+  assert.deepEqual([a[0], b[0], d[0]], ['up', 'up', 'up']);
+  assert.ok(a[1] > b[1] && b[1] > d[1], `${a} ${b} ${d}`);
 });
 
 test('synchro : l’objectif le plus récent gagne, même si le profil de l’autre appareil est plus récent', t => {

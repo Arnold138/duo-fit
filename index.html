@@ -714,7 +714,7 @@ button.avatar{cursor:pointer}
 .pg-b.go .on{animation:pgOn .7s ease-out both}
 @media (prefers-reduced-motion:reduce){.pg-b.go .on{animation:none}}
 @media (max-height:720px){.pg{gap:10px}.pg #pg-low{gap:10px}.pg-top{padding-bottom:6px}.pg-hero{min-height:208px}.pg-l{gap:8px}.pg-l h2{font-size:25px}.pg-s{margin-top:4px;font-size:14px}.pg-m{gap:4px;font-size:14px}.pg-w{font-size:34px}.pg-f{padding:9px 14px 9px}}
-.aim-0,.aim-c{width:100%;border:0;border-radius:20px;background:var(--surface);color:var(--fg);font:600 16px/1.3 var(--font);text-align:left;cursor:pointer;padding:0 16px}
+#pg-aim:empty{display:none}.aim-0,.aim-c{width:100%;border:0;border-radius:20px;background:var(--surface);color:var(--fg);font:600 16px/1.3 var(--font);text-align:left;cursor:pointer;padding:0 16px}
 .aim-0{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px}.aim-0::after,.aim-h .go::after{content:"";display:inline-block;width:8px;height:8px;margin:0 3px 1px 7px;border:solid var(--fg2);border-width:2.4px 2.4px 0 0;transform:rotate(45deg);flex:none}.aim-c{display:block;padding:12px 16px 13px}
 .aim-c>span{display:block}.aim-c .aim-h,.aim-c .aim-f{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.aim-h b{font-size:17px;font-weight:700}.aim-h span{font-size:14px;font-weight:500;color:var(--fg2);flex:none}
 .aim-c .aim-b{height:8px;border-radius:4px;background:var(--surface3);margin:10px 0 9px;overflow:hidden}.aim-b i{display:block;height:100%;border-radius:4px;background:var(--accent)}
@@ -722,7 +722,7 @@ button.avatar{cursor:pointer}
 .aim-t{margin:0;font-size:28px;font-weight:800;letter-spacing:-.8px;line-height:1.1;overflow-wrap:break-word}.aim-d{font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.2}
 .aim-l>div{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding-left:30px}.aim-l b{font-size:18px;white-space:nowrap}.aim-l span{font-size:15px;color:var(--fg2);text-align:right}
 .aim-l>div::before{content:"";position:absolute;left:0;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:8px;background:var(--surface3);z-index:1}.aim-l>.on::before{background:var(--accent)}.aim-l>div:not(:last-child)::after{content:"";position:absolute;left:7px;top:50%;width:2px;height:100%;background:var(--surface3)}
-.aim-m .chip,.aim-n button{min-height:44px}
+.aim-m .chip{max-width:100%;overflow-wrap:anywhere}.aim-m .chip,.aim-n button{min-height:44px}
 .pg-c{position:relative;margin:0 -16px;padding:0 16px 2px}.pg-c .chip{min-height:44px;border-radius:22px;padding:0 15px;font-size:15px;background:var(--surface)}
 .pg-c .chip[aria-pressed="true"]{background:#fff;color:#000}
 .pg-row{min-height:58px;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--fg);font:600 17px/1.3 var(--font);display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 4px;cursor:pointer}
@@ -926,6 +926,7 @@ button.avatar{cursor:pointer}
       <div class="largehead pg-top"><div><div class="eyebrow" id="plan-sub"></div><h1 class="ltitle">Programme</h1></div>
         <div class="pg-btns"><button type="button" class="pg-more" id="pg-more" data-pgo="menu" aria-label="Plus d'options"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div></div>
       <div class="stack">
+        <div id="pg-aim"></div>
         <div class="stack" id="recap" hidden></div>
         <div class="pg" id="plan"></div>
       </div>
@@ -2138,6 +2139,7 @@ function styleHist(){ const out=[]; live().forEach(e=>{ if(e.kind==="run"||e.kin
     Object.entries(by).forEach(([f,sets])=>{ const st=(e.kind==="plan"?e.style:((e.ex||[]).find(r=>famOf(r.id)===f)||{}).style)||styleOfSets(sets); if(st) out.push({f,st}); }); });
   return out; }
 function nextStyle(id){ const h=styleHist(), f=famOf(id), mine=h.filter(x=>x.f===f).pop(), last=h[h.length-1], nx=s=>STYLES[(STYLES.indexOf(s)+1)%3];
+  const A=aimOf(); if(A&&!A.done&&famOf(A.id)===f){ const at=s=>h.reduce((a,x,i)=>x.f===f&&x.st===s?i:a,-1); return STYLES.filter(s=>!last||s!==last.st).sort((a,b)=>at(a)-at(b))[0]; } // objectif : le type fait il y a le plus longtemps, pour ne jamais sauter la force
   let st=mine?nx(mine.st):"force"; if(last&&last.st===st) st=nx(st); return st; }
 /* Répétitions et séries selon le type. top, bo, ex : comme TPL. */
 function shapeOf(T,st,adv,ad,cyc){ const x=T.ex;
@@ -2279,7 +2281,7 @@ function pgEffect(R){ const F=R.F, M=R.list[0], cap=F.lvl<(TODAY.lvl||3)?"Limit�
   if(d) L.push(`${d<0?"−":"+"}${fmt1(Math.abs(d))} kg au top set`); if(k>0) L.push(`${k} série${k>1?"s":""} en moins`); if(M.bonus) L.push("1 back-off en plus si c'est facile");
   return cap+(L.join(", ")||same); }
 function pgFeel(l){ l=Math.max(1,Math.min(5,l)); if(l===(TODAY.lvl||3)) return; TODAY.lvl=l; try{ localStorage.setItem("duofit:feel",JSON.stringify({d:todayISO(),l})); }catch(e){} tap(); renderPlan(); }
-function pgInit(){ $("plan").innerHTML=`<div id="pg-aim"></div><div class="pg-hero" id="pg-hero"></div>
+function pgInit(){ $("plan").innerHTML=`<div class="pg-hero" id="pg-hero"></div>
     <div class="pg-f" id="pg-f"><div class="pg-fh"><span>Ma forme</span><b id="pg-fn"></b></div>
       <div class="pg-t" id="pg-t"><input type="range" id="pg-r" min="1" max="5" step="1" aria-label="Ma forme aujourd'hui"><div class="pg-tk"><i></i></div><div class="pg-th"><i></i></div></div><div class="pg-e" id="pg-e" aria-live="polite"></div>
       <div class="pg-tm"><span id="pg-tml">Mon temps</span><div class="seg3" role="group" aria-labelledby="pg-tml">${TIMES.map(m=>`<button type="button" data-tm="${m}">${m} min</button>`).join("")}</div></div></div>
@@ -2294,7 +2296,7 @@ function renderPlan(){ if(TMD!==todayISO()){ TMD=todayISO(); TMAX=MAXMIN; } cons
   $("plan-sub").textContent=""; $("pg-more").classList.toggle("pn",np>0);
   $("pg-more").setAttribute("aria-label",np?`Plus d'options, ${np} douleur${np>1?"s":""} en cours`:"Plus d'options");
   renderProg(R);
-  if(!L.length){ $("plan").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
+  if(!L.length){ $("pg-aim").innerHTML=""; $("plan").innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
   if(!$("pg-hero")){ PG.key=""; pgInit(); }
   $("pg-aim").innerHTML=aimCard(L[0]); if(openSheet==="sh-aim"&&!AIM.edit) renderAim();
   const v=TODAY.lvl||3; $("plan").dataset.l=F.lvl; $("pg-r").value=v; $("pg-r").setAttribute("aria-valuetext",FEELN[F.lvl]); $("pg-t").style.setProperty("--x",(v-1)/4); $("pg-fn").textContent=FEELN[F.lvl]; $("pg-e").textContent=pgEffect(R); $("pg-f").querySelectorAll("[data-tm]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.tm===TMAX)));
@@ -2337,7 +2339,8 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(
 /* ===== v1.26 : objectif de force =====
    profile.aim={t,id,kg,n,d} ou {t,del} : mouvement, charge visée (le lest pour les mouvements lestés), séances de ce mouvement par semaine, jour de création.
    Le max, la durée et les paliers se recalculent depuis le journal. Un seul objectif à la fois.
-   Durée : progression de RATE_F selon l'expérience (elle ralentit avec les années) et la fréquence, puis ta tendance mesurée si elle existe. Toujours une fourchette. */
+   Durée : progression de RATE_F selon l'expérience (elle ralentit avec les années) et la fréquence, puis ta tendance mesurée si elle existe. Toujours une fourchette.
+   Une progression mesurée plus rapide (ou plus lente) que prévu compte surtout les premiers mois : on ne garde pas des années un rythme de quelques semaines. */
 const AIM={edit:false,id:null,kg:0,n:2};
 const aimTot=(id,v)=>isAdded(id)?S.me.bw+v:v;
 const aimKg=(id,v)=>showAny(id,v)+(isAdded(id)&&v===0?"":"\u00a0kg");
@@ -2348,6 +2351,8 @@ function aimStart(id,d){ const ar=kind()==="arnold"&&MOVES[id], x=cInfo(id);
 function aimOf(){ const a=D.profile.aim; if(!a||typeof a!=="object"||a.del||!isFinite(a.kg)||!(a.n>=1&&a.n<=3)||!/^\d{4}-\d\d-\d\d$/.test(a.d)||!planMoves().ids.includes(a.id)) return null;
   const hit=live().find(e=>e.date>=a.d&&(e.items||[]).some(it=>it.ex===a.id&&!it.var&&(it.sets||[]).some(x=>x[0]>=1&&x[1]>=a.kg)));
   return {id:a.id,kg:+a.kg,n:Math.round(a.n),d:a.d,done:hit?hit.date:null}; }
+/* Charge la plus lourde vraiment soulevée depuis un jour donné */
+function aimTop(id,from){ let m=-1e9; live().forEach(e=>{ if(e.date>=from) (e.items||[]).forEach(it=>{ if(it.ex===id&&!it.var) (it.sets||[]).forEach(x=>{ if(x[0]>=1&&x[1]>m) m=x[1]; }); }); }); return m; }
 /* Jours de muscu, et jours où le mouvement visé (ou une de ses variantes) a été fait */
 function aimDays(id){ const all=new Set(), mine=new Set(), f=famOf(id); live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain"||e.date>todayISO()) return;
     (e.items||[]).forEach(it=>{ if(!it.sets||!it.sets.length) return; all.add(e.date); if(!it.var&&famOf(it.ex)===f) mine.add(e.date); }); });
@@ -2359,12 +2364,12 @@ function aimDue(A){ if(painOf(zcOf(A.id)).v>=6) return false; const {all,mine}=a
 /* Part du volume utile selon le nombre de séances : même courbe que forceVol, pour une séance type. Au plus une séance sur deux. */
 const aimS=n=>(1-Math.exp(-2.4*n/2.5))*interp(n,[[1,.73],[2,1],[3,1.05]]);
 function aimPace(A){ const s=aimS(Math.max(1,Math.min(A.n,planMoves().ids.length<2?A.n:perWeek()/2)))*ageF(), yi=yrsIdx(), p=RATE_F[yi]*s, r=mesure(todayISO()).rows.find(x=>x.id===A.id);
-  let lo=.65, hi=1.25, k="exp"; if(r&&r.st>0){ const c=(1+Math.max(.5,Math.min(1.5,r.pct/r.weeks*4.35/p)))/2; lo=c*.75; hi=c*1.25; k="up"; } else if(r&&!r.nc){ lo=.45; hi=.9; k=r.st<0?"down":"flat"; }
-  return {s,yi,lo,hi,k,n:r?r.n:0,weeks:r?r.weeks:0}; }
+  let c=1, lo=.65, hi=1.25, k=r&&r.nc?"nc":"exp"; if(r&&r.st>0){ c=Math.sqrt(Math.max(.25,Math.min(36,r.pct/r.weeks*4.35/p))); lo=.75; hi=1.25; k="up"; } else if(r&&!r.nc){ lo=.45; hi=.9; k=r.st<0?"down":"flat"; }
+  return {s,yi,c,lo,hi,k,n:r?r.n:0,weeks:r?r.weeks:0}; }
 const AIMR=()=>[.5,2,4,7.5,12].map((y,i)=>[y,RATE_F[i]]); // % par mois au milieu de chaque tranche d'expérience
 /* Mois pour passer de e à kg ; l'expérience avance avec le temps, donc la progression ralentit. 121 = plus de 10 ans. */
 function aimMonths(id,e,kg,pc,f){ let x=aimTot(id,e), m=0, R=AIMR(), y=R[pc.yi][0]; const T=aimTot(id,kg); if(x>=T) return 0;
-  while(m<120){ const g=1+interp(y,R)/100*pc.s*f; if(x*g>=T) return m+Math.log(T/x)/Math.log(g); x*=g; m++; y+=1/12; } return 121; }
+  while(m<120){ const g=1+interp(y,R)/100*pc.s*f*(1+(pc.c-1)*Math.exp(-m/6)); if(x*g>=T) return m+Math.log(T/x)/Math.log(g); x*=g; m++; y+=1/12; } return 121; }
 function aimSpan(id,e,kg,pc){ const a=Math.max(1,Math.round(aimMonths(id,e,kg,pc,pc.hi))), b=Math.max(a+1,Math.round(aimMonths(id,e,kg,pc,pc.lo)));
   if(a>60) return "plus de 5 ans"; if(b>60) return a>=24?`${Math.floor(a/12)} ans à plus de 5 ans`:`${a} mois à plus de 5 ans`;
   if(a>=24){ const u=Math.floor(a/12); return `${u} à ${Math.max(u+1,Math.ceil(b/12))} ans`; } return `${a} à ${b} mois`; }
@@ -2376,24 +2381,24 @@ function aimCard(M){ const A=aimOf(); if(!A) return `<button type="button" class
     <span class="aim-f num">${A.done?`<span>Soulevé le ${shortDate(A.done)}</span><b>Choisir le suivant</b>`:`<span>Aujourd'hui ≈ ${aimKg(A.id,Math.round(e))}</span><b>${e>=A.kg?"À ta portée":nx<A.kg?`Prochain palier : ${aimKg(A.id,nx)}`:"Dernier palier"}</b>`}</span></button>`; }
 function aimWeek(A){ const m=isoDay(monday()), T=todayISO(), k=aimDays(A.id).mine.filter(d=>d>=m&&d<T).length+1; return k<=A.n&&A.n>1?`Séance ${k}/${A.n}`:""; }
 function aimRow(B){ const q=x=>`${x.sets} × ${x.reps} à ${aimKg(B.id,x.load)}, RPE\u00a0${fmt1(x.rpe)}`;
-  return `<div class="pg-qr"><span class="n">${B.tol?"Test léger":STY[B.style].n}${B.bo?`<small>puis ${q(B.bo)}</small>`:""}${B.ex?`<small>${esc(B.ex.n)} ${q(B.ex)}</small>`:""}</span><span class="x num">${B.top.sets} × ${B.top.reps}</span><span class="c num">${aimKg(B.id,B.top.load)}<small>RPE ${fmt1(B.top.rpe)}</small></span></div>`; }
-/* Les deux prochaines séances du mouvement : celle de l'écran si c'est son tour, puis la suivante en forme « Normal » */
-function aimNext(A){ const R=planBlocks(), cn=cycCounts(), f=famOf(A.id), F={lvl:3,t:FT[3],why:[]}, a=R.list[0]&&R.list[0].id===A.id?R.list[0]:prescribe(A.id,{F,cn}); if(a.block||a.tol) return [a];
-  return [a,prescribe(A.id,{F,cn:{...cn,[f]:(cn[f]||0)+1},style:STYLES[(STYLES.indexOf(a.style)+1)%3]})]; }
-function renderAim(){ const A=aimOf(), B=$("aim-body"); if(!AIM.edit&&!A) AIM.edit=true; $("aim-ttl").textContent=AIM.edit?(A?"Modifier l'objectif":"Nouvel objectif"):"Objectif"; $("aim-back").style.visibility=AIM.edit&&A?"visible":"hidden";
+  return `<div class="pg-qr"><span class="n">${B.tol?"Test léger":STY[B.style].n}${B.now?`<small style="color:var(--accent)">Aujourd'hui</small>`:""}${B.bo?`<small>puis ${q(B.bo)}</small>`:""}${B.ex?`<small>${esc(B.ex.n)} ${q(B.ex)}</small>`:""}</span><span class="x num">${B.top.sets} × ${B.top.reps}</span><span class="c num">${aimKg(B.id,B.top.load)}<small>RPE ${fmt1(B.top.rpe)}</small></span></div>`; }
+/* Les séances types du mouvement : celle du jour si c'est son tour, puis les autres types avec les charges du moment, en forme « Normal » */
+function aimTypes(A){ const M=planBlocks().list[0], F={lvl:3,t:FT[3],why:[]}, t=M&&M.id===A.id?M:null; if(t&&(t.block||t.tol)) return [t]; const o=prescribe(A.id,{F}); if(o.block||o.tol) return [o];
+  return [...(t?[{...t,now:true}]:[]),...STYLES.filter(s=>!t||s!==t.style).map(style=>prescribe(A.id,{F,style}))]; }
+function renderAim(){ const A=aimOf(), B=$("aim-body"); if(!AIM.edit&&!A) AIM.edit=true; $("aim-ttl").textContent=AIM.edit?(A&&!A.done?"Modifier l'objectif":"Nouvel objectif"):"Objectif"; $("aim-back").style.visibility=AIM.edit&&A?"visible":"hidden";
   if(AIM.edit){ renderAimEdit(); return; }
   const e=curE1(A.id), pc=aimPace(A), nm=esc(nameOf(A.id)), ch=aimKg(A.id,A.kg), L=aimSteps(A.id,e,A.kg), up=e>=A.kg;
-  const say=pc.k==="up"?`D'après ta progression mesurée sur ${pc.weeks} semaines.`:pc.k==="flat"?"Ta force est stable en ce moment : la durée en tient compte.":pc.k==="down"?"Ta force baisse en ce moment : la durée en tient compte.":"D'après ton expérience. Se précise avec 4 séances notées sur 3 semaines.";
+  const say=pc.k==="up"?`D'après ta progression mesurée sur ${pc.weeks} semaines.`:pc.k==="flat"?"Ta force est stable en ce moment : la durée en tient compte.":pc.k==="down"?"Ta force baisse en ce moment : la durée en tient compte.":`D'après tes années de pratique (${YRS[yrsIdx()]}, réglables dans Profil). ${pc.k==="nc"?"Tes dernières séances sont trop irrégulières pour mesurer ta progression.":"Se précise avec 4 séances notées sur 3 semaines."}`;
   let h=`<div><h2 class="aim-t" lang="fr">${nm} ${ch}</h2>${isAdded(A.id)?`<div class="note" style="padding:4px 0 0">Lest, sans ton poids du corps.</div>`:""}</div>`;
   if(A.done) h+=`<div class="card"><div class="aim-d">Objectif atteint</div><div class="note" style="padding:4px 0 0">Soulevé le ${shortDate(A.done)}</div></div><button class="btn-primary" type="button" data-aimnew>Choisir le suivant</button>`;
   else { h+=up?`<div class="card"><div class="aim-d">À ta portée</div><div class="note" style="padding:4px 0 0">Ton max estimé est à ${aimKg(A.id,Math.round(e))}. C'est un calcul : l'objectif sera atteint quand tu l'auras soulevé, un jour où tu es en forme, avec des barres de sécurité ou un pareur.</div></div>`
       :`<div class="card"><div class="label">Durée estimée</div><div class="aim-d num">${cap(aimSpan(A.id,e,A.kg,pc))}</div><div class="note" style="padding:4px 0 0">${say}</div></div>
       <div class="card aim-l">${[[e,"aujourd'hui, estimé"],...L.map(v=>[v,aimSpan(A.id,e,v,pc)])].map(([v,t],i)=>`<div${i?"":' class="on"'}><b class="num">${aimKg(A.id,i?v:Math.round(v))}</b><span class="num">${t}</span></div>`).join("")}</div>`;
-    const N=aimNext(A); h+=`<div class="pg-q"><div class="pg-qh"><b>Prochaines séances</b><span>${A.n} par semaine</span></div>${N[0].block?`<div class="note" style="padding:0 0 10px">${esc(N[0].why[0]||"")}.</div>`:N.map(aimRow).join("")}</div>`;
+    const N=aimTypes(A); h+=`<div class="pg-q"><div class="pg-qh"><b>Tes séances types</b><span>${A.n} par semaine</span></div>${N[0].block?`<div class="note" style="padding:0 0 10px">${esc(N[0].why[0]||"")}.</div>`:N.map(aimRow).join("")}</div>`;
     if(REP.cut>0) h+=`<div class="note">Tu reprends après une coupure : les charges sont allégées, puis reviennent à la normale.</div>`;
     h+=`<button class="pill-btn" type="button" data-aimedit style="min-height:48px">Modifier l'objectif</button>`; }
   B.innerHTML=h+`<button class="jlink" type="button" data-aimdel style="color:var(--bad);min-height:44px">Retirer l'objectif</button>`; }
-const aimSug=id=>{ const e=curE1(id), st=5; return Math.max(st*Math.ceil((e+.03*aimTot(id,e))/st),isAdded(id)?-55:st); };
+const aimSug=id=>{ const e=Math.max(curE1(id),aimTop(id,isoDay(addD(new Date(),-56)))), st=5; return Math.max(st*Math.ceil((e+.03*aimTot(id,e))/st),isAdded(id)?-55:st); };
 function openAim(edit){ const A=aimOf(); AIM.edit=!!edit||!A; if(AIM.edit) aimInit(A); renderAim(); if(openSheet!=="sh-aim") sheet("sh-aim"); $("aim-body").scrollTop=0; }
 function aimInit(A){ const ids=planMoves().ids, m=mainId(); AIM.id=A?A.id:ids.includes(m)?m:ids[0]; AIM.kg=A&&!A.done?A.kg:AIM.id?aimSug(AIM.id):0; AIM.n=A?A.n:Math.min(2,Math.round(perWeek()/2)); }
 function renderAimEdit(){ const ids=planMoves().ids, B=$("aim-body"); if(!ids.length){ B.innerHTML=`<div class="muted">Aucun exercice dans ton profil. Ajoute-en depuis Profil › Modifier.</div>`; return; }
@@ -2403,7 +2408,7 @@ function renderAimEdit(){ const ids=planMoves().ids, B=$("aim-body"); if(!ids.le
     <div><div class="label" style="margin-bottom:8px">Séances de ce mouvement par semaine</div><div class="seg3 aim-n">${[1,2,3].map(n=>`<button type="button" data-aimn="${n}" aria-pressed="${n===AIM.n}">${n}</button>`).join("")}</div><div class="note" id="aim-nn" style="padding:8px 2px 0"></div></div>
     <div class="card" id="aim-pv" aria-live="polite"></div><button class="btn-primary" type="button" id="aim-save">Enregistrer</button>`; aimPreview(); autosize(); }
 function aimBad(){ const {id,kg}=AIM, e=curE1(id), A=aimOf(); if(!(aimTot(id,e)>0)) return "Note d'abord une série de ce mouvement dans le Journal.";
-  if(!isFinite(kg)||!(aimTot(id,kg)>0)) return "Indique une charge."; if(aimTot(id,kg)>600) return "Cette charge est trop haute."; if(e>=kg&&!(A&&!A.done&&A.id===id&&A.kg===kg)) return `Ton max estimé est déjà à ${aimKg(id,Math.round(e))}. Vise plus haut.`; return ""; }
+  if(!isFinite(kg)||!(aimTot(id,kg)>0)) return "Indique une charge."; if(aimTot(id,kg)>600) return "Cette charge est trop haute."; if(A&&A.done&&A.id===id&&kg<=aimTop(id,A.d)) return `Tu as déjà soulevé ${aimKg(id,aimTop(id,A.d))}. Vise plus haut.`; if(e>=kg&&!(A&&!A.done&&A.id===id&&A.kg===kg)) return `Ton max estimé est déjà à ${aimKg(id,Math.round(e))}. Vise plus haut.`; return ""; }
 function aimPreview(){ const bad=aimBad(), {id,kg,n}=AIM, pw=perWeek(), half=Math.max(1,Math.floor(pw/2)), e=curE1(id); $("aim-save").disabled=!!bad;
   $("aim-nn").textContent=planMoves().ids.length>1&&n>pw/2?`Avec ${pw} séances par semaine au total, tu en feras plutôt ${pw%2?`${half} à ${half+1}`:half} : les autres mouvements gardent leur place.`:"";
   $("aim-pv").innerHTML=bad?`<div style="font-weight:600">${esc(bad)}</div>`:`<div class="label">Durée estimée</div><div class="aim-d num">${e>=kg?"À ta portée":cap(aimSpan(id,e,kg,aimPace({id,n})))}</div><div class="note" style="padding:4px 0 0">Max estimé aujourd'hui : ${aimKg(id,Math.round(e))}</div>`; }
