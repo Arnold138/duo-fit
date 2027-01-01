@@ -1642,7 +1642,7 @@ function curSave(){ if(!CUR||CUR.custom||!["sh-plan","sh-vbt"].includes(openShee
   try{ localStorage.setItem(CK,JSON.stringify({d:todayISO(),t:Date.now(),k:kind(),ttl:$("pl-ttl").textContent,n:CUR.rows.length,all,wu,ramp,feel,lvl,plvl,pain,note,run,pk:{pick:PK.pick||wu,add:PK.add,style:PK.style}})); }catch(e){} }
 function curGet(){ try{ const o=JSON.parse(localStorage.getItem(CK)||"null"); if(!o) return null; return o.k===kind()&&Array.isArray(o.all)&&Array.isArray(o.ramp)?o:null; }catch(e){ return null; } }
 const curLate=o=>o.d!==todayISO()&&!(Date.now()-o.t<6*36e5); // passé minuit, on peut encore reprendre pendant 6 h
-const curMk=()=>{ const B0=lv=>planBlocks({lvl:lv,t:FT[lv],why:[]},CUR.rows.find(r=>r.more)).list; return {mk:lv=>mkRows(B0(lv)),acc:lv=>B0(lv).filter(B=>CUR.rows.some(r=>r.exId===(B.rid||B.id))).flatMap(B=>B.acc.filter(a=>!a.off))}; };
+const curMk=()=>{ const B0=lv=>planBlocks({lvl:lv,t:FT[lv],why:[]},CUR.rows.find(r=>r.more),true).list; return {mk:lv=>mkRows(B0(lv)),acc:lv=>B0(lv).filter(B=>CUR.rows.some(r=>r.exId===(B.rid||B.id))).flatMap(B=>B.acc.filter(a=>!a.off))}; };
 /* Séance en pause jamais terminée : ce qui était validé est noté à sa vraie date. */
 function curOld(){ const o=curGet(); if(!o||openSheet||!curLate(o)) return; CUR={rows:o.all.slice(0,o.n),ramp:o.ramp,wu:o.wu,feel:o.feel,lvl:o.lvl,plvl:o.plvl,pain:o.pain,note:o.note||""};
   if(!/^\d{4}-\d\d-\d\d$/.test(o.d)||!curN()){ CUR=null; curDrop(); return; }
@@ -1670,7 +1670,8 @@ function mkRows(list){ const rows=[], mus=list.filter(B=>!B.block&&!B.run), mult
   return rows; }
 /* Ressenti changé pendant la séance : les séries pas encore faites suivent (charge et RPE). Une charge changée à la main est gardée. */
 const memoPlan=()=>{ const M={}; return lv=>M[lv]=M[lv]||CUR.mk(lv); };
-function feelRow(r,l,plan){ const kd=x=>x.mid?"m"+x.mi:x.top?"t":x.bo?"b":x.extra?"x":"o", get=L=>L.find(x=>x.exId===r.exId&&kd(x)===kd(r)), p=get(plan(r.l0)), q=get(plan(l)); if(!p||!q) return false;
+function feelRow(r,l,plan){ const kd=x=>x.mid?"m"+x.mi:x.top?"t":x.bo?"b":x.extra?"x":"o", get=L=>L.find(x=>x.exId===r.exId&&kd(x)===kd(r)), p=get(plan(r.l0)); let q=get(plan(l)); if(!p) return false;
+  if(!q){ const a=plan(r.l0).find(x=>x.exId===r.exId&&x.top), b=plan(l).find(x=>x.exId===r.exId&&x.top); if(!a||!b) return false; const w=isAdded(r.exId)?S.me.bw:0; q={load:round((p.load+w)*(b.load+w)/(a.load+w)-w,stepOf(r.exId)),rpe:Math.max(5.5,Math.min(p.rpe,p.rpe+b.rpe-a.rpe))}; } // série absente du plan fatigué : elle baisse comme le top set
   const m=isAdded(r.exId)?S.me.bw:0; r.load=l===r.l0?r.b0:r.b0===p.load?q.load:round((r.b0+m)*(q.load+m)/(p.load+m)-m,stepOf(r.exId)); r.tl=r.load; r.target=l===r.l0?r.p0:q.rpe; if(!r.er) r.rpe=r.target; return true; }
 function setSheetFeel(f){ CUR.feel=f; if(f==="Douleur") return; const l=feelLvl(f); if(l===CUR.plvl) return;
   const plan=memoPlan(); let n=0;
@@ -2198,8 +2199,8 @@ function styleOfSets(sets){ const r=(sets||[]).map(x=>x[0]).filter(x=>x>=1); if(
 const isMore=(e,f)=>!!(e.more||((e.ex||[]).find(r=>famOf(r.id)===f)||{}).more); // séance courte de la méthode, posée sur un autre mouvement
 function styleHist(){ const out=[]; live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; const by={};
     (e.items||[]).forEach(it=>{ if(it.var) return; const f=famOf(it.ex); (by[f]=by[f]||[]).push(...(it.sets||[])); });
-    Object.entries(by).forEach(([f,sets])=>{ const st=(e.kind==="plan"?e.style:((e.ex||[]).find(r=>famOf(r.id)===f)||{}).style)||styleOfSets(sets); if(st) out.push({f,st,x:isMore(e,f)}); }); });
-  return out; }
+    Object.entries(by).forEach(([f,sets])=>{ const st=(e.kind==="plan"?e.style:((e.ex||[]).find(r=>famOf(r.id)===f)||{}).style)||styleOfSets(sets); if(st) out.push({f,st,d:e.date,x:isMore(e,f)}); }); });
+  const full=new Set(out.filter(h=>!h.x).map(h=>h.d)); out.forEach(h=>{ if(h.x&&!full.has(h.d)) h.x=false; }); return out; } // x : séance courte faite avec une autre ; faite seule, c'est la séance du jour
 function nextStyle(id){ const h=styleHist(), f=famOf(id), mine=h.filter(x=>x.f===f).pop(), last=h.filter(x=>!x.x).pop(), nx=s=>STYLES[(STYLES.indexOf(s)+1)%3];
   /* Avec un objectif, la rotation change et l'ordre fixe pouvait sauter toujours le même type. On prend donc le type que le mouvement attend depuis le plus de séances,
      sans répéter celui de la dernière séance, et en laissant le leur aux deux mouvements qui peuvent suivre (le visé et le plus ancien). Plus une attente dure, plus elle pèse. */
@@ -2246,7 +2247,7 @@ function prescribe(id,o){ o=o||{}; const nm=nameOf(id), ad=isAdded(id), bw=S.me.
     const mk=(r,b,sets,k)=>({sets:sets||1,reps:r,load:ld(r,q(b),q0(b),k||kk),rpe:q(b)}), sr=adv?H.s:Math.max(5,H.s), vr=adv?H.v:Math.max(6,H.v), sg=x=>!adv?5:PR.m==="ok"?x:3;
     Object.assign(B,{role:R.k,rid:R.rid||null,rnm:roleNm(R.k,R.rid),lbl:`${H.n}, semaine ${R.P.i+1} sur ${H.w}${lt?" · allégée":""}`}); let br=sr, bs=R.k==="V"?3:R.k==="A"?1:2;
     if(R.k==="V"){ br=vr; B.pre=[mk(vr,6),mk(vr,7)]; B.top=mk(vr,8); } else { B.top=mk(sg(R.k==="S"?1:2),H.test&&R.P.i?9:8); if(adv&&!H.test) B.mid=[mk(sr,7),mk(sr,8)]; else bs=Math.max(bs,adv?2:3); }
-    if(H.test&&B.pre) B.pre=B.pre.slice(1); if(lt||F.lvl<=2||R.short){ if(B.mid) B.mid=B.mid.slice(0,1); if(B.pre) B.pre=B.pre.slice(-1); }
+    if(H.test&&B.pre) B.pre=B.pre.slice(1); if(lt||(F.lvl<=2&&!R.full)||R.short){ if(B.mid) B.mid=B.mid.slice(0,1); if(B.pre) B.pre=B.pre.slice(-1); }
     const w=mk(sg(R.k==="S"?1:2),8); if(F.lvl<=2&&R.k!=="V"){ const u=round(massL(id,E*kk*PR.f*pctRTS(B.top.reps,q0(8))/100),st); if(u>B.top.load) B.top.was=u; }
     bs+=H.test||lt||R.short?0:R.vol; if(F.lvl===2) bs--; if(F.lvl===1||lt||R.short) bs=Math.min(bs,R.short?1:2); bs+=PR.bo||0; if(PR.boMax!=null) bs=Math.min(bs,PR.boMax); bs=Math.max(1,bs);
     const rf=mk(br,8), tot=x=>ad?x+bw:x, lo=Math.min(B.top.load,(B.mid||B.pre||[B.top]).reduce((a,x)=>Math.min(a,x.load),1e9),round(massL(id,tot(rf.load)*.9),st));
@@ -2291,11 +2292,11 @@ function mainId(){ const {ids,run}=planMoves(); if(PK.pick&&(ids.includes(PK.pic
   if(kind()==="custom"){ const all=ids.slice().sort((a,b)=>late(a)-late(b)||(a===g)-(b===g)||(Q.last[a]||"").localeCompare(Q.last[b]||"")); return all.find(id=>painOf(zcOf(id)).v<6)||all[0]||(run?"__run":null); }
   return todayMove(g,late); }
 function overlaps(a,b){ const A=musOf(a),Bm=musOf(b); return Object.keys(A).some(k=>A[k]>=1&&(Bm[k]||0)>=.5)||Object.keys(Bm).some(k=>Bm[k]>=1&&(A[k]||0)>=.5); }
-function planBlocks(F0,keep){ const F=F0||formNow(), cn=cycCounts(), m=mainId(); if(!m) return {F,list:[]};
+function planBlocks(F0,keep,live){ const F=F0||formNow(), cn=cycCounts(), m=mainId(); if(!m) return {F,list:[]};
   const sty=PK.style||(m==="__run"?null:nextStyle(m));
   const A=aimOf(), on=A&&A.m&&!A.done, rl=on&&A.id===m&&!PK.style?roleFor(A):null, more=on&&meMore(A,m,F,keep);
   const one=(id,add,ov,max)=>id==="__run"?runPlan({F,add,max:TMAX}):prescribe(id,{F,cn,add,overlap:ov,style:rl&&!add?ROLE[rl.k].st:sty,max,role:add?null:rl});
-  PK.add=PK.add.filter(x=>x!==m); const nA=PK.add.filter(x=>x!=="__run").length, tl=TMAX<MAXMIN; /* temps compté : 10 min par mouvement en plus, le reste pour le principal */
+  if(rl) rl.full=live; PK.add=PK.add.filter(x=>x!==m); const nA=PK.add.filter(x=>x!=="__run").length, tl=TMAX<MAXMIN; /* temps compté : 10 min par mouvement en plus, le reste pour le principal */
   const list=[one(m,false,false,tl?Math.max(15,TMAX-10*nA):more?MAXMIN-14:MAXMIN)];
   if(more&&!list[0].block&&!list[0].tol){ const r=roleFor(A,true,keep&&{k:keep.role,...(keep.exId!==A.id?{rid:keep.exId}:{})}), x=prescribe(A.id,{F,cn,role:r,style:ROLE[r.k].st,max:22}); if(!x.block&&!x.tol&&x.role) list.push(x); }
   if(A&&!A.done&&A.id===m&&!PK.pick&&!list[0].block) list[0].why.push(`Ton objectif ${aimKg(A.id,A.kg)} : ce mouvement revient jusqu'à ${meN(A)} fois par semaine`);
@@ -2564,8 +2565,8 @@ function roleSort(A,L){ const H=roleHist(A), is=(h,r)=>r.rid?h.rid===r.rid:h.k==
 /* Type gardé au mouvement visé. Alterner lourd et volume à chaque fois obligerait les autres mouvements à rester toujours en « mixte ». */
 const roleKeep=A=>{ const d=roleDue(A), H=roleHist(A).filter(h=>d.rid||h.k!=="*").slice(-2); return H.length===2&&!H.some(h=>d.rid?h.rid===d.rid:h.k===d.k)?ROLE[d.k].st:null; };
 /* Plus de séances que la moitié de la semaine : le lourd et le volume gardent deux séances complètes (une si tu t'entraînes 2 fois), les variantes passent en séances courtes. */
-const meSplit=A=>{ if(!A.m) return false; const n=meN(A); return n>2&&n>perWeek()/2&&planMoves().ids.some(x=>x!==A.id&&!overlaps(x,A.id)); };
-const meFull=()=>Math.min(2,Math.ceil(perWeek()/2));
+const meSplit=A=>{ if(!A.m) return false; const n=meN(A); return n>2&&n>perWeek()/2&&n>meFull()&&planMoves().ids.some(x=>x!==A.id&&!overlaps(x,A.id)); };
+const meFull=()=>{ const h=Math.ceil(perWeek()/2); return planMoves().ids.length<3?h:Math.min(2,h); }; // avec deux mouvements, ils alternent
 const roleDue=A=>{ const L=meRoles(A); return roleSort(A,meSplit(A)?L.filter(r=>!r.rid):L)[0]; }; // prochaine séance complète
 function roleFor(A,short,force){ const P=mePhase(A), J=meAdj(A), last=styleHist().filter(x=>!x.x).pop(), L=meRoles(A), v=L.filter(r=>r.rid), base=short?(v.length?v:L.filter(r=>r.k==="V")):meSplit(A)?L.filter(r=>!r.rid):L, ok=base.filter(r=>short||!last||ROLE[r.k].st!==last.st), r=force||roleSort(A,ok.length?ok:base)[0];
   return {...r,P,vol:J.vol,short:!!short,exv:meN(A)<=2&&r.k==="S"&&!P.p.test?A.m.v[J.sw%(A.m.v.length||1)]:null}; }
