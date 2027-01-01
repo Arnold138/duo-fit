@@ -60,7 +60,7 @@ Chaque ligne se vérifie pour les **deux profils**, sauf indication contraire :
 - « Mon temps » (20, 30, 45 min) : la séance se raccourcit, le top set garde sa charge ; choix gardé pour la journée.
 - Reprise après 3 semaines sans muscu ou plus : charges (−10, −20, −30 %) et RPE plus bas, charge habituelle affichée, retour à la normale en 5 séances au plus (un mouvement pas encore refait reste allégé de moitié), 1RM intact.
 - Séance guidée : montée à cocher (notée à part, compte dans les kilos et les séries, jamais dans le 1RM, les records ou le volume utile), repos lancé à chaque série cochée, − 30 s, + 30 s, série suivante, réduire pour corriger sa série ; repos réel noté avec la série.
-- Quitter une séance avec des séries validées : question (continuer, pause, supprimer) ; « Reprendre ma séance » dans Programme, le jour même.
+- Quitter une séance avec des séries validées : question (continuer, pause, supprimer) ; « Reprendre ma séance » dans Programme. Oubliée en pause : notée à sa vraie date au retour.
 - Vidéo d'une série en cours, depuis le repos ou la ligne : mesure gardée avec la série, retour à la séance, repos qui continue.
 - Course : repère de distance (+10 % au plus de la plus longue sortie sur 30 jours), absent sans sortie de 3 km ou plus.
 - Charges selon le tableau RPE (3 reps à RPE 7 = 83,7 %), recalées sur les 3 dernières séances, Journal compris.

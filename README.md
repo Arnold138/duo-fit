@@ -225,7 +225,7 @@ Mon app d'entraînement **streetlifting + powerlifting**, installable sur l'iPho
 
 ## v1.28.2 — Séance du jour : plus rien ne se perd
 
-- **Quitter** : avec au moins une série validée, l'appli demande (continuer, mettre en pause, supprimer). La séance en cours est gardée sur l'appareil (`duofit:cur`) et se reprend le jour même dans Programme, même si l'iPhone ferme l'appli.
+- **Quitter** : avec au moins une série validée, l'appli demande (continuer, mettre en pause, supprimer). La séance en cours est gardée sur l'appareil (`duofit:cur`) et se reprend dans Programme, même si l'iPhone ferme l'appli. Jamais terminée : au retour un autre jour (plus de 6 h après), ce qui était validé est noté à sa vraie date.
 - **Montée** : chaque série cochée compte dans les kilos et le nombre de séries (`it.wu=[[reps,charge],…]`, facultatif), partout : Journal, Stats, trophées, Duo. Jamais dans le 1RM, les records ni le volume utile. Une montée sautée ne compte pas.
 - **Vidéo d'une série** : depuis le repos ou la ligne de la série. La mesure reste avec la série, sans doublon, et le repos continue.
 - **Ouverture de la vidéo** : la lecture est lancée tout de suite ; après 5 s sans réponse, un bouton relance, et après 45 s un message le dit. Plus d'attente sans fin.

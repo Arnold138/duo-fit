@@ -1414,6 +1414,8 @@ const setLoad=(ex,load,k)=>isAdded(ex)?bwAt(k)+load:load;
 function weekSessions(){ return S.sessions.filter(s=>s.day>=0&&s.day<=6); }
 /* Montée validée pendant la séance : it.wu=[[reps,charge],…], à part des séries de travail. Elle compte dans les kilos et le nombre de séries, jamais dans le 1RM, les records ou le volume utile. */
 const wuOf=it=>Array.isArray(it.wu)?it.wu.filter(x=>x&&x[0]>=1&&isFinite(x[1])):[];
+/* Plus de série de travail : la montée devient des séries notées, à part (up) pour ne pas servir de record. */
+const wuOnly=it=>({ex:it.ex,...(it.var?{var:it.var}:{}),up:1,sets:wuOf(it).map(x=>[x[0],x[1],null])});
 const wuTon=(it,f)=>wuOf(it).reduce((a,[r,l])=>a+r*f(l),0);
 function sessionTonnage(s){ if(s.type!=="muscu") return 0; return s.items.reduce((a,it)=>a+it.sets.reduce((b,[r,l])=>b+r*setLoad(it.ex,l,s.k),0)+wuTon(it,l=>setLoad(it.ex,l,s.k)),0); }
 function weekTonnage(){ return weekSessions().reduce((a,s)=>a+sessionTonnage(s),0); }
@@ -1624,26 +1626,32 @@ function renderPlanOld(){ if(kind()==="custom"){ renderPlanCustom(); return; }
   if(b.dataset.pick){ const id=b.dataset.pick; if(PK.mode==="add"){ if(!PK.add.includes(id)&&PK.add.length<3) PK.add.push(id); } else { pgMove(id); } tap(); renderPlan(); return; }
   if(b.dataset.rmadd){ PK.add=PK.add.filter(x=>x!==b.dataset.rmadd); tap(); renderPlan(); return; }
   if(b.hasAttribute("data-preset")){ PG.side=null; PK.pick=null; PK.add=[]; PK.style=null; tap(); renderPlan(); return; }
-  if(b.id==="plan-go"){ tap(); if(!curBack()) openPlanSheet(); } }));
+  if(b.id==="plan-go"){ tap(); if(curBack()) toast("Ta séance en pause est rouverte"); else openPlanSheet(); } }));
 $("pg-cur").addEventListener("click",e=>{ if(e.target.closest("button")){ tap(); if(!curBack()) renderPlan(); } });
 
 let CUR=null;
 /* Séance en cours : gardée sur l'appareil à chaque geste (duofit:cur), jamais dans le journal. Elle se reprend le jour même, même si l'iPhone ferme l'appli. */
 const CK="duofit:cur", curWu=()=>(CUR&&CUR.ramp||[]).filter(r=>r.done&&!r.sk), curDone=()=>CUR?CUR.rows.filter(r=>r.done):[], curN=()=>curWu().length+curDone().length;
 const curDrop=()=>{ try{ localStorage.removeItem(CK); }catch(e){} };
-function curSave(){ if(!CUR||CUR.custom) return; if(!curN()){ curDrop(); return; }
+function curSave(){ if(!CUR||CUR.custom||!["sh-plan","sh-vbt"].includes(openSheet)) return; if(!curN()){ curDrop(); return; }
   const A=[...CUR.rows], put=r=>{ let i=A.indexOf(r); if(i<0){ i=A.length; A.push(r); } return i; };
   CUR.rows.forEach(r=>{ (r.bos||[]).forEach(put); if(r.bn) put(r.bn); });
   const all=A.map(r=>({...r,...(r.bos?{bos:r.bos.map(put)}:{}),...(r.bn?{bn:put(r.bn)}:{})}));
   const {wu,ramp,feel,lvl,plvl,pain,note,run}=CUR;
-  try{ localStorage.setItem(CK,JSON.stringify({d:todayISO(),k:kind(),ttl:$("pl-ttl").textContent,n:CUR.rows.length,all,wu,ramp,feel,lvl,plvl,pain,note,run,pk:{pick:PK.pick||wu,add:PK.add,style:PK.style}})); }catch(e){} }
-function curGet(){ try{ const o=JSON.parse(localStorage.getItem(CK)||"null"); if(!o) return null; if(o.d!==todayISO()||o.k!==kind()||!Array.isArray(o.all)||!Array.isArray(o.ramp)){ curDrop(); return null; } return o; }catch(e){ return null; } }
+  try{ localStorage.setItem(CK,JSON.stringify({d:todayISO(),t:Date.now(),k:kind(),ttl:$("pl-ttl").textContent,n:CUR.rows.length,all,wu,ramp,feel,lvl,plvl,pain,note,run,pk:{pick:PK.pick||wu,add:PK.add,style:PK.style}})); }catch(e){} }
+function curGet(){ try{ const o=JSON.parse(localStorage.getItem(CK)||"null"); if(!o) return null; return o.k===kind()&&Array.isArray(o.all)&&Array.isArray(o.ramp)?o:null; }catch(e){ return null; } }
+const curLate=o=>o.d!==todayISO()&&!(Date.now()-o.t<6*36e5); // passé minuit, on peut encore reprendre pendant 6 h
 const curMk=()=>{ const B0=lv=>planBlocks({lvl:lv,t:FT[lv],why:[]}).list; return {mk:lv=>mkRows(B0(lv)),acc:lv=>B0(lv).filter(B=>CUR.rows.some(r=>r.exId===B.id)).flatMap(B=>B.acc.filter(a=>!a.off))}; };
-function curBack(){ const o=curGet(); if(!o) return false; const A=o.all; A.forEach(r=>{ if(r.bos) r.bos=r.bos.map(i=>A[i]); if(r.bn!=null) r.bn=A[r.bn]; });
+/* Séance en pause jamais terminée : ce qui était validé est noté à sa vraie date. */
+function curOld(){ const o=curGet(); if(!o||openSheet||!curLate(o)) return; CUR={rows:o.all.slice(0,o.n),ramp:o.ramp,wu:o.wu,feel:o.feel,lvl:o.lvl,plvl:o.plvl,pain:o.pain,note:o.note||""};
+  if(!/^\d{4}-\d\d-\d\d$/.test(o.d)||!curN()){ CUR=null; curDrop(); return; }
+  const r=sesLog(o.d); CUR=null; curDrop(); persist(); rebuild(); renderAll(); toast(`Séance en pause du ${shortDate(o.d)} enregistrée · ${r.nS} série${r.nS>1?"s":""}`); }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) curOld(); });
+function curBack(){ const o=curGet(); if(!o||curLate(o)) return false; const A=o.all; A.forEach(r=>{ if(r.bos) r.bos=r.bos.map(i=>A[i]); if(r.bn!=null) r.bn=A[r.bn]; });
   if(o.pk){ PK.pick=o.pk.pick||null; PK.add=o.pk.add||[]; PK.style=o.pk.style||null; }
   RS.end=0; CUR={...curMk(),wu:o.wu,ramp:o.ramp,rows:A.slice(0,o.n),run:o.run,feel:o.feel,lvl:o.lvl,plvl:o.plvl,pain:o.pain,note:o.note||"",msg:[]};
   $("pl-ttl").textContent=o.ttl; renderPlanSheet(); sheet("sh-plan"); return true; }
-function curBar(){ const el=$("pg-cur"), o=curGet(), n=o?o.all.slice(0,o.n).filter(r=>r.done).length+o.ramp.filter(r=>r.done&&!r.sk).length:0;
+function curBar(){ const el=$("pg-cur"), o=curGet(), n=o&&!curLate(o)?o.all.slice(0,o.n).filter(r=>r.done).length+o.ramp.filter(r=>r.done&&!r.sk).length:0;
   el.innerHTML=n?`<button type="button" class="btn-primary" id="cur-go">Reprendre ma séance · ${n} série${n>1?"s":""}</button>`:""; }
 const rowTon=r=>r.reps*effL(r.exId,r.load,todayISO());
 const curSum=()=>{ const n=curN(); return n?`${n} série${n>1?"s":""} validée${n>1?"s":""} · ${fmt([...curWu(),...curDone()].reduce((a,r)=>a+rowTon(r),0))} kg soulevés`:""; };
@@ -1740,12 +1748,12 @@ function renderPlanSheet(){
 }
 function readRows(){ (CUR.view||CUR.rows).forEach((r,i)=>{ if(!$("pl-l-"+i)) return; const l=parseFloat($("pl-l-"+i).value), re=parseInt($("pl-r-"+i).value), p=parseFloat($("pl-p-"+i).value);
   if(!isNaN(l)){ if(l!==r.load) r.edited=1; r.load=l; } if(re>0) r.reps=re; if(p>=5&&p<=10){ if(p!==r.rpe) r.er=1; r.rpe=p; } }); if($("pl-note")) CUR.note=$("pl-note").value; if($("pl-plvl")&&CUR.pain) CUR.pain.lvl=+$("pl-plvl").value; }
-$("pl-body").addEventListener("change",()=>{ readRows(); curSave(); $("pl-sum").textContent=curSum(); });
+$("pl-body").addEventListener("change",()=>{ if(!CUR||openSheet!=="sh-plan") return; readRows(); curSave(); $("pl-sum").textContent=curSum(); });
 $("pl-ask").addEventListener("click",ev=>{ const b=ev.target.closest("[data-ask]"); if(!b) return; const k=b.dataset.ask; tap(); $("pl-ask").hidden=true; if(k==="stay") return;
   if(k==="drop"){ curDrop(); CUR=null; } sheet(null); renderPlan(); toast(k==="drop"?"Séance supprimée":"Séance en pause : reprends-la dans Programme"); });
 $("pl-body").addEventListener("input",ev=>{ if(ev.target.id==="pl-plvl"&&$("pl-pval")) $("pl-pval").textContent=ev.target.value+"/10"; });
 /* Top set déjà coché puis corrigé : les back-offs changent aussitôt, sans redessiner la feuille sous le doigt. Les séries en plus ou en moins apparaissent au toucher suivant. */
-$("pl-body").addEventListener("change",ev=>{ const m=/^pl-[lrp]-(\d+)$/.exec(ev.target.id), r=m&&CUR.view[+m[1]]; if(r&&!r.done&&!r.bo&&!r.extra&&r.exId===CUR.wu){ readRows(); rampSync(); $("pl-ramp").innerHTML=rampHTML(); } if(!r||!r.top||!r.done) return;
+$("pl-body").addEventListener("change",ev=>{ if(!CUR) return; const m=/^pl-[lrp]-(\d+)$/.exec(ev.target.id), r=m&&CUR.view[+m[1]]; if(r&&!r.done&&!r.bo&&!r.extra&&r.exId===CUR.wu){ readRows(); rampSync(); $("pl-ramp").innerHTML=rampHTML(); } if(!r||!r.top||!r.done) return;
   readRows(); autoAdj(r); CUR.view.forEach((x,i)=>{ if(x===r||!CUR.rows.includes(x)) return; $("pl-l-"+i).value=x.load; $("pl-p-"+i).value=x.rpe; const s=$("pl-l-"+i).parentNode.querySelector("small"); if(s) s.textContent=rowGoal(x); }); });
 $("pl-body").addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return; readRows(); const at=k=>CUR.view[+b.dataset[k]];
   if(b.dataset.vid){ tap(); vbSerie(at("vid")); return; }
@@ -2004,7 +2012,7 @@ function recRefs(id){ const o=[], add=(d,s,k,end)=>o.push({d,end,set:[s[0],s[1]]
   if(kind()==="arnold"){ REFS.forEach(r=>r.items.forEach(it=>{ if(it.ex===id) it.sets.forEach(s=>add(r.date,s,r.date)); })); if(SEED[id]) o.push({d:"2000-01-01",set:null,e1:SEED[id].v}); return o; }
   const x=cInfo(id); if(!x) return o; if(x.refh) Object.keys(x.refh).sort().forEach((d,i,A)=>add(d,x.refh[d],d,A[i+1])); else if(x.ref) add("2000-01-01",x.ref,"2000-01-01"); else if(x.e1!=null) o.push({d:"2000-01-01",set:null,e1:x.e1}); return o; }
 function recAll(){ const by={}, out={};
-  live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.var||!it.sets) return; (it.sets||[]).forEach(([r,l,p])=>{ if(!(r>=1)||l==null||isNaN(l)) return;
+  live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; (e.items||[]).forEach(it=>{ if(it.var||it.up||!it.sets) return; (it.sets||[]).forEach(([r,l,p])=>{ if(!(r>=1)||l==null||isNaN(l)) return;
     const L=by[it.ex]=by[it.ex]||[]; let d=L[L.length-1]; if(!d||d.date!==e.date) L.push(d={date:e.date,e1:null,top:null,sets:[]});
     d.sets.push([r,l]); const v=r<=12?e1Any(it.ex,l,r,p??null,e.date):null; if(v!=null&&(d.e1==null||v>d.e1)){ d.e1=v; d.top=[r,l]; } }); }); });
   Object.entries(by).forEach(([id,L])=>{ let conf=null, pend=null; const prior=[], refs=recRefs(id); out[id]=L.map(d=>{ const rf=d.date<REF_NEW?[]:refs.filter(x=>x.d<d.date&&(!x.end||d.date<=x.end)), from=conf==null?null:Math.max(conf,...rf.map(x=>x.e1??-1e9)); // à battre
@@ -2672,8 +2680,12 @@ function autoAdj(r){ if(!r||!r.top||!r.done||!(r.reps>=1)||r.rpe==null||r.target
   if(drop.size) msg.push(`Top set plus dur que prévu ${vs} : ${drop.size} back-off${drop.size>1?"s":""} en moins`);
   if(bonus.length&&easy) msg.push(`Top set plus facile que prévu ${vs} : +1 back-off bonus`);
   CUR.msg=msg; }
-function saveSession(){ const done=CUR.rows.filter(r=>r.done), wus=curWu().map(r=>[r.reps,r.load]); if(!done.length&&!wus.length){ toast("Valide au moins une série"); return; }
-  const date=isoDay(new Date()), pain=CUR.feel==="Douleur"&&CUR.pain?{pain:CUR.pain}:{}, form=CUR.feel==="Douleur"?CUR.lvl:feelLvl(CUR.feel);
+function saveSession(){ if(!CUR) return; if(!curN()){ toast("Valide au moins une série"); return; }
+  const {names,nS}=sesLog(isoDay(new Date())), goRun=CUR.run; CUR=null; curDrop(); PK.pick=null; PK.add=[]; PK.style=null; P.pick=null; persist(); rebuild(); sheet(null); renderAll(); showTab("journal");
+  toast(`${names.join(" + ")} enregistré · ${nS} série${nS>1?"s":""}`); success();
+  if(goRun) setTimeout(()=>{ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null,goRun); },800); }
+/* Écrit la séance en cours dans le journal, à la date donnée */
+function sesLog(date){ const done=CUR.rows.filter(r=>r.done), wus=curWu().map(r=>[r.reps,r.load]), pain=CUR.feel==="Douleur"&&CUR.pain?{pain:CUR.pain}:{}, form=CUR.feel==="Douleur"?CUR.lvl:feelLvl(CUR.feel);
   let t=Date.now(); const by={}, order=[], rest=[], names=[];
   done.forEach(r=>{ if(!by[r.exId]){ by[r.exId]=[]; order.push(r.exId); } by[r.exId].push(r); });
   order.forEach(id=>{ const rs=by[id], top=rs.find(r=>r.top), tgt=CUR.rows.find(r=>r.exId===id&&r.top)||rs[0], pe=painOf(zcOf(id)).v;
@@ -2685,11 +2697,8 @@ function saveSession(){ const done=CUR.rows.filter(r=>r.done), wus=curWu().map(r
     else rest.push({id,style:tgt.style,target:tgt.target,topRpe:top?top.rpe:null,sets:main,peff:pe,items}); });
   if(rest.length) D.log.push({id:uid(),t:t++,date,kind:"plan2",title:rest.map(x=>nameOf(x.id)).join(" + "),feel:CUR.feel,form,note:CUR.note,...pain,
     ex:rest.map(x=>({id:x.id,style:x.style,target:x.target,topRpe:x.topRpe,sets:x.sets,peff:x.peff})),items:rest.flatMap(x=>x.items)});
-  if(wus.length&&!by[CUR.wu]){ D.log.push({id:uid(),t:t++,date,kind:"free",j:1,title:"Séance",note:CUR.note,feel:CUR.feel,...(done.length?{}:pain),items:[{ex:CUR.wu,sets:wus.map(x=>[...x,null])}]}); names.unshift(nameOf(CUR.wu)); } // montée seule : notée comme des séries libres
-  const nS=done.length+wus.length; curDrop();
-  const goRun=CUR.run; PK.pick=null; PK.add=[]; PK.style=null; P.pick=null; persist(); rebuild(); sheet(null); renderAll(); showTab("journal");
-  toast(`${names.join(" + ")} enregistré · ${nS} série${nS>1?"s":""}`); success();
-  if(goRun) setTimeout(()=>{ if(SEL!==TD){ SEL=TD; renderJournal(); } openRun(null,goRun); },800); }
+  if(wus.length&&!by[CUR.wu]){ D.log.push({id:uid(),t:t++,date,kind:"free",j:1,title:"Séance",note:CUR.note,feel:CUR.feel,...(done.length?{}:pain),items:[wuOnly({ex:CUR.wu,wu:wus})]}); names.unshift(nameOf(CUR.wu)); } // montée seule : notée comme des séries libres
+  return {names,nS:done.length+wus.length}; }
 /* ===== Récap du jour : héros + escalier ===== */
 let SHOWPLAN=false;
 const rpeColor=p=>p==null?"var(--surface3)":p<7?"var(--rpe1)":p<8?"var(--rpe2)":p<9?"var(--accent)":p<9.5?"var(--warn)":"var(--bad)";
@@ -3224,7 +3233,7 @@ function stStats(p){ const bw=p.profile.bw||(p.profile.gender==="female"?60:75),
       if(e.run.km>=1.5){ const v=vdot(e.run.km,e.run.sec); if(bestVd&&v>bestVd+.05) vdPR++; bestVd=Math.max(bestVd,v); } return; }
     (e.items||[]).forEach(it=>{ if(!it.sets||!it.sets.length) return; exs.add(it.ex); if(exParent(it.ex)) vars.add(it.ex); const ad=pAdded(p,it.ex), wt=wuTon(it,l=>ad?(bwOf(p,e.date)||bw)+l:l); d.ton+=wt; ton+=wt;
       it.sets.forEach(([r,l,rpe])=>{ d.sets++; d.mus=true; const t=r*(ad?(bwOf(p,e.date)||bw)+l:l); d.ton+=t; ton+=t; if(!ad&&r>=1) maxBar=Math.max(maxBar,l);
-        if(r<=12){ const v=pE1(p,it.ex,l,r,rpe,e.date); if(v!=null){ if(e.date<REC_NEW&&best[it.ex]!=null&&v>best[it.ex]+.4) prs++; best[it.ex]=Math.max(best[it.ex]??-1e9,v); } } }); }); });
+        if(r<=12&&!it.up){ const v=pE1(p,it.ex,l,r,rpe,e.date); if(v!=null){ if(e.date<REC_NEW&&best[it.ex]!=null&&v>best[it.ex]+.4) prs++; best[it.ex]=Math.max(best[it.ex]??-1e9,v); } } }); }); });
   prs+=Object.values(withP(p,recAll)).flat().filter(x=>x.date>=REC_NEW&&isRec(x)).length;
   const par={}; Object.entries(best).forEach(([id,v])=>{ const e=exParent(id); const pid=e?e.parent:id; const pv=e?(pAdded(p,pid)?(bw+v)/e.coef-bw:v/e.coef):v; if(par[pid]==null||pv>par[pid]) par[pid]=pv; });
   Object.values(days).forEach(d=>{ d.ok=d.sets>=5||d.km>=2||d.sec>=900; });
@@ -3605,16 +3614,17 @@ $("sh-entry").addEventListener("click",ev=>{ const b=ev.target.closest("button")
   else return;
   tap(); renderEntry(); autosize(); });
 ["e-w","e-n","e-r"].forEach(id=>{ $(id).addEventListener("input",()=>{ readEntry(); renderEntry(); }); $(id).addEventListener("focus",e=>e.target.select()); });
+const wuKeep=L=>(L||[]).map(it=>(!it.sets||!it.sets.length)&&wuOf(it).length?wuOnly(it):it).filter(it=>it.sets&&it.sets.length);
 function delGroup(g){ if(!g) return; const touched=new Set();
   g.src.forEach(x=>{ x.it.sets=x.it.sets.filter(s=>s!==x.s); touched.add(x.e); });
-  touched.forEach(e=>{ e.items=(e.items||[]).filter(it=>it.sets&&it.sets.length); if(!e.items.length) e.del=true; e.t=Date.now(); });
+  touched.forEach(e=>{ e.items=wuKeep(e.items); if(!e.items.length) e.del=true; e.t=Date.now(); });
   persist(); rebuild(); renderAll(); toast("Séries supprimées"); }
 function saveEntry(){ readEntry(); if(!(E.n>0&&E.r>0)){ toast("Indique les séries et les répétitions"); return; }
   D.profile.jopt={...E.opt}; const x=[E.r,E.w,E.opt.rpe?E.rpe:null]; if(E.opt.rest) x.push(E.rest); addSets(E.ex,E.v,E.n,x); }
 function addSets(ex,v,n,x){ const _prev=v?null:bestBefore(ex);
   let e=live().find(y=>y.date===SEL&&y.kind==="free"&&y.j);
   if(!e){ e={id:uid(),t:Date.now(),date:SEL,kind:"free",j:1,title:"Séance",items:[]}; D.log.push(e); }
-  let it=e.items.find(i=>i.ex===ex&&(i.var||null)===(v||null)); if(!it){ it={ex,sets:[]}; if(v) it.var=v; e.items.push(it); }
+  let it=e.items.find(i=>i.ex===ex&&(i.var||null)===(v||null)&&!i.up); if(!it){ it={ex,sets:[]}; if(v) it.var=v; e.items.push(it); }
   for(let i=0;i<n;i++) it.sets.push([...x]);
   e.t=Date.now(); persist(); rebuild(); sheet(null); renderAll(); tap(); const _rec=checkRecord(ex,_prev);
   toast(_rec?cap(_rec):`${v||exById(ex).name} · ${n} × ${x[0]} · ${showW(ex,x[1])}`); }
@@ -4216,7 +4226,7 @@ function rcStats(mk,upto){ const dm=dayMap(D.log); let ses=0,ton=0,sets=0,km=0,r
   return {ses,ton,sets,km,runs,best,dm}; }
 function rcLifts(mk){ const pm=mkAdd(mk,-1), prs={}, mx={}, n={}, eff=(id,v,k)=>isAdded(id)?bwAt(k)+v:v;
   live().forEach(e=>{ if(e.kind==="run"||e.kind==="pain") return; const m=mkOf(e.date); if(m>mk) return;
-    (e.items||[]).forEach(it=>{ if(it.var) return; (it.sets||[]).forEach(x=>{ if(!(x[0]>=1)||x[0]>12) return; const v=e1Any(it.ex,x[1],x[0],x[2]??null,e.date); if(v==null) return;
+    (e.items||[]).forEach(it=>{ if(it.var||it.up) return; (it.sets||[]).forEach(x=>{ if(!(x[0]>=1)||x[0]>12) return; const v=e1Any(it.ex,x[1],x[0],x[2]??null,e.date); if(v==null) return;
       if(m===mk) n[it.ex]=(n[it.ex]||0)+1;
       if(m===mk||m===pm){ const o=mx[it.ex]=mx[it.ex]||{}; o[m]=Math.max(o[m]??-1e9,eff(it.ex,v,e.date)); } }); }); });
   Object.entries(recAll()).forEach(([id,L])=>{ if(L.some(x=>mkOf(x.date)===mk&&isRec(x))) prs[id]=1; });
@@ -4584,20 +4594,20 @@ function vbDone(m){ persist(); rebuild(); sheet(null); renderAll(); tap(); toast
 function vbTake(clean){ const id=VB.vid; if(!id) return; if(VB.row){ delete VB.row.vbt; return; } live().forEach(e=>{ let hit=false; (e.items||[]).forEach(it=>{ const L=it.sets||[], s=L.find(s=>s[4]&&s[4].id===id); if(!s) return; hit=true;
     if(s[4].o) it.sets=L.filter(x=>x!==s); else { if(s[4].p) s[2]=null; s.length=s[3]==null?3:4; } }); if(hit) e.t=Date.now(); });
   if(clean) vbClean(); }
-const vbClean=()=>live().forEach(e=>{ if(e.kind!=="free"||!e.items||e.items.every(i=>i.sets&&i.sets.length)) return; e.items=e.items.filter(i=>i.sets&&i.sets.length); if(!e.items.length) e.del=true; e.t=Date.now(); });
+const vbClean=()=>live().forEach(e=>{ if(e.kind!=="free"||!e.items||e.items.every(i=>i.sets&&i.sets.length)) return; e.items=wuKeep(e.items); if(!e.items.length) e.del=true; e.t=Date.now(); });
 function vbPut(){ if(VB.step!=="result") return; const R=vbKeep(), n=R.length, w=+VB.w; if(!n||!isFinite(w)) return; if(!VB.vid) VB.vid=uid(); else vbTake();
   const V={t:2,id:VB.vid,fps:vbR1(VB.q.fps,1),q:vbR1(VB.q.q,2),cal:VB.mode,cm:VB.mode==="seg"?VB.len:VB.cm,r:R.map(VBT.pack)}; if(VB.sk==="chk") V.k=1;
   if(VB.row){ const r=VB.row; r.vbt=V; if(w!==r.load){ r.load=w; r.edited=1; } if(VB.rpe!=null&&VB.rpe!==r.rpe){ r.rpe=VB.rpe; r.er=1; } autoAdj(r); curSave(); vbOk(); return; }
   const x=vbSets().find(x=>!x.s[4]&&x.s[0]===n&&Math.abs(x.s[1]-w)<.01&&(VB.rpe==null||x.s[2]==null||x.s[2]===VB.rpe));
   if(x){ if(x.s[2]==null&&VB.rpe!=null){ x.s[2]=VB.rpe; V.p=1; } x.s[3]=x.s[3]??null; x.s[4]=V; x.e.t=Date.now(); }
   else { V.o=1; let e=live().find(e=>e.date===VB.day&&e.kind==="free"&&e.j); if(!e){ e={id:uid(),t:Date.now(),date:VB.day,kind:"free",j:1,title:"Séance",items:[]}; D.log.push(e); }
-    let it=e.items.find(i=>i.ex===VB.ex&&(i.var||null)===VB.vr); if(!it){ it={ex:VB.ex,sets:[]}; if(VB.vr) it.var=VB.vr; e.items.push(it); } it.sets.push([n,w,VB.rpe,null,V]); e.t=Date.now(); }
+    let it=e.items.find(i=>i.ex===VB.ex&&(i.var||null)===VB.vr&&!i.up); if(!it){ it={ex:VB.ex,sets:[]}; if(VB.vr) it.var=VB.vr; e.items.push(it); } it.sets.push([n,w,VB.rpe,null,V]); e.t=Date.now(); }
   vbClean(); persist(); vbOk(); clearTimeout(vbPut.h); vbPut.h=setTimeout(()=>{ rebuild(); renderAll(); if(SYNC.status!=="off") syncNow(); },300); }
 function vbOk(){ const el=$("vb-ok"); if(!el) return; const ok=VB.row?VB.row.vbt:VB.vid&&D.log.some(e=>!e.del&&(e.items||[]).some(i=>(i.sets||[]).some(s=>s[4]&&s[4].id===VB.vid))), n=vbKeep().length;
   el.innerHTML=!ok?"":VB.sk==="chk"?`<span style="color:var(--warn)">Enregistré, mais à vérifier : ne compte pas dans tes comparaisons</span>`:VB.row?`<span class="lime">✓ Ajouté à ta série · ${showW(VB.ex,+VB.w)}</span>`:`<span class="lime">✓ Enregistré ${VB.day===todayISO()?"aujourd'hui":`le ${shortDate(VB.day)}`} · ${n} × ${showW(VB.ex,+VB.w)}</span>`; }
 
 
-buildStrip(); rebuild(); renderAll(); renderSync(); showTab(location.hash.slice(1)); centerSel(false);
+buildStrip(); rebuild(); renderAll(); curOld(); renderSync(); showTab(location.hash.slice(1)); centerSel(false);
 setTimeout(loadDuo,1500);
 if(!kind()) showWelcome();
 (async()=>{ const c=client(); if(!c) return; const {data}=await c.auth.getSession(); if(data.session){ SYNC.status="syncing"; await syncNow(); } })();

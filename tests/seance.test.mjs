@@ -153,10 +153,10 @@ test('quitter la séance : sans rien de validé, pas de question ; supprimer eff
   assert.equal(a.run('openSheet'), null); assert.equal(a.$('pg-cur').textContent, ''); assert.equal(a.run('live().filter(e=>e.date===todayISO()).length'), 0);
 });
 
-test('séance en pause : celle d’hier ou d’un autre profil ne revient pas', t => {
+test('séance en pause : celle d’un autre profil ou illisible ne revient pas', t => {
   const a = start(t, profile()); q(a, '[data-ck="0"]').click();
   const o = JSON.parse(a.window.localStorage.getItem('duofit:cur'));
-  for (const x of [{ d: '2026-06-16' }, { k: 'custom' }, { all: 3 }]) { a.window.localStorage.setItem('duofit:cur', JSON.stringify({ ...o, ...x })); assert.equal(a.run('curGet()'), null); }
+  for (const x of [{ k: 'custom' }, { all: 3 }]) { a.window.localStorage.setItem('duofit:cur', JSON.stringify({ ...o, ...x })); assert.equal(a.run('curGet()'), null); }
 });
 
 for (const [n, p] of PROFILES) test(`chaque kilo validé compte, montée comprise, sans toucher au 1RM (${n})`, t => {
@@ -194,4 +194,35 @@ test('vidéo d’une série : elle reste avec la série, sans doublon, et la sé
   q(a, '#sh-vbt [data-close]').click(); assert.equal(a.run('openSheet'), 'sh-plan'); assert.match(a.$('pl-body').textContent, /Vidéo ✓/);
   a.click('pl-save'); const s = a.saved().log.filter(e => e.date === '2026-06-17').flatMap(e => e.items).flatMap(i => i.sets);
   assert.equal(s.length, 1); assert.equal(s[0][1], load); assert.equal(s[0][4].r.length, 3); assert.deepEqual(a.errors.filter(e => !/Not implemented: HTMLMediaElement/.test(e)), []);
+});
+
+for (const [n, p] of PROFILES) test(`séance enregistrée ou supprimée : un champ qui perd le curseur ensuite ne la fait pas revenir (${n})`, t => {
+  for (const fin of ['pl-save', 'drop']) {
+    const a = start(t, p); q(a, '[data-ck="0"]').click(); const el = a.$('pl-r-0');
+    if (fin === 'drop') { quit(a); q(a, '[data-ask="drop"]').click(); } else a.click(fin);
+    el.value = '4'; el.dispatchEvent(new a.window.Event('change', { bubbles: true }));
+    assert.equal(a.window.localStorage.getItem('duofit:cur'), null); a.run('renderPlan(),1'); assert.equal(a.$('pg-cur').textContent, ''); assert.deepEqual(a.errors, []);
+  }
+});
+
+test('supprimer la série de travail au Journal garde les kilos de la montée', t => {
+  const a = start(t, profile()); q(a, '[data-rk="0"]').click(); q(a, '[data-rk="1"]').click(); q(a, '[data-ck="0"]').click(); a.click('pl-save');
+  const w = a.run('dayItems(todayISO())[0].wu.reduce((s,x)=>s+x.r*x.w,0)'); assert.ok(w > 0);
+  a.run('delGroup(dayItems(todayISO())[0].groups[0]),1'); assert.equal(a.run('dayTot(todayISO()).ton'), w);
+  a.run('addSets("squat",null,1,[5,100,8]),1'); assert.equal(a.run('dayTot(todayISO()).ton'), w + 500); assert.equal(a.run('dayTot(todayISO()).sets'), 3);
+  assert.equal(a.run('recAll().squat.pop().e1'), a.run('e1Any("squat",100,5,8,todayISO())'));
+});
+
+for (const [n, p] of PROFILES) test(`séance en pause oubliée : notée à sa vraie date au retour, une seule fois (${n})`, t => {
+  const a = start(t, p); q(a, '[data-rk="0"]').click(); q(a, '[data-ck="0"]').click(); const kg = a.run('rowTon(CUR.ramp[0])+rowTon(CUR.rows[0])');
+  quit(a); q(a, '[data-ask="pause"]').click();
+  const recule = h => { const o = JSON.parse(a.window.localStorage.getItem('duofit:cur')); a.window.localStorage.setItem('duofit:cur', JSON.stringify({ ...o, d: day(1), t: o.t - h * 36e5 })); };
+  recule(1); a.run('curOld(),renderPlan(),1'); assert.match(a.$('pg-cur').textContent, /Reprendre/, 'passé minuit : on peut encore reprendre');
+  recule(12); a.run('curOld(),curOld(),renderPlan(),1'); assert.equal(a.$('pg-cur').textContent, '');
+  assert.equal(a.run(`dayTot("${day(1)}").ton`), kg); assert.equal(a.run('dayTot(todayISO()).ton'), 0); assert.deepEqual(a.errors, []);
+});
+
+test('montée seule, sans historique : ni record ni niveau', t => {
+  const a = start(t, profile(), []); q(a, '[data-rk="0"]').click(); a.click('pl-save');
+  assert.ok(a.run('dayTot(todayISO()).ton') > 0); assert.equal(a.run('(recAll().squat||[]).length'), 0);
 });
